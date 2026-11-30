@@ -279,6 +279,31 @@
   \draw (q) -- ++(-1.0,0) coordinate (g) to[R, l_=#3] ++(0,-1.6) node[ground] {};
   \draw (A.out) -- ++(0.8,0) node[ocirc] {} node[right, font=\small, text=cvolt] {$v_o$};
   \fill (n) circle (1.6pt); \fill (q) circle (1.6pt); \fill (A.out) circle (1.6pt);}
+%  reminder of the two-feedback formulas
+\newcommand{\bgRemind}{{\footnotesize
+  \begin{tikzpicture}\node[draw=metugray!60, fill=metugray!6, rounded corners=3pt, inner sep=4pt, align=left] {%
+    $\gamma = \frac{R_1}{R_1 + R_2}$, \ $\beta = \frac{R_3}{R_3 + R_4}$\\[3pt]
+    $\vp = \beta\,\vo$, \ $\vm = (1 - \gamma)\,\vin + \gamma\,\vo$\\[3pt]
+    $\vp - \vm = (\beta - \gamma)\,\vo - (1 - \gamma)\,\vin$\\[3pt]
+    linear: $\vo = \frac{1 - \gamma}{\beta - \gamma}\,\vin$};\end{tikzpicture}}}
+\newcommand{\bgRegions}{{\footnotesize
+  \begin{tikzpicture}\node[draw=metugray!60, fill=metugray!6, rounded corners=3pt, inner sep=4pt, align=left] {%
+    linear: $|\vin| \leq \frac{|\beta - \gamma|}{1 - \gamma}\,\Es$\\[3pt]
+    $+$sat: $\vin < \frac{\beta - \gamma}{1 - \gamma}\,\Es$, \ \
+    $-$sat: $\vin > -\frac{\beta - \gamma}{1 - \gamma}\,\Es$};\end{tikzpicture}}}
+\newcommand{\bgRemindEq}{{\footnotesize
+  \begin{tikzpicture}\node[draw=metugray!60, fill=metugray!6, rounded corners=3pt, inner sep=4pt, align=left] {%
+    $\gamma = \frac{R_1}{R_1 + R_2}$, \ $\beta = \frac{R_3}{R_3 + R_4}$\\[3pt]
+    $\vp = \beta\,\vo$, \ $\vm = (1 - \gamma)\,\vin + \gamma\,\vo$\\[3pt]
+    $\vp - \vm = (\beta - \gamma)\,\vo - (1 - \gamma)\,\vin$\\[3pt]
+    $\beta = \gamma$: \ $\vp - \vm = -(1 - \gamma)\,\vin$};\end{tikzpicture}}}
+%  highlights on the two-feedback circuit (use after \twoFb in the same picture)
+%  \hlBox{c1}{c2}{x0}{y0}{x1}{y1}: dashed box around the midpoint of c1--c2
+\newcommand{\hlBox}[6]{\draw[metured, thick, densely dashed, rounded corners=2pt]
+  ($($(#1)!0.5!(#2)$)+(#3,#4)$) rectangle ($($(#1)!0.5!(#2)$)+(#5,#6)$);}
+%  \hlPt{coord}{anchor}{shift}{text}
+\newcommand{\hlPt}[4]{\fill[metured] (#1) circle (2.4pt);
+  \node[font=\small\bfseries, text=metured, inner sep=1pt, anchor=#2] at ($(#1)+(#3)$) {#4};}
 %  numerical positive-feedback circuit (Example 16.9)
 \newcommand{\numPF}{%
   \node[oa, noinv input up] (A) at (0,0) {};
@@ -886,6 +911,7 @@
       \small
       Every region (wires, no KCL): \ $\vp = \vin$, \ $\vm = \vo$\\[4pt]
       \renewcommand{\arraystretch}{1.3}
+      \setlength{\tabcolsep}{4pt}
       \begin{tabular}{@{}lll@{}}
         \toprule
         region & assume & check $\Rightarrow$ valid for\\
@@ -1001,6 +1027,7 @@
       $\vo = \dfrac{A}{A - 1}\,\vin \approx \vin$ \ \ {\scriptsize (as the follower)}\\[8pt]
       Ideal model, \ $\vm = \vin$, \ $\vp = \vo$:\\[2pt]
       \renewcommand{\arraystretch}{1.3}
+      \setlength{\tabcolsep}{4pt}
       \begin{tabular}{@{}lll@{}}
         \toprule
         region & assume & check $\Rightarrow$ valid for\\
@@ -1368,6 +1395,8 @@
       \centering
       \begin{tikzpicture}[scale=0.7]
         \twoFb{$R_1$}{$R_2$}{$R_3$}{$R_4$}
+        \only<2>{\hlBox{n}{s}{-0.75}{-0.3}{0.75}{0.75} \hlBox{f}{f -| A.out}{-0.75}{-0.3}{0.75}{0.75} \node[font=\small\bfseries, text=metured, anchor=south] at ($(f)!0.5!(f -| A.out)+(0,0.75)$) {$\gamma$}; \hlBox{g}{$(g)+(0,-1.6)$}{-0.8}{-0.75}{0.3}{0.75} \hlBox{b}{b -| A.out}{-0.75}{-0.75}{0.75}{0.3} \node[font=\small\bfseries, text=metured, anchor=north] at ($(b)!0.5!(b -| A.out)+(0,-0.75)$) {$\beta$};}
+        \only<3->{\hlPt{q}{south east}{-0.1,0.08}{$v_+$} \hlPt{n}{south east}{-0.1,0.08}{$v_-$}}
       \end{tikzpicture}\\[6pt]
       {\small $R_1 = R_2 = R_3 = 1\kohm$, $R_4 = 3\kohm$}\\[2pt]
       Supplies $\pm 12\V$; \ mA, k$\Omega$\\[2pt]
@@ -1389,52 +1418,75 @@
 
 %--------------------------------------------------------------
 \begin{frame}{Example 16.7: the three regions}
-  \small
-  \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.32\textwidth}
-      \textbf{Linear}: $\vp = \vm$\\[3pt]
-      $\dfrac{\vo}{4} = \dfrac{\vin + \vo}{2}$\\[3pt] $\Rightarrow\ \vo = -2\,\vin$\\[3pt]
-      $|\vo| \leq 12 \ \Rightarrow\ |\vin| \leq 6$\\[3pt]
-      $\Icol{i} = \dfrac{\vin + 2\vin}{2} = 1.5\,\vin$
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.4\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.62]
+        \twoFb{$R_1$}{$R_2$}{$R_3$}{$R_4$}
+        \only<1>{\hlPt{q}{south east}{-0.1,0.08}{$v_+$} \hlPt{n}{south east}{-0.1,0.08}{$v_-$}}
+        \only<2>{\hlPt{A.out}{north west}{0.2,-0.3}{$12\V$} \hlPt{q}{south east}{-0.1,0.08}{$v_+$} \hlPt{n}{south east}{-0.1,0.08}{$v_-$}}
+        \only<3>{\hlPt{A.out}{north west}{0.2,-0.3}{$-12\V$} \hlPt{q}{south east}{-0.1,0.08}{$v_+$} \hlPt{n}{south east}{-0.1,0.08}{$v_-$}}
+      \end{tikzpicture}\\[10pt]
+      \bgRemind
     \end{column}
-    \begin{column}{0.33\textwidth}
+    \begin{column}{0.58\textwidth}
+      \small
+      \textbf{Linear}: $\vp = \vm$\\[2pt]
+      $\dfrac{\vo}{4} = \dfrac{\vin + \vo}{2} \ \Rightarrow\ \vo = -2\,\vin$\\[2pt]
+      $|\vo| \leq 12 \Rightarrow |\vin| \leq 6$, \quad $\Icol{i} = 1.5\,\vin$\\[8pt]
       \onslide<2->{%
-      \textbf{$+$sat}: $\vo = 12$\\[3pt]
-      $\vp = 3$, \ $\vm = \dfrac{\vin + 12}{2}$\\[3pt]
-      $\vp > \vm$: \ $3 > \tfrac{\vin + 12}{2}$\\[3pt] $\Rightarrow\ \vin < -6$\\[3pt]
-      $\Icol{i} = (\vin - 12)/2$}
-    \end{column}
-    \begin{column}{0.33\textwidth}
+      \textbf{$+$sat}: $\vo = 12$\\[2pt]
+      $\vp = 3$, \ $\vm = \dfrac{\vin + 12}{2}$\\[2pt]
+      $\vp > \vm$: $3 > \tfrac{\vin + 12}{2} \Rightarrow \vin < -6$, \quad $\Icol{i} = \tfrac{\vin - 12}{2}$\\[8pt]}
       \onslide<3->{%
-      \textbf{$-$sat}: $\vo = -12$\\[3pt]
-      $\vp = -3$, \ $\vm = \dfrac{\vin - 12}{2}$\\[3pt]
-      $\vp < \vm$: \ $-3 < \tfrac{\vin - 12}{2}$\\[3pt] $\Rightarrow\ \vin > 6$\\[3pt]
-      $\Icol{i} = (\vin + 12)/2$}
+      \textbf{$-$sat}: $\vo = -12$\\[2pt]
+      $\vp = -3$, \ $\vm = \dfrac{\vin - 12}{2}$\\[2pt]
+      $\vp < \vm$: $-3 < \tfrac{\vin - 12}{2} \Rightarrow \vin > 6$, \quad $\Icol{i} = \tfrac{\vin + 12}{2}$}
     \end{column}
   \end{columns}
-  \vspace{8pt}
-  \onslide<4->{%
+\end{frame}
+
+%--------------------------------------------------------------
+\begin{frame}{Example 16.7: the characteristics}
   \begin{columns}[c,onlytextwidth]
-    \begin{column}{0.56\textwidth}
+    \begin{column}{0.36\textwidth}
       \centering
-      \begin{tikzpicture}[x=0.11cm, y=0.06cm]
+      \begin{tikzpicture}[scale=0.5]
+        \twoFb{$R_1$}{$R_2$}{$R_3$}{$R_4$}
+      \end{tikzpicture}\\[8pt]
+      \footnotesize
+      \renewcommand{\arraystretch}{1.3}
+      \setlength{\tabcolsep}{4pt}
+      \begin{tabular}{@{}lll@{}}
+        \toprule
+        region & $\vo$ & range\\
+        \midrule
+        linear & $-2\vin$ & $|\vin| \leq 6$\\
+        $+$sat & $12$ & $\vin < -6$\\
+        $-$sat & $-12$ & $\vin > 6$\\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+    \begin{column}{0.62\textwidth}
+      \centering
+      \begin{tikzpicture}[x=0.12cm, y=0.08cm]
         \tax{-11}{12}{-15}{15}{$\vin$}{$\vo$}
         \draw[gdash] (6,0) -- (6,-12); \draw[gdash] (-6,0) -- (-6,12);
         \draw[crv] (-10,12) -- (-6,12) -- (6,-12) -- (10,-12);
         \xtu{6}{$6$} \xt{-6}{$-6$} \yt{12}{$12$}
-      \end{tikzpicture}\hspace{4pt}
-      \begin{tikzpicture}[x=0.11cm, y=0.06cm]
+      \end{tikzpicture}\hspace{6pt}
+      \begin{tikzpicture}[x=0.12cm, y=0.08cm]
         \tax{-11}{12}{-14}{14}{$\vin$}{$\Icol{i}$}
         \draw[gdash] (6,0) -- (6,9); \draw[gdash] (-6,0) -- (-6,-9);
         \draw[crv] (-10,-11) -- (-6,-9) -- (6,9) -- (10,11);
         \xt{6}{$6$} \xtu{-6}{$-6$} \yt{9}{$9$}
-      \end{tikzpicture}
-    \end{column}
-    \begin{column}{0.42\textwidth}
+      \end{tikzpicture}\\[8pt]
+      \raggedright\small
       The three regions do not overlap: one solution for every input\\[4pt]
-      \alert{$\beta < \gamma$: negative feedback wins}
+      \alert{$\beta < \gamma$: negative feedback wins}\\[8pt]
+      \centering\bgRegions
     \end{column}
-  \end{columns}}
+  \end{columns}
 \end{frame}
 
 %--------------------------------------------------------------
@@ -1444,6 +1496,8 @@
       \centering
       \begin{tikzpicture}[scale=0.7]
         \twoFb{$R_1$}{$R_2$}{$R_3$}{$R_4$}
+        \only<2>{\hlBox{n}{s}{-0.75}{-0.3}{0.75}{0.75} \hlBox{f}{f -| A.out}{-0.75}{-0.3}{0.75}{0.75} \node[font=\small\bfseries, text=metured, anchor=south] at ($(f)!0.5!(f -| A.out)+(0,0.75)$) {$\gamma$}; \hlBox{g}{$(g)+(0,-1.6)$}{-0.8}{-0.75}{0.3}{0.75} \hlBox{b}{b -| A.out}{-0.75}{-0.75}{0.75}{0.3} \node[font=\small\bfseries, text=metured, anchor=north] at ($(b)!0.5!(b -| A.out)+(0,-0.75)$) {$\beta$};}
+        \only<3->{\hlPt{q}{south east}{-0.1,0.08}{$v_+$} \hlPt{n}{south east}{-0.1,0.08}{$v_-$}}
       \end{tikzpicture}\\[6pt]
       {\small $R_1 = R_2 = R_4 = 1\kohm$, $R_3 = 3\kohm$}\\[2pt]
       $R_3$ and $R_4$ swapped\\[2pt]
@@ -1466,81 +1520,172 @@
 
 %--------------------------------------------------------------
 \begin{frame}{Example 16.8: the three regions}
-  \small
-  \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.32\textwidth}
-      \textbf{Linear}: $\vp = \vm$\\[3pt]
-      $\dfrac{3\vo}{4} = \dfrac{\vin + \vo}{2}$\\[3pt] $\Rightarrow\ \vo = 2\,\vin$\\[3pt]
-      $|\vo| \leq 12 \ \Rightarrow\ |\vin| \leq 6$\\[3pt]
-      $\Icol{i} = \dfrac{\vin - 2\vin}{2} = -\vin/2$
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.4\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.62]
+        \twoFb{$R_1$}{$R_2$}{$R_3$}{$R_4$}
+        \only<1>{\hlPt{q}{south east}{-0.1,0.08}{$v_+$} \hlPt{n}{south east}{-0.1,0.08}{$v_-$}}
+        \only<2>{\hlPt{A.out}{north west}{0.2,-0.3}{$12\V$} \hlPt{q}{south east}{-0.1,0.08}{$v_+$} \hlPt{n}{south east}{-0.1,0.08}{$v_-$}}
+        \only<3>{\hlPt{A.out}{north west}{0.2,-0.3}{$-12\V$} \hlPt{q}{south east}{-0.1,0.08}{$v_+$} \hlPt{n}{south east}{-0.1,0.08}{$v_-$}}
+      \end{tikzpicture}\\[10pt]
+      \bgRemind
     \end{column}
-    \begin{column}{0.33\textwidth}
+    \begin{column}{0.58\textwidth}
+      \small
+      \textbf{Linear}: $\vp = \vm$\\[2pt]
+      $\dfrac{3\vo}{4} = \dfrac{\vin + \vo}{2} \ \Rightarrow\ \vo = 2\,\vin$\\[2pt]
+      $|\vo| \leq 12 \Rightarrow |\vin| \leq 6$, \quad $\Icol{i} = -\vin/2$\\[8pt]
       \onslide<2->{%
-      \textbf{$+$sat}: $\vo = 12$\\[3pt]
-      $\vp = 9$, \ $\vm = \dfrac{\vin + 12}{2}$\\[3pt]
-      $\vp > \vm$: \ $9 > \tfrac{\vin + 12}{2}$\\[3pt] $\Rightarrow\ \vin < 6$\\[3pt]
-      $\Icol{i} = (\vin - 12)/2$}
-    \end{column}
-    \begin{column}{0.33\textwidth}
+      \textbf{$+$sat}: $\vo = 12$\\[2pt]
+      $\vp = 9$, \ $\vm = \dfrac{\vin + 12}{2}$\\[2pt]
+      $\vp > \vm$: $9 > \tfrac{\vin + 12}{2} \Rightarrow \vin < 6$, \quad $\Icol{i} = \tfrac{\vin - 12}{2}$\\[8pt]}
       \onslide<3->{%
-      \textbf{$-$sat}: $\vo = -12$\\[3pt]
-      $\vp = -9$, \ $\vm = \dfrac{\vin - 12}{2}$\\[3pt]
-      $\vp < \vm$: \ $-9 < \tfrac{\vin - 12}{2}$\\[3pt] $\Rightarrow\ \vin > -6$\\[3pt]
-      $\Icol{i} = (\vin + 12)/2$}
+      \textbf{$-$sat}: $\vo = -12$\\[2pt]
+      $\vp = -9$, \ $\vm = \dfrac{\vin - 12}{2}$\\[2pt]
+      $\vp < \vm$: $-9 < \tfrac{\vin - 12}{2} \Rightarrow \vin > -6$, \quad $\Icol{i} = \tfrac{\vin + 12}{2}$}
     \end{column}
   \end{columns}
-  \vspace{8pt}
-  \onslide<4->{%
+\end{frame}
+
+%--------------------------------------------------------------
+\begin{frame}{Example 16.8: the characteristics}
   \begin{columns}[c,onlytextwidth]
-    \begin{column}{0.56\textwidth}
+    \begin{column}{0.36\textwidth}
       \centering
-      \begin{tikzpicture}[x=0.11cm, y=0.06cm]
+      \begin{tikzpicture}[scale=0.5]
+        \twoFb{$R_1$}{$R_2$}{$R_3$}{$R_4$}
+      \end{tikzpicture}\\[8pt]
+      \footnotesize
+      \renewcommand{\arraystretch}{1.3}
+      \setlength{\tabcolsep}{4pt}
+      \begin{tabular}{@{}lll@{}}
+        \toprule
+        region & $\vo$ & range\\
+        \midrule
+        linear & $2\vin$ & $|\vin| \leq 6$\\
+        $+$sat & $12$ & $\vin < 6$\\
+        $-$sat & $-12$ & $\vin > -6$\\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+    \begin{column}{0.62\textwidth}
+      \centering
+      \begin{tikzpicture}[x=0.12cm, y=0.08cm]
         \tax{-11}{12}{-15}{15}{$\vin$}{$\vo$}
         \draw[crv] (-10,12) -- (6,12); \draw[crv] (-6,-12) -- (10,-12);
         \draw[crvu] (-6,-12) -- (6,12);
         \draw[gdash] (6,0) -- (6,12); \draw[gdash] (-6,0) -- (-6,-12);
         \xt{6}{$6$} \xtu{-6}{$-6$}
-      \end{tikzpicture}\hspace{4pt}
-      \begin{tikzpicture}[x=0.11cm, y=0.06cm]
+      \end{tikzpicture}\hspace{6pt}
+      \begin{tikzpicture}[x=0.12cm, y=0.08cm]
         \tax{-11}{12}{-14}{14}{$\vin$}{$\Icol{i}$}
         \draw[crv] (-10,-11) -- (6,-3); \draw[crv] (-6,3) -- (10,11);
         \draw[crvu] (-6,3) -- (6,-3);
         \xtu{6}{$6$} \xt{-6}{$-6$}
-      \end{tikzpicture}
-    \end{column}
-    \begin{column}{0.42\textwidth}
-      $|\vin| < 6\V$: all three hold, the linear one is unstable: \textbf{hysteresis}\\[2pt]
+      \end{tikzpicture}\\[8pt]
+      \raggedright\small
+      $|\vin| < 6\V$: all three hold; the linear one is unstable: \textbf{hysteresis}\\[2pt]
       Linear branch: $\vin/\Icol{i} = -2\kohm$, a negative resistance\\[4pt]
-      \alert{$\beta > \gamma$: positive feedback wins}
+      \alert{$\beta > \gamma$: positive feedback wins}\\[8pt]
+      \centering\bgRegions
     \end{column}
-  \end{columns}}
+  \end{columns}
 \end{frame}
 
 %--------------------------------------------------------------
 \begin{frame}{$\beta = \gamma$: a comparator}
-  \vfill
   \begin{columns}[c,onlytextwidth]
-    \begin{column}{0.5\textwidth}
-      $R_3/R_4 = R_1/R_2$: \ $\vp - \vm = -(1 - \gamma)\,\vin$\\[10pt]
-      \onslide<2->{%
-      Linear only at $\vin = 0$\\[6pt]
-      $\vo = \begin{cases} +\Es, & \vin < 0\\ -\Es, & \vin > 0 \end{cases}$\\[10pt]
-      Reports only the sign of the input\\[6pt]
-      \alert{Neither feedback wins: they cancel}}
-    \end{column}
-    \begin{column}{0.48\textwidth}
+    \begin{column}{0.42\textwidth}
       \centering
-      \onslide<2->{%
-      \begin{tikzpicture}[x=0.5cm, y=0.5cm]
-        \tax{-4}{4.3}{-3}{3.2}{$\vin$}{$\vo$}
-        \draw[crv] (-3.8,2) -- (0,2) -- (0,-2) -- (3.8,-2);
-        \yt{2}{$\Es$} \ytr{-2}{$-\Es$}
+      \begin{tikzpicture}[scale=0.7]
+        \twoFb{$R_1$}{$R_2$}{$R_3$}{$R_4$}
+        \only<2>{\hlBox{n}{s}{-0.75}{-0.3}{0.75}{0.75} \hlBox{f}{f -| A.out}{-0.75}{-0.3}{0.75}{0.75} \node[font=\small\bfseries, text=metured, anchor=south] at ($(f)!0.5!(f -| A.out)+(0,0.75)$) {$\gamma$}; \hlBox{g}{$(g)+(0,-1.6)$}{-0.8}{-0.75}{0.3}{0.75} \hlBox{b}{b -| A.out}{-0.75}{-0.75}{0.75}{0.3} \node[font=\small\bfseries, text=metured, anchor=north] at ($(b)!0.5!(b -| A.out)+(0,-0.75)$) {$\beta$};}
+        \only<3->{\hlPt{q}{south east}{-0.1,0.08}{$v_+$} \hlPt{n}{south east}{-0.1,0.08}{$v_-$}}
       \end{tikzpicture}\\[6pt]
-      {\small Positive and negative feedback cancel:}\\
-      {\small $\vo$ drops out of $\vp - \vm$}}
+      {\small $R_1 = R_2 = R_3 = R_4 = 1\kohm$}\\[2pt]
+      Supplies $\pm 12\V$; \ mA, k$\Omega$\\[2pt]
+      $\vo$ versus $\vin$?
+    \end{column}
+    \begin{column}{0.56\textwidth}
+      \onslide<2->{%
+      \textbf{Ratios}\\[4pt]
+      $\gamma = \dfrac{R_1}{R_1 + R_2} = \dfrac12$, \quad
+      $\beta = \dfrac{R_3}{R_3 + R_4} = \dfrac12$: \ $\beta = \gamma$\\[12pt]}
+      \onslide<3->{%
+      \textbf{Every region} \ ($\ip = \im = 0$)\\[4pt]
+      $\vp = \beta\,\vo = \dfrac{\vo}{2}$, \quad $\vm = \dfrac{\vin + \vo}{2}$\\[8pt]
+      $\vp - \vm = \dfrac{\vo}{2} - \dfrac{\vin + \vo}{2} = -\dfrac{\vin}{2}$\\[8pt]
+      \alert{$\vo$ drops out of $\vp - \vm$}}
     \end{column}
   \end{columns}
-  \vfill
+\end{frame}
+
+%--------------------------------------------------------------
+\begin{frame}{$\beta = \gamma$: the three regions}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.4\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.62]
+        \twoFb{$R_1$}{$R_2$}{$R_3$}{$R_4$}
+        \only<1>{\hlPt{q}{south east}{-0.1,0.08}{$v_+$} \hlPt{n}{south east}{-0.1,0.08}{$v_-$}}
+        \only<2>{\hlPt{A.out}{north west}{0.2,-0.3}{$12\V$} \hlPt{q}{south east}{-0.1,0.08}{$v_+$} \hlPt{n}{south east}{-0.1,0.08}{$v_-$}}
+        \only<3>{\hlPt{A.out}{north west}{0.2,-0.3}{$-12\V$} \hlPt{q}{south east}{-0.1,0.08}{$v_+$} \hlPt{n}{south east}{-0.1,0.08}{$v_-$}}
+      \end{tikzpicture}\\[10pt]
+      \bgRemindEq
+    \end{column}
+    \begin{column}{0.58\textwidth}
+      \small
+      \textbf{Linear}: $\vp = \vm$\\[2pt]
+      $-\dfrac{\vin}{2} = 0 \ \Rightarrow\ \vin = 0$ only\\[2pt]
+      $\vo$ is not fixed: any $-12 \leq \vo \leq 12$\\[8pt]
+      \onslide<2->{%
+      \textbf{$+$sat}: $\vo = 12$\\[2pt]
+      $\vp > \vm$: \ $-\dfrac{\vin}{2} > 0 \ \Rightarrow\ \vin < 0$\\[8pt]}
+      \onslide<3->{%
+      \textbf{$-$sat}: $\vo = -12$\\[2pt]
+      $\vp < \vm$: \ $-\dfrac{\vin}{2} < 0 \ \Rightarrow\ \vin > 0$}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%--------------------------------------------------------------
+\begin{frame}{$\beta = \gamma$: the characteristic}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.36\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.5]
+        \twoFb{$R_1$}{$R_2$}{$R_3$}{$R_4$}
+      \end{tikzpicture}\\[8pt]
+      \footnotesize
+      \renewcommand{\arraystretch}{1.3}
+      \setlength{\tabcolsep}{4pt}
+      \begin{tabular}{@{}lll@{}}
+        \toprule
+        region & $\vo$ & range\\
+        \midrule
+        linear & any & $\vin = 0$\\
+        $+$sat & $12$ & $\vin < 0$\\
+        $-$sat & $-12$ & $\vin > 0$\\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+    \begin{column}{0.62\textwidth}
+      \centering
+      \begin{tikzpicture}[x=0.4cm, y=0.08cm]
+        \tax{-4.5}{4.8}{-15}{15}{$\vin$}{$\vo$}
+        \draw[crv] (-4.2,12) -- (0,12) -- (0,-12) -- (4.2,-12);
+        \node[reg, anchor=south] at (-2.2,12.3) {$+$sat, $12\V$};
+        \node[reg, anchor=north] at (2.2,-12.3) {$-$sat, $-12\V$};
+        \node[reg, anchor=west] at (0.15,4) {linear};
+      \end{tikzpicture}\\[8pt]
+      \raggedright\small
+      The output only reports the \emph{sign} of $\vin$: a \textbf{comparator}\\[4pt]
+      \alert{Neither feedback wins: they cancel}\\[8pt]
+      \centering\bgRegions\\[2pt]
+      {\footnotesize with $\beta - \gamma = 0$: all thresholds are $0$}
+    \end{column}
+  \end{columns}
 \end{frame}
 
 %==============================================================
