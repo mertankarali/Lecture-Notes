@@ -1363,20 +1363,41 @@ $\vo = -3\V$.
 \end{minipage}\hfill
 \begin{minipage}[c]{0.5\linewidth}
 The output feeds back to the inverting input through $R_2$ and to the non-inverting input through
-$R_4$. Define the two divider ratios
-\[
-  \beta = \frac{R_3}{R_3 + R_4}, \qquad \gamma = \frac{R_1}{R_1 + R_2}.
-\]
-$\beta$ measures the positive feedback, $\gamma$ the negative feedback. We want $\vo$ and the
-current $\Icol{i}$ drawn from the source.
+$R_4$. We want $\vo$ and the current $\Icol{i}$ drawn from the source. First we find how much of
+$\vo$ reaches each input.
 \end{minipage}
 
 \subsection{Equations valid in every region}
-$\ip = 0$, so $R_3$ and $R_4$ form a divider; $\im = 0$, so $R_1$ and $R_2$ carry the same current:
+
+\textbf{Non-inverting input.} $\ip = 0$, so $R_4$ and $R_3$ carry the same current. KCL at $\vp$:
 \[
-  \vp = \beta\,\vo, \qquad
-  \vm = (1 - \gamma)\,\vin + \gamma\,\vo, \qquad
-  \Icol{i} = \frac{\vin - \vo}{R_1 + R_2}.
+  \frac{\vo - \vp}{R_4} = \frac{\vp}{R_3}
+  \quad\Rightarrow\quad
+  \vp = \frac{R_3}{R_3 + R_4}\,\vo = \beta\,\vo,
+  \qquad
+  \boxed{\beta = \frac{R_3}{R_3 + R_4}} .
+\]
+$R_4$ and $R_3$ form a voltage divider: $\beta$ is the fraction of $\vo$ fed back to the
+$+$ input (\textbf{positive feedback}).
+
+\textbf{Inverting input.} $\im = 0$, so $R_1$ and $R_2$ carry the same current. KCL at $\vm$:
+\[
+  \frac{\vin - \vm}{R_1} = \frac{\vm - \vo}{R_2}
+  \quad\Rightarrow\quad
+  \vm = \frac{R_2\,\vin + R_1\,\vo}{R_1 + R_2} .
+\]
+Define
+\[
+  \boxed{\gamma = \frac{R_1}{R_1 + R_2}}, \qquad 1 - \gamma = \frac{R_2}{R_1 + R_2},
+  \qquad\text{so}\qquad
+  \vm = (1 - \gamma)\,\vin + \gamma\,\vo .
+\]
+By superposition: with $\vin = 0$, $R_2$ and $R_1$ divide $\vo$ and $\vm = \gamma\,\vo$. So
+$\gamma$ is the fraction of $\vo$ fed back to the $-$ input (\textbf{negative feedback}).
+
+\textbf{Source current.} $R_1$ and $R_2$ are in series between $\vin$ and $\vo$:
+\[
+  \Icol{i} = \frac{\vin - \vo}{R_1 + R_2} .
 \]
 The input difference is therefore
 \[
@@ -1396,35 +1417,59 @@ The input difference is therefore
         $\vin > -\dfrac{\beta - \gamma}{1 - \gamma}\Es$.
 \end{itemize}
 
-The sign of $\beta - \gamma$ decides everything:
-\begin{itemize}
-  \item $\beta < \gamma$: negative feedback wins. The three regions cover the $\vin$ axis
-        without overlap: one solution for every input.
-  \item $\beta > \gamma$: positive feedback wins. For
-        $|\vin| < \frac{\beta - \gamma}{1 - \gamma}\Es$ all three regions give a solution. As
-        for the follower with positive feedback seen earlier, the linear one is unstable.
-  \item $\beta = \gamma$: the linear region needs $\vin = 0$; the circuit is a comparator
-        (below).
-\end{itemize}
+The characteristic depends on how $\beta$ compares with $\gamma$. There are three cases,
+$\beta < \gamma$, $\beta > \gamma$ and $\beta = \gamma$, and we analyse them separately. The first two
+examples use the same $\gamma = \frac12$ and different $\beta$.
 
-\begin{examplebox}[Example 16.7 --- negative feedback wins]
+\begin{examplebox}[Example 16.7 --- $\beta < \gamma$]
 $R_1 = R_2 = 1\kohm$, $R_3 = 1\kohm$, $R_4 = 3\kohm$, supplies $\pm 12\V$. Find $\vo$ and
 $\Icol{i}$ as functions of $\vin$.
 \end{examplebox}
 
 \solution
 
-\solstep{1}{Ratios}
-$\gamma = \frac12$, $\beta = \frac14$: $\beta < \gamma$. The threshold is
-$\frac{|\beta - \gamma|}{1 - \gamma}\Es = \frac{1/4}{1/2}\cdot 12 = 6\V$.
+\solstep{1}{Ratios and equations valid in every region}
+$\gamma = \dfrac{R_1}{R_1 + R_2} = \dfrac12$ and $\beta = \dfrac{R_3}{R_3 + R_4} = \dfrac14$, so
+$\beta < \gamma$. With $\ip = \im = 0$ (resistances in k$\Omega$, currents in mA):
+\[
+  \vp = \beta\,\vo = \frac{\vo}{4}, \qquad
+  \vm = \frac{\vin + \vo}{2}, \qquad
+  \Icol{i} = \frac{\vin - \vo}{R_1 + R_2} = \frac{\vin - \vo}{2} .
+\]
 
-\solstep{2}{Regions}
-\begin{itemize}
-  \item Linear, $|\vin| \leq 6\V$: $\vo = \frac{1/2}{-1/4}\vin = -2\,\vin$, and
-        $\Icol{i} = (\vin + 2\vin)/2 = 1.5\,\vin$ mA.
-  \item $+$sat, $\vin < -6\V$: $\vo = 12\V$, $\Icol{i} = (\vin - 12)/2$ mA.
-  \item $-$sat, $\vin > 6\V$: $\vo = -12\V$, $\Icol{i} = (\vin + 12)/2$ mA.
-\end{itemize}
+\solstep{2}{Linear region}
+Set $\vp = \vm$ and solve for $\vo$:
+\[
+  \frac{\vo}{4} = \frac{\vin + \vo}{2}
+  \quad\Rightarrow\quad \vo = 2\vin + 2\vo
+  \quad\Rightarrow\quad \vo = -2\,\vin .
+\]
+Check $-12 \leq \vo \leq 12$: $\ |{-2\vin}| \leq 12$, that is $|\vin| \leq 6\V$. The source current
+is
+\[
+  \Icol{i} = \frac{\vin - (-2\vin)}{2} = 1.5\,\vin \ \mathrm{mA} .
+\]
+
+\solstep{3}{Positive saturation}
+Set $\vo = 12\V$: $\ \vp = 3\V$ and $\vm = (\vin + 12)/2$. Check $\vp > \vm$:
+\[
+  3 > \frac{\vin + 12}{2}
+  \quad\Rightarrow\quad 6 > \vin + 12
+  \quad\Rightarrow\quad \vin < -6\V .
+\]
+Then $\Icol{i} = (\vin - 12)/2$ mA.
+
+\solstep{4}{Negative saturation}
+Set $\vo = -12\V$: $\ \vp = -3\V$ and $\vm = (\vin - 12)/2$. Check $\vp < \vm$:
+\[
+  -3 < \frac{\vin - 12}{2}
+  \quad\Rightarrow\quad -6 < \vin - 12
+  \quad\Rightarrow\quad \vin > 6\V .
+\]
+Then $\Icol{i} = (\vin + 12)/2$ mA.
+
+\solstep{5}{Characteristics}
+The pieces meet at $\vin = \pm 6\V$ and do not overlap:
 
 \begin{center}
 \begin{tikzpicture}[x=0.24cm, y=0.11cm]
@@ -1443,22 +1488,58 @@ $\frac{|\beta - \gamma|}{1 - \gamma}\Es = \frac{1/4}{1/2}\cdot 12 = 6\V$.
 The source sees a resistance $\vin/\Icol{i} = \frac23\kohm$ for small inputs and $2\kohm$ beyond
 $6\V$ (slope $\frac12$).
 
-\begin{examplebox}[Example 16.8 --- positive feedback wins]
+\textbf{Negative feedback wins.} In $\vp - \vm = (\beta - \gamma)\vo - (1 - \gamma)\vin$ the
+coefficient of $\vo$ is negative ($\beta < \gamma$): a rise in $\vo$ lowers $\vp - \vm$, which
+pulls $\vo$ back. The three regions cover the $\vin$ axis without overlap: one solution for every
+input.
+
+\begin{examplebox}[Example 16.8 --- $\beta > \gamma$]
 The same circuit with $R_3 = 3\kohm$, $R_4 = 1\kohm$. Find $\vo$ and $\Icol{i}$.
 \end{examplebox}
 
 \solution
 
-\solstep{1}{Ratios}
-$\gamma = \frac12$, $\beta = \frac34$: $\beta > \gamma$. Threshold again $\frac{1/4}{1/2}\cdot 12 = 6\V$.
+\solstep{1}{Ratios and equations valid in every region}
+$\gamma = \frac12$ as before, and $\beta = \dfrac{R_3}{R_3 + R_4} = \dfrac34$, so $\beta > \gamma$.
+$\vm$ and $\Icol{i}$ are unchanged; only $\vp$ changes:
+\[
+  \vp = \beta\,\vo = \frac{3\vo}{4}, \qquad
+  \vm = \frac{\vin + \vo}{2}, \qquad
+  \Icol{i} = \frac{\vin - \vo}{2} .
+\]
 
-\solstep{2}{Regions}
-\begin{itemize}
-  \item Linear, $|\vin| \leq 6\V$: $\vo = \frac{1/2}{1/4}\vin = 2\,\vin$, and
-        $\Icol{i} = (\vin - 2\vin)/2 = -\vin/2$ mA.
-  \item $+$sat, now for $\vin < 6\V$: $\vo = 12\V$, $\Icol{i} = (\vin - 12)/2$ mA.
-  \item $-$sat, now for $\vin > -6\V$: $\vo = -12\V$, $\Icol{i} = (\vin + 12)/2$ mA.
-\end{itemize}
+\solstep{2}{Linear region}
+Set $\vp = \vm$:
+\[
+  \frac{3\vo}{4} = \frac{\vin + \vo}{2}
+  \quad\Rightarrow\quad 3\vo = 2\vin + 2\vo
+  \quad\Rightarrow\quad \vo = 2\,\vin .
+\]
+Check $|\vo| \leq 12$: $\ |\vin| \leq 6\V$. The source current is
+\[
+  \Icol{i} = \frac{\vin - 2\vin}{2} = -\frac{\vin}{2} \ \mathrm{mA} .
+\]
+
+\solstep{3}{Positive saturation}
+Set $\vo = 12\V$: $\ \vp = 9\V$ and $\vm = (\vin + 12)/2$. Check $\vp > \vm$:
+\[
+  9 > \frac{\vin + 12}{2}
+  \quad\Rightarrow\quad 18 > \vin + 12
+  \quad\Rightarrow\quad \vin < 6\V .
+\]
+Then $\Icol{i} = (\vin - 12)/2$ mA.
+
+\solstep{4}{Negative saturation}
+Set $\vo = -12\V$: $\ \vp = -9\V$ and $\vm = (\vin - 12)/2$. Check $\vp < \vm$:
+\[
+  -9 < \frac{\vin - 12}{2}
+  \quad\Rightarrow\quad -18 < \vin - 12
+  \quad\Rightarrow\quad \vin > -6\V .
+\]
+Then $\Icol{i} = (\vin + 12)/2$ mA.
+
+\solstep{5}{Characteristics}
+Now the pieces overlap: for $-6 < \vin < 6\V$ all three regions pass their checks.
 
 \begin{center}
 \begin{tikzpicture}[x=0.24cm, y=0.11cm]
@@ -1481,14 +1562,20 @@ sits at $+12\V$ or $-12\V$ and remembers where it was: the circuit has \textbf{h
 On the linear branch the source would see $\vin/\Icol{i} = -2\kohm$: a \emph{negative}
 resistance, which an ideal op-amp can create because it is an active element.
 
+\textbf{Positive feedback wins.} In $\vp - \vm = (\beta - \gamma)\vo - (1 - \gamma)\vin$ the
+coefficient of $\vo$ is now positive: a rise in $\vo$ raises $\vp - \vm$, which pushes $\vo$ further
+up. As for the follower with positive feedback seen earlier, the linear solution is unstable.
+
+
 \begin{cautionbox}[$\beta = \gamma$: a comparator]
 If $R_3/R_4 = R_1/R_2$ then $\beta = \gamma$ and $\vp - \vm = -(1 - \gamma)\vin$. Linear needs
 $\vin = 0$; $+$sat holds for $\vin < 0$ and $-$sat for $\vin > 0$:
 \[
   \vo = \begin{cases} +\Es, & \vin < 0\\ -\Es, & \vin > 0 \end{cases}
 \]
-The circuit only reports the sign of the input. The same happens with no feedback at all: an
-op-amp with $\vp$ and $\vm$ driven by two signals \emph{compares} them.
+The circuit only reports the sign of the input. Both feedback paths are still there, but neither
+wins: the positive and the negative feedback cancel, so the $\vo$ terms drop out of $\vp - \vm$.
+The op-amp then simply \emph{compares} its two input voltages.
 \end{cautionbox}
 
 %==============================================================
