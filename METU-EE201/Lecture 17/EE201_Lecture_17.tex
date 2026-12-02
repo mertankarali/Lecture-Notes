@@ -750,24 +750,22 @@ The larger capacitor takes the larger share.
 \begin{tikzpicture}[scale=0.85]\vdiv\end{tikzpicture}
 \end{minipage}\hfill
 \begin{minipage}[c]{0.56\linewidth}
-Before the switch closes the capacitors have $v_1(0^-)$ and $v_2(0^-)$. For $t > 0$ the same
-current flows in both:
+Both capacitors are uncharged before the switch closes: $v_1(0^-) = v_2(0^-) = 0$. For $t > 0$
+the same current flows in both, so they receive the same charge:
 \[
-  \int_{0^-}^{t} i\,d\tau = C_1\big(v_1 - v_1(0^-)\big) = C_2\big(v_2 - v_2(0^-)\big) .
+  \int_{0^-}^{t} i\,d\tau = C_1\,v_1 = C_2\,v_2 .
 \]
 KVL: $v_1 + v_2 = v_s$.
 \end{minipage}
-\begin{align*}
-  \Vcol{v_1(t)} &= \frac{C_2}{C_1 + C_2}\,\Vcol{v_s(t)} + \frac{C_1 v_1(0^-) - C_2 v_2(0^-)}{C_1 + C_2}\\
-  \Vcol{v_2(t)} &= \frac{C_1}{C_1 + C_2}\,\Vcol{v_s(t)} + \frac{C_2 v_2(0^-) - C_1 v_1(0^-)}{C_1 + C_2}
-  \qquad (t > 0).
-\end{align*}
-For example, $C_1 = 1\F$, $C_2 = 2\F$, $v_s = 6\V$ and both uncharged: $v_1 = 4\V$, $v_2 = 2\V$.
-The \emph{smaller} capacitor takes the larger voltage. If instead $v_1(0^-) = 3\V$:
-$v_1 = (12 + 3)/3 = 5\V$ and $v_2 = 1\V$.
+\[
+  \Vcol{v_1(t)} = \frac{C_2}{C_1 + C_2}\,\Vcol{v_s(t)}, \qquad
+  \Vcol{v_2(t)} = \frac{C_1}{C_1 + C_2}\,\Vcol{v_s(t)} \qquad (t > 0).
+\]
+For example, $C_1 = 1\F$, $C_2 = 2\F$, $v_s = 6\V$: $v_1 = 4\V$, $v_2 = 2\V$. The \emph{smaller}
+capacitor takes the larger voltage.
 
-\textbf{The jump at $t = 0$.} The capacitor voltages jump when the switch closes (uncharged case:
-$0 \to 4\V$ and $0 \to 2\V$). As seen earlier, only an impulse of current can do this. With an
+\textbf{The jump at $t = 0$.} The capacitor voltages jump when the switch closes
+($0 \to 4\V$ and $0 \to 2\V$). As seen earlier, only an impulse of current can do this. With an
 ideal source and no resistor in the loop, an impulse of current flows through both capacitors at
 $t = 0$. Its area is the charge moved, $C_1\Delta v_1 = C_2\Delta v_2 = 4\,\mathrm{C}$. The charge
 equation above already includes it, because the integral starts at $0^-$.
@@ -896,7 +894,7 @@ energy & $w = \frac12 C v^2 \geq 0$: stored, not dissipated\\
 $0^-$ to $0^+$ & bounded $i_C$ $\Rightarrow$ $v_C(0^+) = v_C(0^-)$; only an impulse of current makes $v_C$ jump\\
 initial condition & charged $C$ $\equiv$ uncharged $C$ $+$ $\Vo u(t)$ in series $\equiv$ uncharged $C$ $\parallel$ $C\Vo\,\delta(t)$\\
 connections & parallel $C_{eq} = \sum C_k$; series $1/C_{eq} = \sum 1/C_k$, initial voltages add\\
-division & $i_1 = \frac{C_1}{C_1 + C_2}\,i_s$; \ $v_1 = \frac{C_2}{C_1 + C_2}\,v_s + \frac{C_1 v_1(0^-) - C_2 v_2(0^-)}{C_1 + C_2}$\\
+division & $i_1 = \frac{C_1}{C_1 + C_2}\,i_s$; \ $v_1 = \frac{C_2}{C_1 + C_2}\,v_s$ (uncharged)\\
 RC discharge & $v_C = \Vo e^{-t/RC}$; all stored energy dissipated in $R$\\
 \bottomrule
 \end{tabular}

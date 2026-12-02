@@ -690,25 +690,25 @@
     \begin{column}{0.38\textwidth}
       \centering
       \begin{tikzpicture}[scale=0.9]\vdiv\end{tikzpicture}\\[6pt]
-      \small initial: $v_1(0^-)$, \ $v_2(0^-)$\\[10pt]
+      \small uncharged: $v_1(0^-) = v_2(0^-) = 0$\\[10pt]
       \onslide<3->{\alert{$v_1$, $v_2$ jump at $t = 0$:}\\
       an impulse of current flows\\
       area $= C_1\Delta v_1 = C_2\Delta v_2$\\[2pt]
       {\footnotesize ($\int_{0^-}$ includes it)}}
     \end{column}
     \begin{column}{0.6\textwidth}
-      Same current after $t = 0$:
-      \[ \int_{0^-}^{t} i\,d\tau = C_1\big(v_1 - v_1(0^-)\big) = C_2\big(v_2 - v_2(0^-)\big) \]
+      Same current, same charge:
+      \[ \int_{0^-}^{t} i\,d\tau = C_1\,v_1 = C_2\,v_2 \]
       KVL: \ $v_1 + v_2 = \Vcol{v_s}$\\[4pt]
       \pause
       \[
-        \Vcol{v_1} = \frac{C_2}{C_1 + C_2}\Vcol{v_s} + \frac{C_1 v_1(0^-) - C_2 v_2(0^-)}{C_1 + C_2}
+        \Vcol{v_1} = \frac{C_2}{C_1 + C_2}\,\Vcol{v_s}, \qquad
+        \Vcol{v_2} = \frac{C_1}{C_1 + C_2}\,\Vcol{v_s}
       \]
       \pause
       \small $C_1 = 1\F$, $C_2 = 2\F$, $v_s = 6\V$:\\
-      uncharged: $v_1 = 4\V$, $v_2 = 2\V$ \ (smaller $C$, larger $v$)\\
-      \quad jumps $0 \to 4\V$ and $0 \to 2\V$: impulse of area $4\,\mathrm{C}$\\
-      $v_1(0^-) = 3\V$: \ $v_1 = 5\V$, $v_2 = 1\V$
+      $v_1 = 4\V$, $v_2 = 2\V$ \ (smaller $C$, larger $v$)\\
+      jumps $0 \to 4\V$ and $0 \to 2\V$: impulse of area $4\,\mathrm{C}$
     \end{column}
   \end{columns}
 \end{frame}
