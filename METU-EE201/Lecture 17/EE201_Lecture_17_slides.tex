@@ -158,20 +158,20 @@
     \draw (0,2.4) node[ocirc] {} to[C, l=$C$] (0,0) node[ocirc] {};
     \node[pol] at (-0.5,2.0) {$+$}; \node[pol] at (-0.5,0.4) {$-$};
     \node[font=\small, text=cvolt] at (-0.6,1.2) {$v$};
-    \node[font=\scriptsize, align=center] at (0,-0.55) {$v(t_0^-) = \Vo$};
+    \node[font=\scriptsize, align=center] at (0,-0.55) {$v_C(0^-) = \Vo$};
   \or
-    \draw (0,2.4) node[ocirc] {} to[C, l=$C$] (0,1.2) to[american voltage source, l=$\Vo\,u(t - t_0)$] (0,-0.4) node[ocirc] {};
+    \draw (0,2.4) node[ocirc] {} to[C, l=$C$] (0,1.2) to[american voltage source, l=$\Vo\,u(t)$] (0,-0.4) node[ocirc] {};
     \node[pol] at (-0.5,2.0) {$+$}; \node[pol] at (-0.5,0) {$-$};
     \node[font=\small, text=cvolt] at (-0.6,1.0) {$v$};
-    \node[font=\scriptsize, align=center] at (0,-0.95) {uncharged};
+    \node[font=\scriptsize, align=center] at (0,-0.95) {$v_C(0^-) = 0$};
   \or
     \draw (0,2.4) node[ocirc] {} -- (2.9,2.4); \draw (0,0) node[ocirc] {} -- (2.9,0);
     \draw (1.0,2.4) to[C, l=$C$] (1.0,0);
-    \draw (2.9,0) to[american current source, l_=$C\Vo\,\delta(t - t_0)$] (2.9,2.4);
+    \draw (2.9,0) to[american current source, l_=$C\Vo\,\delta(t)$] (2.9,2.4);
     \fill (1.0,0) circle (1.6pt); \fill (1.0,2.4) circle (1.6pt);
     \node[pol] at (-0.35,2.0) {$+$}; \node[pol] at (-0.35,0.4) {$-$};
     \node[font=\small, text=cvolt] at (-0.4,1.2) {$v$};
-    \node[font=\scriptsize, align=center] at (1.4,-0.55) {uncharged};
+    \node[font=\scriptsize, align=center] at (1.4,-0.55) {$v_C(0^-) = 0$};
   \fi}
 %  parallel and series connections
 \newcommand{\capPar}{%
@@ -241,7 +241,7 @@
     \draw[metured, very thick, domain=0:2.8, samples=40] plot ({-1.2+\x}, {1.3*exp(-1.3*\x)});
   \fi}
 %  Stops 1-12: station of stop k = \rmst{k}
-\newcommand{\rmst}[1]{\ifcase#1\or1\or1\or1\or2\or2\or3\or4\or4\or5\or5\or6\or6\fi}
+\newcommand{\rmst}[1]{\ifcase#1\or1\or1\or1\or2\or2\or3\or3\or4\or5\or5\or6\or6\fi}
 \newcommand{\rmstation}[4]{%
   \ifnum#1<\rmS\relax
     \node[circle, fill=cpow, text=white, inner sep=0pt, minimum size=5.4mm, font=\scriptsize\bfseries] at (#2,0) {\checkmark};
@@ -275,20 +275,20 @@
       \draw[metugray!45, line width=3pt, -{Stealth[length=2.6mm, width=3.2mm]}] (0,0) -- (13.4,0);
       \rmstation{1}{1.20}{Singularity\\ functions}{1}
       \rmstation{2}{3.40}{The\\ capacitor}{2}
-      \rmstation{3}{5.60}{Initial\\ conditions}{3}
-      \rmstation{4}{7.80}{Connections}{4}
-      \rmstation{5}{10.00}{From $0^-$\\ to $0^+$}{5}
+      \rmstation{3}{5.60}{From $0^-$\\ to $0^+$}{5}
+      \rmstation{4}{7.80}{Initial\\ conditions}{3}
+      \rmstation{5}{10.00}{Connections}{4}
       \rmstation{6}{12.20}{Energy\\ examples}{6}
       \rmsub{1}{1}{1.20}{-0.8}{step, ramp, impulse}
       \rmsub{2}{2}{1.20}{-1.5}{sketches, derivatives}
       \rmsub{3}{3}{1.20}{-2.1}{sifting}
       \rmsub{4}{4}{3.40}{-0.8}{$i = C\,dv/dt$}
       \rmsub{5}{5}{3.40}{-1.5}{energy}
-      \rmsub{6}{6}{5.60}{-0.8}{three models}
-      \rmsub{7}{7}{7.80}{-0.8}{parallel, series}
-      \rmsub{8}{8}{7.80}{-1.6}{division}
-      \rmsub{9}{9}{10.00}{-0.8}{continuity}
-      \rmsub{10}{10}{10.00}{-1.5}{impulsive current}
+      \rmsub{6}{6}{5.60}{-0.8}{continuity}
+      \rmsub{7}{7}{5.60}{-1.5}{impulsive current}
+      \rmsub{8}{8}{7.80}{-0.8}{three models}
+      \rmsub{9}{9}{10.00}{-0.8}{parallel, series}
+      \rmsub{10}{10}{10.00}{-1.6}{division}
       \rmsub{11}{11}{12.20}{-0.8}{RC discharge}
       \rmsub{12}{12}{12.20}{-1.5}{two capacitors}
     \end{tikzpicture}
@@ -444,23 +444,17 @@
 \roadmapframe{3}
 
 %--------------------------------------------------------------
-\begin{frame}{The sifting property}
+\begin{frame}{Multiplication by an impulse; the sifting property}
   \vfill
-  Only $f(0)$ matters, since $\delta(t) = 0$ for $t \neq 0$:
-  \[
-    \int_{-T}^{T} f(t)\,\delta(t)\,dt = f(0) \qquad (T > 0)
-  \]
-  \pause
-  With the pulse:
-  \[
-    \int f(t)\,\frac{u(t) - u(t - \Delta)}{\Delta}\,dt = \frac{1}{\Delta}\int_0^{\Delta} f(t)\,dt
-    \ \xrightarrow{\ \Delta \to 0\ }\ f(0)
-  \]
-  \small\centering (the average of $f$ over $[0, \Delta]$)
-  \pause
-  \vfill
+  $\delta(t - t_0) = 0$ for $t \neq t_0$: only $f(t_0)$ matters ($f$ continuous at $t_0$)\\[10pt]
   \centering
-  \qbox{$f(t)\,\delta(t - t_0) = f(t_0)\,\delta(t - t_0)$ \quad ($f$ continuous at $t_0$)}
+  \qbox{$f(t)\,\delta(t - t_0) = f(t_0)\,\delta(t - t_0)$}\\[4pt]
+  {\small multiplication by an impulse}\\[18pt]
+  \raggedright
+  Integrate: $f(t_0)$ is a number, the area of $\delta$ is $1$\\[10pt]
+  \centering
+  \qbox{$\displaystyle\int_{-\infty}^{\infty} f(t)\,\delta(t - t_0)\,dt = f(t_0)$}\\[4pt]
+  {\small sifting property}
   \vfill
 \end{frame}
 
@@ -487,6 +481,7 @@
   \begin{itemize}\itemsep6pt
     \item $v$ constant (DC) $\Rightarrow$ $i = 0$: \ an \textbf{open circuit} in DC
     \item $v(t)$ depends on $v(t_0)$ \emph{and} all past current: \textbf{memory}
+    \item Without loss of generality: $t_0 = 0$, \ $\Vcol{v(t)} = \Vcol{v(0)} + \frac1C\int_0^t \Icol{i}\,d\tau$
   \end{itemize}
   \vfill
 \end{frame}
@@ -543,100 +538,6 @@
 \roadmapframe{6}
 
 %--------------------------------------------------------------
-\begin{frame}{Three equivalent initial-condition models}
-  \centering
-  \begin{tikzpicture}[scale=0.8, transform shape]
-    \begin{scope}\icModel{1}\end{scope}
-    \node at (1.6,1.2) {$\equiv$};
-    \begin{scope}[xshift=3.4cm]\icModel{2}\end{scope}
-    \node at (5.0,1.2) {$\equiv$};
-    \begin{scope}[xshift=6.3cm]\icModel{3}\end{scope}
-  \end{tikzpicture}\\[4pt]
-  \raggedright\small
-  Equivalent: for $t > t_0$ the same $i$ gives the same $v$ at the terminals.\\[4pt]
-  \onslide<2->{\textbf{1.} \ $v(t) = \Vo + \frac1C\int_{t_0^-}^{t} i\,d\tau$\\[2pt]}
-  \onslide<3->{\textbf{2.} \ $v(t) = 0 + \frac1C\int_{t_0^-}^{t} i\,d\tau + \Vo$ \quad (the source adds $\Vo$)\\[2pt]}
-  \onslide<4->{\textbf{3.} \ $v(t) = 0 + \frac1C\int_{t_0^-}^{t} \big[i + C\Vo\,\delta(\tau - t_0)\big]\,d\tau = \Vo + \frac1C\int_{t_0^-}^{t} i\,d\tau$\\[4pt]
-    Model 2: series connections. \ Model 3: parallel connections.}
-\end{frame}
-
-%==============================================================
-\roadmapframe{7}
-
-%--------------------------------------------------------------
-\begin{frame}{Parallel and series capacitors}
-  \begin{columns}[t,onlytextwidth]
-    \begin{column}{0.48\textwidth}
-      \centering\textbf{Parallel}: same $v$\\[4pt]
-      \begin{tikzpicture}[scale=0.7, transform shape]\capPar\end{tikzpicture}\\[4pt]
-      \raggedright
-      $i = C_1\dot v + \cdots + C_n\dot v$\\[6pt]
-      \onslide<2->{\centering\qbox{$C_{eq} = C_1 + \cdots + C_n$}\\[4pt]
-      \small $v_{eq}(t_0) = \Vo$}
-    \end{column}
-    \begin{column}{0.5\textwidth}
-      \centering\textbf{Series}: same $i$\\[4pt]
-      \begin{tikzpicture}[scale=0.65, transform shape]\capSer\end{tikzpicture}\\[4pt]
-      \raggedright
-      $v = v_1 + \cdots + v_n$, \ $v_k(t_0) = V_{k0}$\\[6pt]
-      \onslide<3->{\centering\qbox{$\dfrac{1}{C_{eq}} = \dfrac{1}{C_1} + \cdots + \dfrac{1}{C_n}$}\\[4pt]
-      \small $v_{eq}(t_0) = V_{10} + \cdots + V_{n0}$}
-    \end{column}
-  \end{columns}
-  \vfill
-  \onslide<4->{\centering\small Capacitors combine like conductances.}
-\end{frame}
-
-%==============================================================
-\roadmapframe{8}
-
-%--------------------------------------------------------------
-\begin{frame}{Current division}
-  \vfill
-  \begin{columns}[c,onlytextwidth]
-    \begin{column}{0.42\textwidth}
-      \centering
-      \begin{tikzpicture}[scale=1.0]\cdiv\end{tikzpicture}
-    \end{column}
-    \begin{column}{0.56\textwidth}
-      Same voltage: \ $\dfrac{\Icol{i_1}}{C_1} = \dfrac{\Icol{i_2}}{C_2} = \dfrac{dv}{dt}$\\[8pt]
-      KCL: \ $\Icol{i_1} + \Icol{i_2} = \Icol{i_s}$\\[10pt]
-      \pause
-      \qbox{$\Icol{i_1} = \dfrac{C_1}{C_1 + C_2}\,\Icol{i_s}, \qquad \Icol{i_2} = \dfrac{C_2}{C_1 + C_2}\,\Icol{i_s}$}\\[8pt]
-      The larger capacitor takes the larger share.
-    \end{column}
-  \end{columns}
-  \vfill
-\end{frame}
-
-%--------------------------------------------------------------
-\begin{frame}{Voltage division}
-  \begin{columns}[c,onlytextwidth]
-    \begin{column}{0.38\textwidth}
-      \centering
-      \begin{tikzpicture}[scale=0.9]\vdiv\end{tikzpicture}\\[6pt]
-      \small $v_1(0^-) = V_{10}$, \ $v_2(0^-) = V_{20}$
-    \end{column}
-    \begin{column}{0.6\textwidth}
-      Same current after $t = 0$:
-      \[ \int_{0^-}^{t} i\,d\tau = C_1(v_1 - V_{10}) = C_2(v_2 - V_{20}) \]
-      KVL: \ $v_1 + v_2 = \Vcol{v_s}$\\[4pt]
-      \pause
-      \[
-        \Vcol{v_1} = \frac{C_2}{C_1 + C_2}\Vcol{v_s} + \frac{C_1V_{10} - C_2V_{20}}{C_1 + C_2}
-      \]
-      \pause
-      \small $C_1 = 1\F$, $C_2 = 2\F$, $v_s = 6\V$:\\
-      uncharged: $v_1 = 4\V$, $v_2 = 2\V$ \ (smaller $C$, larger $v$)\\
-      $V_{10} = 3\V$: \ $v_1 = 5\V$, $v_2 = 1\V$
-    \end{column}
-  \end{columns}
-\end{frame}
-
-%==============================================================
-\roadmapframe{9}
-
-%--------------------------------------------------------------
 \begin{frame}{From $0^-$ to $0^+$: is $\vC$ continuous?}
   \vfill
   \begin{itemize}\itemsep10pt
@@ -685,7 +586,7 @@
 \end{frame}
 
 %==============================================================
-\roadmapframe{10}
+\roadmapframe{7}
 
 %--------------------------------------------------------------
 \begin{frame}{Example 17.6: an impulse source}
@@ -710,6 +611,106 @@
     \qbox{$\iR(0^+) = 1.5\A, \quad \iC(0^+) = -1.5\A$}\\[6pt]}
   \onslide<5->{\small\centering Shortcut: replace $C$ by a short; the impulse flows only through the short.}
   \vfill
+\end{frame}
+
+%==============================================================
+\roadmapframe{8}
+
+%--------------------------------------------------------------
+\begin{frame}{Three equivalent initial-condition models}
+  \centering
+  \begin{tikzpicture}[scale=0.8, transform shape]
+    \begin{scope}\icModel{1}\end{scope}
+    \node at (1.6,1.2) {$\equiv$};
+    \begin{scope}[xshift=3.4cm]\icModel{2}\end{scope}
+    \node at (5.0,1.2) {$\equiv$};
+    \begin{scope}[xshift=6.3cm]\icModel{3}\end{scope}
+  \end{tikzpicture}\\[4pt]
+  \raggedright\small
+  Equivalent: for $t > 0$ the same $i$ gives the same $v$ at the terminals.\\[4pt]
+  \onslide<2->{\textbf{1.} \ $v(t) = \Vo + \frac1C\int_{0^-}^{t} i\,d\tau$\\[2pt]}
+  \onslide<3->{\textbf{2.} \ $v(t) = 0 + \frac1C\int_{0^-}^{t} i\,d\tau + \Vo$ \quad (the source adds $\Vo$)\\[2pt]}
+  \onslide<4->{\textbf{3.} \ $v(t) = 0 + \frac1C\int_{0^-}^{t} \big[i + C\Vo\,\delta(\tau)\big]\,d\tau = \Vo + \frac1C\int_{0^-}^{t} i\,d\tau$\\[2pt]
+    \quad the impulse $C\Vo\,\delta(t)$ makes $v_C$ jump from $0$ to $\Vo$ at $t = 0$\\[4pt]
+    Model 2: series connections. \ Model 3: parallel connections.}
+\end{frame}
+
+%==============================================================
+\roadmapframe{9}
+
+%--------------------------------------------------------------
+\begin{frame}{Parallel and series capacitors}
+  \begin{columns}[t,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \centering\textbf{Parallel}: same $v$\\[4pt]
+      \begin{tikzpicture}[scale=0.7, transform shape]\capPar\end{tikzpicture}\\[4pt]
+      \raggedright
+      $i = C_1\dot v + \cdots + C_n\dot v$\\[6pt]
+      \onslide<2->{\centering\qbox{$C_{eq} = C_1 + \cdots + C_n$}\\[4pt]
+      \small $v_{eq}(0) = \Vo$}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \centering\textbf{Series}: same $i$\\[4pt]
+      \begin{tikzpicture}[scale=0.65, transform shape]\capSer\end{tikzpicture}\\[4pt]
+      \raggedright
+      $v = v_1 + \cdots + v_n$, \ initial $v_k(0)$\\[6pt]
+      \onslide<3->{\centering\qbox{$\dfrac{1}{C_{eq}} = \dfrac{1}{C_1} + \cdots + \dfrac{1}{C_n}$}\\[4pt]
+      \small $v_{eq}(0) = v_1(0) + \cdots + v_n(0)$}
+    \end{column}
+  \end{columns}
+  \vfill
+  \onslide<4->{\centering\small Capacitors combine like conductances.}
+\end{frame}
+
+%==============================================================
+\roadmapframe{10}
+
+%--------------------------------------------------------------
+\begin{frame}{Current division}
+  \vfill
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.42\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=1.0]\cdiv\end{tikzpicture}
+    \end{column}
+    \begin{column}{0.56\textwidth}
+      Same voltage: \ $\dfrac{\Icol{i_1}}{C_1} = \dfrac{\Icol{i_2}}{C_2} = \dfrac{dv}{dt}$\\[8pt]
+      KCL: \ $\Icol{i_1} + \Icol{i_2} = \Icol{i_s}$\\[10pt]
+      \pause
+      \qbox{$\Icol{i_1} = \dfrac{C_1}{C_1 + C_2}\,\Icol{i_s}, \qquad \Icol{i_2} = \dfrac{C_2}{C_1 + C_2}\,\Icol{i_s}$}\\[8pt]
+      The larger capacitor takes the larger share.
+    \end{column}
+  \end{columns}
+  \vfill
+\end{frame}
+
+%--------------------------------------------------------------
+\begin{frame}{Voltage division}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.38\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.9]\vdiv\end{tikzpicture}\\[6pt]
+      \small initial: $v_1(0^-)$, \ $v_2(0^-)$\\[10pt]
+      \onslide<3->{\alert{$v_1$, $v_2$ jump at $t = 0$:}\\
+      an impulse of current flows\\
+      area $= C_1\Delta v_1 = C_2\Delta v_2$\\[2pt]
+      {\footnotesize ($\int_{0^-}$ includes it)}}
+    \end{column}
+    \begin{column}{0.6\textwidth}
+      Same current after $t = 0$:
+      \[ \int_{0^-}^{t} i\,d\tau = C_1\big(v_1 - v_1(0^-)\big) = C_2\big(v_2 - v_2(0^-)\big) \]
+      KVL: \ $v_1 + v_2 = \Vcol{v_s}$\\[4pt]
+      \pause
+      \[
+        \Vcol{v_1} = \frac{C_2}{C_1 + C_2}\Vcol{v_s} + \frac{C_1 v_1(0^-) - C_2 v_2(0^-)}{C_1 + C_2}
+      \]
+      \pause
+      \small $C_1 = 1\F$, $C_2 = 2\F$, $v_s = 6\V$:\\
+      uncharged: $v_1 = 4\V$, $v_2 = 2\V$ \ (smaller $C$, larger $v$)\\
+      \quad jumps $0 \to 4\V$ and $0 \to 2\V$: impulse of area $4\,\mathrm{C}$\\
+      $v_1(0^-) = 3\V$: \ $v_1 = 5\V$, $v_2 = 1\V$
+    \end{column}
+  \end{columns}
 \end{frame}
 
 %==============================================================
@@ -796,12 +797,12 @@
   \begin{tabular}{@{}p{0.22\textwidth}p{0.72\textwidth}@{}}
     \toprule
     step, ramp, impulse & $\int \delta = u$, \ $\int u = r$; a jump $a$ at $t_0$ gives $a\,\delta(t - t_0)$\\
-    sifting & $f(t)\,\delta(t - t_0) = f(t_0)\,\delta(t - t_0)$\\
+    impulse & $f(t)\,\delta(t - t_0) = f(t_0)\,\delta(t - t_0)$; \ $\int f(t)\,\delta(t - t_0)\,dt = f(t_0)$\\
     capacitor & $i = C\,dv/dt$; open circuit in DC; memory\\
     energy & $w = \tfrac12 Cv^2 \geq 0$: stored, not lost\\
+    $0^-$ to $0^+$ & bounded $\iC$ $\Rightarrow$ $\vC$ continuous; only an impulse makes it jump\\
     initial condition & charged $C$ $\equiv$ uncharged $C$ + step source $\equiv$ uncharged $C$ $\|$ impulse\\
     connections & parallel $\sum C_k$; series $1/C_{eq} = \sum 1/C_k$\\
-    $0^-$ to $0^+$ & bounded $\iC$ $\Rightarrow$ $\vC$ continuous; only an impulse makes it jump\\
     RC discharge & $\vC = \Vo e^{-t/RC}$; all stored energy ends in $R$\\
     \bottomrule
   \end{tabular}

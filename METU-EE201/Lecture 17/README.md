@@ -4,8 +4,8 @@ Lecture notes and slides for the capacitor lecture of EE201 (Section 2, Fall 202
 
 | File | What it is |
 |---|---|
-| `EE201_Lecture_17.tex` | Handout / lecture notes (article, 11 pages): step, ramp and impulse; the impulse as a pulse limit; sketches and derivatives with impulses; the sifting property; the LTI capacitor and its stored energy; three equivalent initial-condition models; parallel and series capacitors; current and voltage division; from 0⁻ to 0⁺ (continuity of the capacitor voltage, impulsive currents); RC discharge and the two-capacitor energy loss; a summary. Eight worked examples. |
-| `EE201_Lecture_17_slides.tex` | Beamer deck (33 slides, 75 PDF pages) for the lecture itself — visual, low text, roadmap between topics. |
+| `EE201_Lecture_17.tex` | Handout / lecture notes (article, 11 pages): step, ramp and impulse; the impulse as a pulse limit; sketches and derivatives with impulses; the sifting property; the LTI capacitor and its stored energy; three equivalent from 0⁻ to 0⁺ (continuity of the capacitor voltage, impulsive currents); initial-condition models; parallel and series capacitors; current and voltage division; RC discharge and the two-capacitor energy loss; a summary. Eight worked examples. |
+| `EE201_Lecture_17_slides.tex` | Beamer deck (33 slides, 73 PDF pages) for the lecture itself — visual, low text, roadmap between topics. |
 | `build.sh` | Compiles both, removes auxiliary files, opens the PDFs. |
 
 ## Compiling
