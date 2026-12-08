@@ -1,0 +1,963 @@
+%==============================================================
+%  EE201 -- Circuit Theory I
+%  Lecture 18 : Inductors -- slides
+%  M. Mert Ankaralı, METU EEE
+%
+%  Compile:  ./build.sh      (or: pdflatex EE201_Lecture_16_slides.tex, twice)
+%  Same colour code as the handout:
+%      charge = purple, current = blue, voltage = orange, power = green
+%==============================================================
+\documentclass[11pt,aspectratio=169]{beamer}
+
+\usepackage{appendixnumberbeamer}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{colortbl}
+\usepackage{tikz}
+\usepackage[american,siunitx]{circuitikz}
+\usetikzlibrary{matrix,arrows.meta,positioning,calc,decorations.pathreplacing,decorations.pathmorphing,decorations.markings}
+\usetikzlibrary{overlay-beamer-styles}
+
+%-------------------- plain METU-flavoured theme --------------
+\usetheme{default}
+\usecolortheme{default}
+\useinnertheme{rectangles}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize items}[square]
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+\setbeamerfont{title}{size=\LARGE,series=\bfseries}
+
+\definecolor{metured}{RGB}{155,27,48}
+\definecolor{metugray}{RGB}{88,89,91}
+\definecolor{metulight}{RGB}{243,240,241}
+\definecolor{ccur}{RGB}{0,102,170}
+\definecolor{cvolt}{RGB}{214,120,0}
+\definecolor{cpow}{RGB}{23,128,74}
+\definecolor{ccharge}{RGB}{124,60,160}
+\definecolor{cflux}{RGB}{0,138,138}
+\definecolor{copper}{RGB}{184,98,30}
+
+\setbeamercolor{structure}{fg=metured}
+\setbeamercolor{frametitle}{fg=metured,bg=}
+\setbeamercolor{title}{fg=metured}
+\setbeamercolor{normal text}{fg=black!88}
+\setbeamercolor{block title}{fg=white,bg=metured}
+\setbeamercolor{block body}{bg=metulight}
+\setbeamercolor{alerted text}{fg=metured}
+
+\setbeamertemplate{frametitle}{%
+  \vspace{0.55em}%
+  \usebeamerfont{frametitle}\usebeamercolor[fg]{frametitle}\insertframetitle\par
+  \vspace{-0.2em}{\color{metured}\rule{\textwidth}{1pt}}\par\vspace{-0.2em}}
+
+\setbeamertemplate{footline}{%
+  \hbox{\begin{beamercolorbox}[wd=\paperwidth,ht=2.4ex,dp=1.4ex,leftskip=1.2em,rightskip=1.2em]{}%
+  \tiny\color{metugray}\coursecode\ \textbar\ Lecture 18: Inductors
+  \hfill \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}}}
+
+%-------------------- macros ----------------------------------
+\newcommand{\coursecode}{EE201}
+\newcommand{\term}{Fall 2026--2027}
+\newcommand{\Icol}[1]{\textcolor{ccur}{#1}}
+\newcommand{\Vcol}[1]{\textcolor{cvolt}{#1}}
+\newcommand{\Pcol}[1]{\textcolor{cpow}{#1}}
+\newcommand{\Qcol}[1]{\textcolor{ccharge}{#1}}
+\newcommand{\Fcol}[1]{\textcolor{cflux}{#1}}
+\newcommand{\uni}[1]{\,\mathrm{#1}}
+\newcommand{\A}{\uni{A}} \newcommand{\V}{\uni{V}}
+\newcommand{\W}{\uni{W}} \newcommand{\J}{\uni{J}}
+\newcommand{\Cb}{\uni{C}} \newcommand{\s}{\uni{s}}
+\newcommand{\Wb}{\uni{Wb}} \newcommand{\Hy}{\uni{H}}
+\newcommand{\Sie}{\uni{S}}
+
+
+%  voltage sources: smaller + and - inside the circle, further apart
+\ctikzset{bipoles/vsourceam/inner plus={\tiny$+$},
+          bipoles/vsourceam/inner minus={\tiny$\vphantom{+}-$},
+          bipoles/vsourceam/margin=0.85,
+          bipoles/cvsourceam/inner plus={\tiny$+$},
+          bipoles/cvsourceam/inner minus={\tiny$\vphantom{+}-$},
+          bipoles/cvsourceam/margin=0.85}
+\ctikzset{bipoles/length=0.9cm, label/align=straight,
+          bipoles/generic/height=0.28, bipoles/generic/width=0.62}
+\tikzset{
+  iar/.style={-{Stealth[length=2.2mm]}, ccur, thick},
+  glab/.style={font=\footnotesize, text=metured},
+  ttl/.style={font=\scriptsize\bfseries, text=metugray},
+  capn/.style={font=\scriptsize, text=metugray, align=center},
+  pol/.style={font=\small, text=cvolt},
+  nlab/.style={circle, draw=metured, text=metured, font=\scriptsize, inner sep=0.7pt},
+  blab/.style={font=\footnotesize, text=black!80},
+  gbr/.style={black!75, thick, postaction={decorate, decoration={markings,
+      mark=at position 0.56 with {\arrow{Stealth[length=2.5mm]}}}}},
+  hal/.style={draw=cpow!60, line width=6pt, opacity=0.35, line cap=round, line join=round},
+  halo/.style={circle, fill=metured!16, minimum size=0.95cm},
+  elem/.style={draw=metugray, thick, fill=metulight},
+  bigarr/.style={-{Stealth[length=3mm]}, very thick, metugray},
+}
+
+%-------------------- Lecture 15 circuit macros ---------------
+%-------------------- Lecture 17 macros: capacitors ---------------
+\newcommand{\ohm}{\,\Omega}
+\newcommand{\F}{\,\mathrm{F}}
+\newcommand{\Jl}{\,\mathrm{J}}
+\newcommand{\yes}{\textcolor{cpow}{\checkmark}}
+\newcommand{\vC}{\Vcol{v_C}}
+\newcommand{\iC}{\Icol{i_C}}
+\newcommand{\iR}{\Icol{i_R}}
+\newcommand{\Vo}{V_0}
+\newcommand{\zm}{0^-}
+\newcommand{\zp}{0^+}
+\tikzset{vax/.style={-{Stealth[length=2mm]}, gray!70},
+         crv/.style={metured, very thick, line join=round},
+         crvu/.style={metured, very thick, dashed, line join=round},
+         gdash/.style={black!45, densely dashed, thin},
+         reg/.style={font=\scriptsize, text=metugray, align=center},
+         imp/.style={metured, very thick, -{Stealth[length=2.6mm, width=2.4mm]}}}
+%  axes and ticks in data units
+\newcommand{\tax}[6]{\draw[vax] (#1,0) -- (#2,0) node[right, font=\small] {#5};
+  \draw[vax] (0,#3) -- (0,#4) node[above, font=\small] {#6};}
+\newcommand{\xt}[2]{\draw ([yshift=2pt]#1,0) -- ([yshift=-2pt]#1,0) node[below, font=\scriptsize] {#2};}
+\newcommand{\xtu}[2]{\draw ([yshift=2pt]#1,0) -- ([yshift=-2pt]#1,0); \node[above, font=\scriptsize] at (#1,0) {#2};}
+\newcommand{\yt}[2]{\draw ([xshift=2pt]0,#1) -- ([xshift=-2pt]0,#1) node[left, font=\scriptsize] {#2};}
+\newcommand{\ytr}[2]{\draw ([xshift=2pt]0,#1) -- ([xshift=-2pt]0,#1); \node[right, font=\scriptsize] at (0,#1) {#2};}
+
+%  ---------- singularity functions ----------
+\newcommand{\stepPlot}{%
+  \tax{-1.2}{2.4}{-0.3}{1.6}{$t$}{$u(t)$}
+  \draw[crv] (-1.1,0) -- (0,0); \draw[crv] (0,1) -- (2.2,1); \yt{1}{$1$}}
+\newcommand{\rampPlot}{%
+  \tax{-1.2}{2.4}{-0.3}{1.9}{$t$}{$r(t)$}
+  \draw[crv] (-1.1,0) -- (0,0) -- (1.7,1.7);
+  \draw[gdash] (1,0) -- (1,1); \xt{1}{$1$}
+  \node[font=\scriptsize, anchor=west] at (1.05,0.7) {slope $1$};}
+\newcommand{\impPlot}{%
+  \tax{-1.2}{2.4}{-0.3}{1.6}{$t$}{$\delta(t)$}
+  \draw[crv] (-1.1,0) -- (2.2,0);
+  \draw[imp] (0,0) -- (0,1.1); \node[font=\scriptsize, anchor=west] at (0.05,1.05) {$(1)$};}
+\newcommand{\pulsePlot}{%
+  \tax{-1.2}{2.4}{-0.3}{2.3}{$t$}{}
+  \draw[crv] (-1.1,0) -- (0,0) -- (0,1.8) -- (0.6,1.8) -- (0.6,0) -- (2.2,0);
+  \xt{0.6}{$\Delta$} \yt{1.8}{$1/\Delta$}
+  \node[font=\scriptsize, anchor=west] at (0.7,1.5) {area $1$};}
+
+%  ---------- the capacitor ----------
+\newcommand{\capDef}{%
+  \draw (0,2.2) node[ocirc] {} to[C, l=$C$, i>^=$\Icol{i}$] (0,0) node[ocirc] {};
+  \node[pol] at (-0.55,1.85) {$+$}; \node[pol] at (-0.55,0.35) {$-$};
+  \node[font=\small, text=cvolt] at (-0.6,1.1) {$v$};}
+%  initial-condition models: #1 = 1, 2 or 3
+\newcommand{\icModel}[1]{%
+  \ifcase#1\or
+    \draw (0,2.4) node[ocirc] {} to[C, l=$C$] (0,0) node[ocirc] {};
+    \node[pol] at (-0.5,2.0) {$+$}; \node[pol] at (-0.5,0.4) {$-$};
+    \node[font=\small, text=cvolt] at (-0.6,1.2) {$v$};
+    \node[font=\scriptsize, align=center] at (0,-0.55) {$v_C(0^-) = \Vo$};
+  \or
+    \draw (0,2.4) node[ocirc] {} to[C, l=$C$] (0,1.2) to[american voltage source, l=$\Vo\,u(t)$] (0,-0.4) node[ocirc] {};
+    \node[pol] at (-0.5,2.0) {$+$}; \node[pol] at (-0.5,0) {$-$};
+    \node[font=\small, text=cvolt] at (-0.6,1.0) {$v$};
+    \node[font=\scriptsize, align=center] at (0,-0.95) {$v_C(0^-) = 0$};
+  \or
+    \draw (0,2.4) node[ocirc] {} -- (2.9,2.4); \draw (0,0) node[ocirc] {} -- (2.9,0);
+    \draw (1.0,2.4) to[C, l=$C$] (1.0,0);
+    \draw (2.9,0) to[american current source, l_=$C\Vo\,\delta(t)$] (2.9,2.4);
+    \fill (1.0,0) circle (1.6pt); \fill (1.0,2.4) circle (1.6pt);
+    \node[pol] at (-0.35,2.0) {$+$}; \node[pol] at (-0.35,0.4) {$-$};
+    \node[font=\small, text=cvolt] at (-0.4,1.2) {$v$};
+    \node[font=\scriptsize, align=center] at (1.4,-0.55) {$v_C(0^-) = 0$};
+  \fi}
+%  parallel and series connections
+\newcommand{\capPar}{%
+  \draw (0,2) node[ocirc] {} -- (5.0,2); \draw (0,0) node[ocirc] {} -- (5.0,0);
+  \draw (1.0,2) to[C, l=$C_1$] (1.0,0); \draw (2.4,2) to[C, l=$C_2$] (2.4,0);
+  \node at (3.9,1) {$\cdots$}; \draw (5.0,2) to[C, l=$C_n$] (5.0,0);
+  \fill (1.0,2) circle (1.6pt); \fill (2.4,2) circle (1.6pt); \fill (1.0,0) circle (1.6pt); \fill (2.4,0) circle (1.6pt);
+  \node[pol] at (-0.3,1.7) {$+$}; \node[pol] at (-0.3,0.3) {$-$}; \node[font=\small, text=cvolt] at (-0.35,1) {$v$};}
+\newcommand{\capSer}{%
+  \draw (0,2) node[ocirc] {} to[C, l=$C_1$] (1.6,2) to[C, l=$C_2$] (3.2,2) -- (3.6,2);
+  \node at (4.0,2) {$\cdots$};
+  \draw (4.4,2) to[C, l=$C_n$] (5.8,2) -- (5.8,0) -- (0,0) node[ocirc] {};
+  \node[pol] at (-0.3,1.7) {$+$}; \node[pol] at (-0.3,0.3) {$-$}; \node[font=\small, text=cvolt] at (-0.35,1) {$v$};}
+%  current division: source i_s feeding C1 || C2
+\newcommand{\cdiv}{%
+  \draw (0,0) to[american current source, l=$\Icol{i_s}$] (0,2) -- (3.2,2);
+  \draw (1.6,2) to[C, l=$C_1$, i>^=$\Icol{i_1}$] (1.6,0);
+  \draw (3.2,2) to[C, l=$C_2$, i>^=$\Icol{i_2}$] (3.2,0) -- (0,0);
+  \fill (1.6,2) circle (1.6pt); \fill (1.6,0) circle (1.6pt);}
+%  voltage division: source, switch, C1 and C2 in series
+\newcommand{\vdiv}{%
+  \draw (0,0) to[american voltage source, l=$\Vcol{v_s}$, invert] (0,2.6) -- (1.8,2.6) to[cspst, l={$t = 0$}] (3.2,2.6) -- (3.2,2.5);
+  \draw (3.2,2.5) to[C, l_=$C_1$] (3.2,1.3) to[C, l_=$C_2$] (3.2,0.1) -- (3.2,0) -- (0,0);
+  \node[pol] at (3.75,2.3) {$+$}; \node[pol] at (3.75,1.5) {$-$}; \node[font=\small, text=cvolt] at (3.8,1.9) {$v_1$};
+  \node[pol] at (3.75,1.1) {$+$}; \node[pol] at (3.75,0.3) {$-$}; \node[font=\small, text=cvolt] at (3.8,0.7) {$v_2$};}
+%  parallel RC driven by a current source: #1 source label, #2 R, #3 C
+\newcommand{\rcPar}[3]{%
+  \draw (0,0) to[american current source, l=#1] (0,2.2) -- (3.6,2.2);
+  \draw (1.8,2.2) to[R, l_=#2, i>^=$\iR$] (1.8,0);
+  \draw (3.6,2.2) to[C, l=#3, i>^=$\iC$] (3.6,0) -- (0,0);
+  \fill (1.8,2.2) circle (1.6pt); \fill (1.8,0) circle (1.6pt);
+  \node[pol] at (2.75,1.85) {$+$}; \node[pol] at (2.75,0.35) {$-$}; \node[font=\small, text=cvolt] at (2.75,1.1) {$v_C$};}
+%  capacitor discharged through a resistor at t = 0
+\newcommand{\rcDis}{%
+  \draw (0,0) to[C, l_=$C$] (0,2.2) -- (0.8,2.2) to[cspst, l={$t = 0$}] (2.2,2.2) -- (3.0,2.2) to[R, l=$R$, i>^=$\iR$] (3.0,0) -- (0,0);
+  \node[pol] at (-0.5,1.85) {$+$}; \node[pol] at (-0.5,0.35) {$-$}; \node[font=\small, text=cvolt] at (-0.6,1.1) {$v_C$};}
+%  two capacitors connected by a switch at t = 0
+%  series RC driven by a voltage source: #1 source label, #2 R, #3 C
+\newcommand{\rcSer}[3]{%
+  \draw (0,2.2) to[american voltage source, l_=#1] (0,0);
+  \draw (0,2.2) to[R, l=#2, i>^=$\Icol{i}$] (3.0,2.2) to[C, l=#3] (3.0,0) -- (0,0);
+  \node[pol] at (2.45,1.85) {$+$}; \node[pol] at (2.45,0.35) {$-$}; \node[font=\small, text=cvolt] at (2.4,1.1) {$v_C$};}
+%  inductor discharging through a resistor
+\newcommand{\rlZIR}{%
+  \draw (0,0) to[L, l_=$L$] (0,2.2) -- (2.8,2.2) to[R, l=$R$, i>^=$\Icol{i}$] (2.8,0) -- (0,0);}
+%  time-constant plot: v/V0 = e^{-t/tau}, x unit = tau
+\newcommand{\tauPlot}{%
+  \tax{-0.3}{5.6}{-0.25}{1.35}{$t$}{$\vC/\Vo$}
+  \draw[crv, domain=0:5.3, samples=60] plot (\x, {exp(-\x)});
+  \draw[gdash, thick, densely dashed, cvolt] (0,1) -- (1,0);
+  \foreach \k/\v in {1/0.368, 2/0.135, 3/0.050, 5/0.007}{\draw[gdash] (\k,0) -- (\k,{\v});}
+  \xt{1}{$\tau$} \xt{2}{$2\tau$} \xt{3}{$3\tau$} \xt{5}{$5\tau$} \yt{1}{$1$}
+  \node[font=\scriptsize, anchor=south west] at (1.02,0.37) {$0.37$};
+  \node[font=\scriptsize, anchor=south west] at (2.02,0.14) {$0.14$};
+  \node[font=\scriptsize, anchor=south west] at (3.02,0.05) {$0.05$};
+  \node[font=\scriptsize, text=cvolt, anchor=west] at (0.45,0.75) {tangent at $0$};}
+%  zero-state plot: vC/Vs = 1 - e^{-t/tau}
+\newcommand{\zsrPlot}{%
+  \tax{-0.3}{5.6}{-0.25}{1.35}{$t$}{$\vC$}
+  \draw[gdash] (0,1) -- (5.3,1);
+  \draw[crv, domain=0:5.3, samples=60] plot (\x, {1-exp(-\x)});
+  \draw[gdash] (1,0) -- (1,0.632); \xt{1}{$\tau$} \yt{1}{$V_s$}
+  \node[font=\scriptsize, anchor=north west] at (1.02,0.6) {$0.63\,V_s$};}
+\newcommand{\twoCap}{%
+  \draw (0,0) to[C, l_=$3\F$] (0,2.2) -- (0.8,2.2) to[cspst, l={$t = 0$}] (2.2,2.2) -- (3.0,2.2) to[C, l_=$6\F$] (3.0,0) -- (0,0);
+  \node[pol] at (-0.5,1.85) {$+$}; \node[pol] at (-0.5,0.35) {$-$}; \node[font=\small, text=cvolt] at (-0.6,1.1) {$v_1$};
+  \node[pol] at (3.55,1.85) {$+$}; \node[pol] at (3.55,0.35) {$-$}; \node[font=\small, text=cvolt] at (3.6,1.1) {$v_2$};}
+%-------------------- Lecture 18 macros: inductors ---------------
+\providecommand{\Hy}{\,\mathrm{H}}
+\newcommand{\iL}{\Icol{i_L}}
+\newcommand{\vL}{\Vcol{v_L}}
+\newcommand{\Io}{I_0}
+%  the inductor with its reference directions
+\newcommand{\indDef}{%
+  \draw (0,2.2) node[ocirc] {} to[L, l=$L$, i>^=$\Icol{i}$] (0,0) node[ocirc] {};
+  \node[pol] at (-0.55,1.85) {$+$}; \node[pol] at (-0.55,0.35) {$-$};
+  \node[font=\small, text=cvolt] at (-0.6,1.1) {$v$};}
+%  initial-condition models of the inductor: #1 = 1, 2 or 3
+\newcommand{\icModelL}[1]{%
+  \ifcase#1\or
+    \draw (0,2.4) node[ocirc] {} to[L, l=$L$, i>^=$\Icol{i}$] (0,0) node[ocirc] {};
+    \node[pol] at (-0.5,2.0) {$+$}; \node[pol] at (-0.5,0.4) {$-$};
+    \node[font=\small, text=cvolt] at (-0.6,1.2) {$v$};
+    \node[font=\scriptsize, align=center] at (0,-0.55) {$i_L(0^-) = \Io$};
+  \or
+    \draw (0,2.4) node[ocirc] {} -- (2.9,2.4); \draw (0,0) node[ocirc] {} -- (2.9,0);
+    \draw (1.0,2.4) to[L, l=$L$] (1.0,0);
+    \draw (2.9,2.4) to[american current source, l=$\Io\,u(t)$] (2.9,0);
+    \fill (1.0,0) circle (1.6pt); \fill (1.0,2.4) circle (1.6pt);
+    \draw[iar] (0.25,2.65) -- ++(0.45,0); \node[font=\small, text=ccur, above] at (0.45,2.65) {$i$};
+    \node[pol] at (-0.35,2.0) {$+$}; \node[pol] at (-0.35,0.4) {$-$};
+    \node[font=\small, text=cvolt] at (-0.4,1.2) {$v$};
+    \node[font=\scriptsize, align=center] at (1.4,-0.55) {$i_L(0^-) = 0$};
+  \or
+    \draw (0,2.4) node[ocirc] {} to[L, l=$L$, i>^=$\Icol{i}$] (0,1.2) to[american voltage source, l=$L\Io\,\delta(t)$, invert] (0,-0.4) node[ocirc] {};
+    \node[pol] at (-0.5,2.0) {$+$}; \node[pol] at (-0.5,0) {$-$};
+    \node[font=\small, text=cvolt] at (-0.6,1.0) {$v$};
+    \node[font=\scriptsize, align=center] at (0,-0.95) {$i_L(0^-) = 0$};
+  \fi}
+%  series and parallel inductors
+\newcommand{\indSer}{%
+  \draw (0,2) node[ocirc] {} to[L, l=$L_1$] (1.6,2) to[L, l=$L_2$] (3.2,2) -- (3.6,2);
+  \node at (4.0,2) {$\cdots$};
+  \draw (4.4,2) to[L, l=$L_n$] (5.8,2) -- (5.8,0) -- (0,0) node[ocirc] {};
+  \draw[iar] (0.15,2.25) -- ++(0.4,0); \node[font=\small, text=ccur, above] at (0.35,2.25) {$i$};
+  \node[pol] at (-0.3,1.7) {$+$}; \node[pol] at (-0.3,0.3) {$-$}; \node[font=\small, text=cvolt] at (-0.35,1) {$v$};}
+\newcommand{\indPar}{%
+  \draw (0,2) node[ocirc] {} -- (5.0,2); \draw (0,0) node[ocirc] {} -- (5.0,0);
+  \draw (1.0,2) to[L, l=$L_1$] (1.0,0); \draw (2.4,2) to[L, l=$L_2$] (2.4,0);
+  \node at (3.9,1) {$\cdots$}; \draw (5.0,2) to[L, l=$L_n$] (5.0,0);
+  \fill (1.0,2) circle (1.6pt); \fill (2.4,2) circle (1.6pt); \fill (1.0,0) circle (1.6pt); \fill (2.4,0) circle (1.6pt);
+  \draw[iar] (0.15,2.25) -- ++(0.4,0); \node[font=\small, text=ccur, above] at (0.35,2.25) {$i$};
+  \node[pol] at (-0.3,1.7) {$+$}; \node[pol] at (-0.3,0.3) {$-$}; \node[font=\small, text=cvolt] at (-0.35,1) {$v$};}
+%  voltage source driving L1 and L2 in series
+\newcommand{\vdivL}[3]{%
+  \draw (0,0) to[american voltage source, l=#1, invert] (0,2.6) to[L, l=#2, i>^=$\Icol{i}$] (2.6,2.6) -- (3.2,2.6) to[L, l=#3] (3.2,0) -- (0,0);
+  \node[pol] at (0.85,2.15) {$+$}; \node[pol] at (2.0,2.15) {$-$}; \node[font=\small, text=cvolt] at (1.4,2.15) {$v_1$};
+  \node[pol] at (2.65,2.0) {$+$}; \node[pol] at (2.65,0.6) {$-$}; \node[font=\small, text=cvolt] at (2.6,1.3) {$v_2$};}
+%  current source feeding L1 || L2
+\newcommand{\idivL}{%
+  \draw (0,0) to[american current source, l=$\Icol{i_s}$] (0,2) -- (3.2,2);
+  \draw (1.6,2) to[L, l=$L_1$, i>^=$\Icol{i_1}$] (1.6,0);
+  \draw (3.2,2) to[L, l=$L_2$, i>^=$\Icol{i_2}$] (3.2,0) -- (0,0);
+  \fill (1.6,2) circle (1.6pt); \fill (1.6,0) circle (1.6pt);}
+%  series RL driven by a voltage source: #1 source label, #2 R, #3 L
+\newcommand{\rlSer}[3]{%
+  \draw (0,2.2) to[american voltage source, l_=#1] (0,0);
+  \draw (0,2.2) to[R, l=#2, i>^=$\iL$] (3.0,2.2) to[L, l=#3] (3.0,0) -- (0,0);
+  \node[pol] at (2.45,1.85) {$+$}; \node[pol] at (2.45,0.35) {$-$}; \node[font=\small, text=cvolt] at (2.4,1.1) {$v_L$};}
+%  switch example: 12 V source, switch opening at t = 0, R1, L || R2
+\newcommand{\swRL}{%
+  \draw (0,0) to[american voltage source, l=$12\V$, invert] (0,2.4) -- (0.3,2.4) to[ospst, l={$t = 0$}] (1.6,2.4) to[R, l=$2\ohm$] (3.4,2.4) -- (5.4,2.4);
+  \draw (3.4,2.4) to[L, l=$3\Hy$, i>^=$\iL$] (3.4,0);
+  \draw (5.4,2.4) to[R, l=$6\ohm$, i>^=$\Icol{i_R}$] (5.4,0) -- (0,0);
+  \fill (3.4,2.4) circle (1.6pt); \fill (3.4,0) circle (1.6pt);
+  \node[pol] at (2.85,2.0) {$+$}; \node[pol] at (2.85,0.4) {$-$}; \node[font=\small, text=cvolt] at (2.8,1.2) {$v_L$};}
+%  inductor discharging through a resistor (zero input)
+\newcommand{\rlDis}{%
+  \draw (0,0) to[american current source, l=$\Io$] (0,2.2) to[ospst, l={$t = 0$}] (1.6,2.2) -- (4.0,2.2);
+  \draw (2.4,2.2) to[L, l_=$L$, i>^=$\iL$] (2.4,0);
+  \draw (4.0,2.2) to[R, l=$R$, i>^=$\Icol{i_R}$] (4.0,0) -- (0,0);
+  \fill (2.4,2.2) circle (1.6pt); \fill (2.4,0) circle (1.6pt);}
+%  i_L / I_0 = e^{-t/tau}
+\newcommand{\tauPlotL}{%
+  \tax{-0.3}{5.6}{-0.25}{1.35}{$t$}{$\iL/\Io$}
+  \draw[crv, domain=0:5.3, samples=60] plot (\x, {exp(-\x)});
+  \draw[gdash, thick, densely dashed, cvolt] (0,1) -- (1,0);
+  \foreach \k/\v in {1/0.368, 3/0.050}{\draw[gdash] (\k,0) -- (\k,{\v});}
+  \xt{1}{$\tau$} \xt{3}{$3\tau$} \xt{5}{$5\tau$} \yt{1}{$1$}
+  \node[font=\scriptsize, anchor=south west] at (1.02,0.37) {$0.37$};}
+%  zero-state: i_L = (V_s/R)(1 - e^{-t/tau})
+\newcommand{\zsrPlotL}{%
+  \tax{-0.3}{5.6}{-0.25}{1.35}{$t$}{$\iL$}
+  \draw[gdash] (0,1) -- (5.3,1);
+  \draw[crv, domain=0:5.3, samples=60] plot (\x, {1-exp(-\x)});
+  \draw[gdash] (1,0) -- (1,0.632); \xt{1}{$\tau$} \yt{1}{$V_s/R$}
+  \node[font=\scriptsize, anchor=north west] at (1.02,0.6) {$0.63\,V_s/R$};}
+%  two inductors and a switch that opens at t = 0
+\newcommand{\twoInd}{%
+  \draw (0,0) to[L, l=$3\Hy$] (0,2.2) -- (4.4,2.2) to[L, l=$6\Hy$] (4.4,0) -- (0,0);
+  \draw (2.0,2.2) to[ospst] (2.0,0); \node[font=\small] at (2.0,-0.35) {$t = 0$};
+  \fill (2.0,2.2) circle (1.6pt); \fill (2.0,0) circle (1.6pt);
+  \draw[iar] (0.45,0.8) -- (0.45,1.5); \node[font=\small, text=ccur, right] at (0.45,1.15) {$i_1$};
+  \draw[iar] (3.95,1.5) -- (3.95,0.8); \node[font=\small, text=ccur, left] at (3.95,1.15) {$i_2$};}
+%  two elements in parallel / in series (L)
+\newcommand{\LParTwo}{%
+  \draw (0,2) node[ocirc] {} -- (3.0,2); \draw (0,0) node[ocirc] {} -- (3.0,0);
+  \draw (1.4,2) to[L, l=$L_1$, i>^=$\Icol{i_1}$] (1.4,0);
+  \draw (3.0,2) to[L, l=$L_2$, i>^=$\Icol{i_2}$] (3.0,0);
+  \fill (1.4,2) circle (1.6pt); \fill (1.4,0) circle (1.6pt);
+  \draw[iar] (0.15,2.25) -- ++(0.45,0); \node[font=\small, text=ccur, above] at (0.37,2.25) {$i$};
+  \node[pol] at (-0.3,1.7) {$+$}; \node[pol] at (-0.3,0.3) {$-$}; \node[font=\small, text=cvolt] at (-0.35,1) {$v$};}
+\newcommand{\LSerTwo}{%
+  \draw (0,2) node[ocirc] {} to[L, l=$L_1$] (1.8,2) to[L, l=$L_2$] (3.6,2) -- (3.6,0) -- (0,0) node[ocirc] {};
+  \draw[iar] (0.1,2.3) -- ++(0.4,0); \node[font=\small, text=ccur, above] at (0.3,2.3) {$i$};
+  \node[pol] at (0.45,1.55) {$+$}; \node[pol] at (1.35,1.55) {$-$}; \node[font=\small, text=cvolt] at (0.9,1.55) {$v_1$};
+  \node[pol] at (2.25,1.55) {$+$}; \node[pol] at (3.15,1.55) {$-$}; \node[font=\small, text=cvolt] at (2.7,1.55) {$v_2$};
+  \node[pol] at (-0.3,1.7) {$+$}; \node[pol] at (-0.3,0.3) {$-$}; \node[font=\small, text=cvolt] at (-0.35,1) {$v$};}
+\title{Lecture 18: Inductors}
+\subtitle{EE201 -- Circuit Theory I}
+\author{M. Mert Ankaral{\i}}
+\institute{\small Department of Electrical and Electronics Engineering\\
+           Middle East Technical University}
+\date{}
+
+%  Roadmap icons (1-5)
+\newcommand{\rmicon}[1]{%
+  \ifcase#1\or
+    \draw (0,1.3) node[ocirc] {} to[L] (0,-1.3) node[ocirc] {};
+    \draw[-{Stealth[length=2.4mm]}, ccur, thick] (0.4,1.2) -- (0.4,0.6);
+  \or
+    \draw (-1.1,-1.1) to[american voltage source] (-1.1,1.1) -- (1.1,1.1) to[L] (1.1,-1.1) -- (-1.1,-1.1);
+  \or
+    \draw (-1.4,1.2) node[ocirc] {} -- (1.4,1.2); \draw (-1.4,-1.2) node[ocirc] {} -- (1.4,-1.2);
+    \draw (-0.3,1.2) to[L] (-0.3,-1.2); \draw (1.0,1.2) to[american current source] (1.0,-1.2);
+  \or
+    \draw (-1.6,1.0) node[ocirc] {} to[L] (0,1.0) to[L] (1.6,1.0) -- (1.6,-1.0) -- (-1.6,-1.0) node[ocirc] {};
+  \or
+    \draw[-{Stealth[length=2mm]}] (-1.4,0) -- (1.8,0); \draw[-{Stealth[length=2mm]}] (-1.2,-0.3) -- (-1.2,1.7);
+    \draw[metured, very thick] (-1.4,1.3) -- (-1.2,1.3);
+    \draw[metured, very thick, domain=0:2.8, samples=40] plot ({-1.2+\x}, {1.3*exp(-1.3*\x)});
+  \or
+    \draw (-1.3,-1.1) to[L] (-1.3,1.1) -- (1.3,1.1) to[L] (1.3,-1.1) -- (-1.3,-1.1);
+    \draw (0,1.1) to[ospst] (0,-1.1);
+  \fi}
+%  Stops 1-5: one stop per station
+\newcommand{\rmst}[1]{#1}
+\newcommand{\rmstation}[4]{%
+  \ifnum#1<\rmS\relax
+    \node[circle, fill=cpow, text=white, inner sep=0pt, minimum size=5.4mm, font=\scriptsize\bfseries] at (#2,0) {\checkmark};
+    \node[text=black!40, font=\footnotesize\bfseries, align=center, anchor=south, inner sep=1pt] at (#2,0.36) {#3};
+  \else\ifnum#1=\rmS\relax
+    \node[circle, fill=metured, text=white, inner sep=0pt, minimum size=6.2mm, font=\small\bfseries] at (#2,0) {#1};
+    \node[text=metured, font=\footnotesize\bfseries, align=center, anchor=south, inner sep=1pt] at (#2,0.36) {#3};
+  \else
+    \node[circle, draw=metugray, fill=white, text=metugray, inner sep=0pt, minimum size=5.4mm, font=\scriptsize\bfseries] at (#2,0) {#1};
+    \node[font=\footnotesize\bfseries, align=center, anchor=south, inner sep=1pt] at (#2,0.36) {#3};
+  \fi\fi
+  \begin{scope}[shift={(#2,1.75)}, scale=0.34, transform shape]
+    \ifnum#1>\rmS\relax\begin{scope}[opacity=0.5]\rmicon{#4}\end{scope}\else\rmicon{#4}\fi
+  \end{scope}}
+%  #1 first stop, #2 last stop covered by this item, #3 x, #4 y, #5 text
+\newcommand{\rmsub}[5]{%
+  \ifnum#2<\rmcur\relax
+    \node[text width=2.6cm, align=center, font=\scriptsize, text=black!40] at (#3,#4) {#5\ \textcolor{cpow}{\checkmark}};
+  \else\ifnum#1>\rmcur\relax
+    \node[text width=2.6cm, align=center, font=\scriptsize] at (#3,#4) {#5};
+  \else
+    \node[text width=2.6cm, align=center, font=\scriptsize\bfseries, text=metured,
+          draw=metured, rounded corners=2pt, inner sep=2pt] at (#3,#4) {#5};
+  \fi\fi}
+\newcommand{\roadmapframe}[1]{%
+  \begin{frame}{Roadmap}
+    \def\rmcur{#1}\edef\rmS{\rmst{#1}}%
+    \vfill
+    \centering
+    \begin{tikzpicture}
+      \draw[metugray!45, line width=3pt, -{Stealth[length=2.6mm, width=3.2mm]}] (0,0) -- (13.4,0);
+      \rmstation{1}{1.20}{The\\ inductor}{1}
+      \rmstation{2}{4.00}{Series,\\ parallel}{4}
+      \rmstation{3}{6.80}{RL\\ circuits}{5}
+      \rmstation{4}{9.60}{From $0^-$\\ to $0^+$}{2}
+      \rmstation{5}{12.40}{Forced\\ jumps}{6}
+      \rmsub{1}{1}{1.20}{-0.8}{$v = L\,di/dt$}
+      \rmsub{1}{1}{1.20}{-1.6}{energy}
+      \rmsub{1}{1}{1.20}{-2.4}{duality}
+      \rmsub{2}{2}{4.00}{-0.8}{$L_{eq}$}
+      \rmsub{2}{2}{4.00}{-1.6}{voltage division}
+      \rmsub{3}{3}{6.80}{-0.8}{zero-input, $\tau = L/R$}
+      \rmsub{3}{3}{6.80}{-1.6}{zero-state}
+      \rmsub{3}{3}{6.80}{-2.4}{complete response}
+      \rmsub{4}{4}{9.60}{-0.8}{continuity of $\iL$}
+      \rmsub{4}{4}{9.60}{-1.6}{impulse sources}
+      \rmsub{4}{4}{9.60}{-2.4}{initial conditions}
+      \rmsub{5}{5}{12.40}{-0.8}{current division}
+      \rmsub{5}{5}{12.40}{-1.6}{two inductors}
+    \end{tikzpicture}
+    \vfill
+    \mbox{}
+    \vfill
+  \end{frame}}
+\newcommand{\qbox}[1]{\begin{tikzpicture}\node[draw=metured, thick, fill=metured!5, rounded corners=3pt, inner sep=5pt] {#1};\end{tikzpicture}}
+
+\begin{document}
+
+%--------------------------------------------------------------
+\begin{frame}[plain]
+  \titlepage
+  \vspace{-1.2em}
+  \begin{center}\scriptsize\color{metugray}
+    \Icol{$\blacksquare$}~current \quad \Vcol{$\blacksquare$}~voltage \quad
+    \Pcol{$\blacksquare$}~energy \quad \textcolor{metured}{$\blacksquare$}~waveform
+  \end{center}
+\end{frame}
+
+\begin{frame}{Motivation: the second dynamic element}
+  \vfill
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.42\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.95]\rlSer{$\Vcol{v_s}$}{$R$}{$L$}\end{tikzpicture}
+    \end{column}
+    \begin{column}{0.56\textwidth}
+      \begin{itemize}\itemsep8pt
+        \item Capacitor: current depends on how fast $v$ changes
+        \item Inductor: voltage depends on how fast $i$ changes
+        \item It stores energy in its magnetic field
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \vfill
+  \pause
+  \centering
+  \qbox{Same path as for the capacitor, with $v$ and $i$ exchanged. \ Goal: $\iL(t)$ in RL circuits}
+  \vfill
+\end{frame}
+
+\roadmapframe{1}
+
+%--------------------------------------------------------------
+\begin{frame}{The linear time-invariant inductor}
+  \vfill
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.3\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=1.1]\indDef\end{tikzpicture}
+    \end{column}
+    \begin{column}{0.68\textwidth}
+      $\phi = L\,\Icol{i}$, \quad $\Vcol{v} = d\phi/dt$, \quad $L$ in henries (H)\\[12pt]
+      \qbox{$\displaystyle \Vcol{v(t)} = L\,\frac{d\Icol{i}}{dt}
+        \quad\iff\quad
+        \Icol{i(t)} = \Icol{i(0)} + \frac{1}{L}\int_{0}^{t} \Vcol{v(\lambda)}\,d\lambda$}
+    \end{column}
+  \end{columns}
+  \vfill
+  \pause
+  \begin{itemize}\itemsep6pt
+    \item $i$ constant (DC) $\Rightarrow$ $v = 0$: \ a \textbf{short circuit} in DC
+    \item $i(t)$ depends on $i(0)$ \emph{and} all past voltage: \textbf{memory}
+  \end{itemize}
+  \vfill
+\end{frame}
+
+%--------------------------------------------------------------
+\begin{frame}{Stored energy}
+  \vfill
+  \[
+    \Pcol{w(t)} = \int_{-\infty}^{t} v\,i\,d\lambda = \int_{-\infty}^{t} L\frac{di}{d\lambda}\,i\,d\lambda
+    = \int_0^{i(t)} L\,i\,di
+  \]
+  \centering
+  \qbox{$\Pcol{w(t)} = \tfrac12\,L\,\Icol{i(t)}^2 \ \geq 0$}\\[12pt]
+  \raggedright
+  \begin{itemize}\itemsep6pt
+    \item Depends only on the present current
+    \item Stored, not lost: it can be given back (passive element)
+  \end{itemize}
+  \vfill
+\end{frame}
+
+%--------------------------------------------------------------
+\begin{frame}{Example 18.1: voltage and energy}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.55\textwidth}
+      $L = 2\Hy$, \ $\Icol{i} = r(t) - r(t - 1)\A$.\\
+      Find $\Vcol{v(t)}$ and $\Pcol{w}$ for $t \geq 1$.\\
+      What if $\Icol{i} = u(t)\A$?\\[10pt]
+      \onslide<2->{$\Vcol{v} = 2\dfrac{d}{dt}\big[r(t) - r(t - 1)\big] = 2\big[u(t) - u(t - 1)\big]\V$\\[8pt]}
+      \onslide<3->{$\Pcol{w} = \tfrac12 \cdot 2 \cdot 1^2 = 1\Jl$, \ no voltage for $t > 1$\\[8pt]}
+      \onslide<4->{\qbox{$\Icol{i} = u(t) \ \Rightarrow\ \Vcol{v} = 2\,\delta(t)\V$}\\[4pt]
+        \small A jump in $i$ needs an impulse of voltage.}
+    \end{column}
+    \begin{column}{0.43\textwidth}
+      \centering
+      \begin{tikzpicture}[x=0.9cm,y=0.75cm]
+        \tax{-0.5}{3.0}{-0.3}{1.6}{$t$}{$\Icol{i}$}
+        \draw[crv] (-0.4,0) -- (0,0) -- (1,1) -- (2.7,1); \xt{1}{$1$} \yt{1}{$1$}
+      \end{tikzpicture}\\[4pt]
+      \onslide<2->{%
+      \begin{tikzpicture}[x=0.9cm,y=0.75cm]
+        \tax{-0.5}{3.0}{-0.3}{2.6}{$t$}{$\Vcol{v}$}
+        \draw[crv] (-0.4,0) -- (0,0) -- (0,2) -- (1,2) -- (1,0) -- (2.7,0); \xt{1}{$1$} \yt{2}{$2$}
+      \end{tikzpicture}}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%--------------------------------------------------------------
+\begin{frame}{Capacitor and inductor}
+  \vfill
+  \centering
+  \renewcommand{\arraystretch}{1.5}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    & capacitor & inductor\\
+    \midrule
+    element law & $i = C\,dv/dt$ & $v = L\,di/dt$\\
+    integral form & $v(t) = v(0) + \frac1C\int_0^t i\,d\lambda$ & $i(t) = i(0) + \frac1L\int_0^t v\,d\lambda$\\
+    stored energy & $\tfrac12 C v^2$ & $\tfrac12 L i^2$\\
+    DC steady state & open circuit & short circuit\\
+    continuous & voltage $v_C$ & current $i_L$\\
+    \bottomrule
+  \end{tabular}\\[14pt]
+  \pause
+  \qbox{Duality: \ $v \leftrightarrow i$, \quad $C \leftrightarrow L$, \quad series $\leftrightarrow$ parallel}
+  \vfill
+\end{frame}
+
+\roadmapframe{2}
+
+%--------------------------------------------------------------
+\begin{frame}{Series inductors}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.4\textwidth}
+      \centering\textbf{Two elements}\\[4pt]
+      \begin{tikzpicture}[scale=0.85, transform shape]\LSerTwo\end{tikzpicture}\\[14pt]
+      \onslide<5->{\textbf{$n$ elements}\\[4pt]
+      \begin{tikzpicture}[scale=0.6, transform shape]\indSer\end{tikzpicture}}
+    \end{column}
+    \begin{column}{0.58\textwidth}
+      Same $i$; \ KVL: $v = v_1 + v_2$\\[6pt]
+      \onslide<2->{$v = L_1\dfrac{di}{dt} + L_2\dfrac{di}{dt}$\\[6pt]}
+      \onslide<3->{$\phantom{v} = (L_1 + L_2)\dfrac{di}{dt}$\\[8pt]}
+      \onslide<4->{\qbox{$L_{eq} = L_1 + L_2$}\\[10pt]}
+      \onslide<5->{\qbox{$L_{eq} = L_1 + L_2 + \cdots + L_n$}\\[4pt]
+        \small same $i(0)$; \ add like resistors in series}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%--------------------------------------------------------------
+\begin{frame}{Parallel inductors}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.4\textwidth}
+      \centering\textbf{Two elements}\\[4pt]
+      \begin{tikzpicture}[scale=0.85, transform shape]\LParTwo\end{tikzpicture}\\[14pt]
+      \onslide<5->{\textbf{$n$ elements}\\[4pt]
+      \begin{tikzpicture}[scale=0.6, transform shape]\indPar\end{tikzpicture}}
+    \end{column}
+    \begin{column}{0.58\textwidth}
+      Same $v$; \ KCL: $i = i_1 + i_2$\\[6pt]
+      \onslide<2->{$i_k(t) = i_k(0) + \dfrac{1}{L_k}\displaystyle\int_0^t v\,d\lambda$\\[6pt]}
+      \onslide<3->{$i = \underbrace{i_1(0) + i_2(0)}_{i(0)} + \Big(\dfrac{1}{L_1} + \dfrac{1}{L_2}\Big)\displaystyle\int_0^t v\,d\lambda$\\[6pt]}
+      \onslide<4->{\qbox{$\dfrac{1}{L_{eq}} = \dfrac{1}{L_1} + \dfrac{1}{L_2}$} \ \ $L_{eq} = \dfrac{L_1L_2}{L_1 + L_2}$\\[10pt]}
+      \onslide<5->{\qbox{$\dfrac{1}{L_{eq}} = \dfrac{1}{L_1} + \cdots + \dfrac{1}{L_n}$}\\[4pt]
+        \small $i(0) = i_1(0) + \cdots + i_n(0)$; \ add like resistors in parallel}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%--------------------------------------------------------------
+\begin{frame}{Voltage division}
+  \vfill
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.42\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.9]\vdivL{$\Vcol{v_s}$}{$L_1$}{$L_2$}\end{tikzpicture}
+    \end{column}
+    \begin{column}{0.56\textwidth}
+      Same $i$, so the same $di/dt$:\\[6pt]
+      $\dfrac{v_1}{L_1} = \dfrac{v_2}{L_2} = \dfrac{di}{dt}$, \quad $v_1 + v_2 = v_s$\\[10pt]
+      \pause
+      \qbox{$\Vcol{v_1} = \dfrac{L_1}{L_1 + L_2}\,\Vcol{v_s}, \quad \Vcol{v_2} = \dfrac{L_2}{L_1 + L_2}\,\Vcol{v_s}$}\\[8pt]
+      The larger inductor takes the larger voltage.
+    \end{column}
+  \end{columns}
+  \vfill
+\end{frame}
+
+%--------------------------------------------------------------
+\begin{frame}{Example 18.2: two inductors in series}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.44\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.85]\vdivL{$\Vcol{8u(t)\V}$}{$1\Hy$}{$3\Hy$}\end{tikzpicture}\\[4pt]
+      \small zero initial currents\\
+      $\Icol{i(t)}$, $\Vcol{v_1}$, $\Vcol{v_2}$?
+    \end{column}
+    \begin{column}{0.54\textwidth}
+      \onslide<2->{\textbf{Solution 1}: \ $L_{eq} = 1 + 3 = 4\Hy$\\[4pt]
+        $\Icol{i} = \dfrac14\displaystyle\int_0^t 8\,d\lambda = 2t\A$\\[4pt]
+        $\Vcol{v_1} = 1 \cdot 2 = 2\V$, \ $\Vcol{v_2} = 3 \cdot 2 = 6\V$\\[10pt]}
+      \onslide<3->{\textbf{Solution 2}: voltage division\\[4pt]
+        $\Vcol{v_1} = \tfrac{1}{4}\cdot 8 = 2\V$, \ $\Vcol{v_2} = \tfrac{3}{4}\cdot 8 = 6\V$\\[4pt]
+        $\Icol{i} = \displaystyle\int_0^t v_1\,d\lambda = 2t\A$\\[8pt]}
+      \onslide<4->{\small No resistor: the current grows without limit.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\roadmapframe{3}
+
+%--------------------------------------------------------------
+\begin{frame}{Zero-input response: the RL circuit}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.44\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.8]\rlDis\end{tikzpicture}\\[4pt]
+      \small closed for a long time, opens at $t = 0$
+    \end{column}
+    \begin{column}{0.54\textwidth}
+      \onslide<2->{$0^-$: DC, $L$ = short: \ $\iL(0^-) = \Io$\\
+        $v$ bounded $\Rightarrow$ $\iL(0^+) = \Io$\\[8pt]}
+      \onslide<3->{$t > 0$: same voltage, KCL $\iL + \dfrac{\vL}{R} = 0$\\[4pt]
+        $\dfrac{L}{R}\dfrac{d\iL}{dt} + \iL = 0$\\[8pt]}
+      \onslide<4->{\qbox{$\iL(t) = \Io\,e^{-t/\tau}$, \quad $\tau = \dfrac{L}{R}$}\\[8pt]}
+      \onslide<5->{\small $\vL = -R\Io e^{-t/\tau}$ jumps; $\iL$ is continuous.\\
+        Larger $L$ or \emph{smaller} $R$: slower.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%--------------------------------------------------------------
+\begin{frame}{Example 18.3: zero-input response}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.44\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.8]\rlDis\end{tikzpicture}\\[6pt]
+      $L = 2\Hy$, \ $R = 4\ohm$, \ $\Io = 3\A$\\
+      $\iL(t)$, $\vL(t)$, energy in $R$?
+    \end{column}
+    \begin{column}{0.54\textwidth}
+      \onslide<2->{$\tau = L/R = 0.5\,\mathrm{s}$, \ $\iL(0^+) = 3\A$\\[8pt]}
+      \onslide<3->{\qbox{$\iL(t) = 3e^{-2t}\A$}\\[6pt]
+        $\vL(t) = -4 \cdot 3e^{-2t} = -12e^{-2t}\V$\\[10pt]}
+      \onslide<4->{$\displaystyle\int_0^\infty 4\,(3e^{-2t})^2\,dt = 9\Jl = \tfrac12 \cdot 2 \cdot 3^2$\\[4pt]
+        \small all of the stored energy}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%--------------------------------------------------------------
+\begin{frame}{Zero-state response: constant input}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.44\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.85]\rlSer{$\Vcol{V_s\,u(t)}$}{$R$}{$L$}\end{tikzpicture}\\[4pt]
+      \small $\iL(0^-) = 0$\\[8pt]
+      \onslide<5->{\begin{tikzpicture}[x=0.75cm,y=1.5cm]\zsrPlotL\end{tikzpicture}}
+    \end{column}
+    \begin{column}{0.54\textwidth}
+      \onslide<2->{$v$ bounded $\Rightarrow$ $\iL(0^+) = 0$\\[8pt]}
+      \onslide<3->{KVL: \ $L\dfrac{d\iL}{dt} + R\,\iL = V_s$\\[8pt]}
+      \onslide<4->{$i_p = V_s/R$, \ $i_h = Ke^{-t/\tau}$, \ $K = -V_s/R$\\[8pt]}
+      \onslide<5->{\qbox{$\iL(t) = \dfrac{V_s}{R}\big(1 - e^{-t/\tau}\big)$}\\[6pt]
+        $\vL(t) = V_s\,e^{-t/\tau}$\\[6pt]
+        \small $0^+$: $L$ open, \ $\infty$: $L$ short}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%--------------------------------------------------------------
+\begin{frame}{Example 18.4: building up the current}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.44\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.85]\rlSer{$\Vcol{6u(t)\V}$}{$2\ohm$}{$1\Hy$}\end{tikzpicture}\\[4pt]
+      \small $\iL(0^-) = 0$; \ $\iL(t)$, $\vL(t)$?
+    \end{column}
+    \begin{column}{0.54\textwidth}
+      \onslide<2->{$\tau = L/R = 0.5\,\mathrm{s}$, \ final value $6/2 = 3\A$\\[8pt]}
+      \onslide<3->{\qbox{$\iL(t) = 3\big(1 - e^{-2t}\big)\A$}\\[6pt]
+        \qbox{$\vL(t) = 6\,e^{-2t}\V$}\\[8pt]}
+      \onslide<4->{\small Check: $\vL(0^+) = 6\V$ ($L$ open), \ $\iL(\infty) = 3\A$ ($L$ short)}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%--------------------------------------------------------------
+\begin{frame}{The complete response}
+  \vfill
+  \centering
+  \qbox{$\iL(t) = \iL(\infty) + \big[\iL(0^+) - \iL(\infty)\big]\,e^{-t/\tau}$ \quad $(t > 0)$}\\[12pt]
+  \raggedright
+  \pause
+  Three numbers:
+  \begin{enumerate}\itemsep4pt
+    \item initial value $\iL(0^+)$
+    \item final value $\iL(\infty)$: DC, inductor \textbf{short}
+    \item $\tau = L/R_{eq}$: $R_{eq}$ seen by $L$ with the sources set to zero
+  \end{enumerate}
+  \vfill
+  \pause
+  \centering
+  \small The dual of the RC result. Often the circuit is in DC before $t = 0$: $L$ is a short at $0^-$ too.
+  \vfill
+\end{frame}
+
+%--------------------------------------------------------------
+\begin{frame}{Example 18.5: a switch opens}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.5\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.75]\swRL\end{tikzpicture}\\[4pt]
+      \small closed for a long time, opens at $t = 0$\\
+      $\iL$, $\Icol{i_R}$, $\vL$ at $0^-$, $0^+$, $\infty$?
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \onslide<2->{\textbf{$0^-$}: DC, $L$ = short circuit\\[2pt]
+        $\iL = 12/2 = 6\A$, \ $\Icol{i_R} = 0$, \ $\vL = 0$\\[8pt]}
+      \onslide<3->{\textbf{$0^+$}: $\iL$ continuous, $\iL = 6\A$\\[2pt]
+        KCL: $\Icol{i_R} = -\iL = -6\A$\\[2pt]
+        $\vL = 6\,\Icol{i_R} = -36\V$ \ (jumps)\\[8pt]}
+      \onslide<4->{\textbf{$\infty$}: no source, all zero\\[2pt]
+        $54\Jl$ dissipated in the $6\ohm$}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%--------------------------------------------------------------
+\begin{frame}{Example 18.5: for $t > 0$}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.42\textwidth}
+      $\iL(0^+) = 6\A$, \ $\iL(\infty) = 0$\\[4pt]
+      $R_{eq} = 6\ohm$: \ $\tau = \dfrac{3}{6} = 0.5\,\mathrm{s}$\\[10pt]
+      \qbox{$\iL(t) = 6\,e^{-2t}\A$}\\[6pt]
+      \qbox{$\vL(t) = -36\,e^{-2t}\V$}
+    \end{column}
+    \begin{column}{0.56\textwidth}
+      \centering
+      \begin{tikzpicture}[x=0.8cm,y=0.25cm]
+        \tax{-1.6}{4.6}{-0.6}{8.2}{$t$}{$\iL$ (A)}
+        \draw[crv] (-1.4,6) -- (0,6); \draw[crv, domain=0:4.2, samples=50] plot (\x, {6*exp(-2*\x)});
+        \yt{6}{$6$} \xt{0.5}{$0.5$}
+      \end{tikzpicture}\\[6pt]
+      \begin{tikzpicture}[x=0.8cm,y=0.05cm]
+        \tax{-1.6}{4.6}{-42}{8}{$t$}{$\vL$ (V)}
+        \draw[crv] (-1.4,0) -- (0,0); \draw[crv, domain=0:4.2, samples=50] plot (\x, {-36*exp(-2*\x)});
+        \ytr{-36}{$-36$} \xtu{0.5}{$0.5$}
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+\end{frame}
+\roadmapframe{4}
+
+%--------------------------------------------------------------
+\begin{frame}{From $0^-$ to $0^+$: is $\iL$ continuous?}
+  \vfill
+  \begin{itemize}\itemsep10pt
+    \item Energy is finite: $\tfrac12 L\,i_L^2 < \infty$ \ $\Rightarrow$ \ $\iL$ is \textbf{bounded}
+    \pause
+    \item If $\vL$ is bounded on $[0^-, 0^+]$:
+      \[ \iL(0^+) = \iL(0^-) + \frac1L\underbrace{\int_{0^-}^{0^+} \vL\,d\lambda}_{0} = \iL(0^-) \]
+    \pause
+    \item Only an \emph{impulse} of voltage can make $\iL$ jump
+  \end{itemize}
+  \vfill
+  \pause
+  \centering
+  \qbox{During $0^- < t < 0^+$: replace $L$ by a bounded current source $\iL(t)$}
+  \vfill
+\end{frame}
+
+%--------------------------------------------------------------
+\begin{frame}{Example 18.6: a step voltage source}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.45\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.9]\rlSer{$\Vcol{3u(t)\V}$}{$1\ohm$}{$\tfrac12\Hy$}\end{tikzpicture}\\[6pt]
+      $\iL(0^-) = 4\A$.\\
+      Find $\iL(0^+)$ and $\iL(t)$, $t > 0$.\\[6pt]
+      \onslide<4->{%
+      \begin{tikzpicture}[x=0.7cm,y=0.5cm]
+        \tax{-1.2}{4.6}{-0.4}{4.9}{$t$}{$\iL$}
+        \draw[gdash] (0,3) -- (4.2,3);
+        \draw[crv] (-1.0,4) -- (0,4); \draw[crv, domain=0:4.2, samples=50] plot (\x, {3+exp(-2*\x)});
+        \yt{3}{$3$} \yt{4}{$4$}
+      \end{tikzpicture}}
+    \end{column}
+    \begin{column}{0.53\textwidth}
+      \onslide<2->{$v_R = 1 \cdot \iL$ bounded $\Rightarrow$ $\vL = 3u - v_R$ bounded\\[4pt]
+        \qbox{$\iL(0^+) = \iL(0^-) = 4\A$}\\[10pt]}
+      \onslide<3->{$t > 0$: \ $L$ short: $\iL(\infty) = 3\A$\\[4pt]
+        $\tau = L/R = \tfrac12\,\mathrm{s}$\\[10pt]}
+      \onslide<4->{\qbox{$\iL(t) = 3 + (4 - 3)e^{-2t} = 3 + e^{-2t}\A$}}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%--------------------------------------------------------------
+\begin{frame}{Example 18.7: an impulse voltage source}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.45\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.9]\rlSer{$\Vcol{\delta(t)\V}$}{$1\ohm$}{$2\Hy$}\end{tikzpicture}\\[6pt]
+      $\iL(0^-) = 1\A$.\\
+      Find $\iL(0^+)$ and $\iL(t)$, $t > 0$.\\[6pt]
+      \onslide<4->{%
+      \begin{tikzpicture}[x=0.55cm,y=1.05cm]
+        \tax{-1.4}{6.0}{-0.2}{1.9}{$t$}{$\iL$}
+        \draw[crv] (-1.2,1) -- (0,1); \draw[crv, dashed] (0,1) -- (0,1.5);
+        \draw[crv, domain=0:5.6, samples=50] plot (\x, {1.5*exp(-\x/2)});
+        \yt{1.5}{$1.5$} \yt{1}{$1$} \xt{2}{$2$}
+      \end{tikzpicture}}
+    \end{column}
+    \begin{column}{0.53\textwidth}
+      \onslide<2->{$v_R = 1 \cdot \iL$ bounded, \ $\vL = \delta(t) - v_R$\\[8pt]}
+      \onslide<3->{$\iL(0^+) = 1 + \dfrac12\displaystyle\int_{0^-}^{0^+} \big[\delta - v_R\big]\,d\lambda$\\[4pt]
+        \qquad\ \ $= 1 + \dfrac12 - 0 = 1.5\A$\\[10pt]}
+      \onslide<4->{$t > 0$: source zero, zero-input, $\tau = 2\,\mathrm{s}$\\[4pt]
+        \qbox{$\iL(t) = 1.5\,e^{-t/2}\A$}\\[10pt]}
+      \onslide<5->{\small Shortcut: replace $L$ by an open circuit; the impulse of voltage appears across the opening.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%--------------------------------------------------------------
+\begin{frame}{Three equivalent initial-condition models}
+  \centering
+  \begin{tikzpicture}[scale=0.78, transform shape]
+    \begin{scope}\icModelL{1}\end{scope}
+    \node at (1.4,1.2) {$\equiv$};
+    \begin{scope}[xshift=2.9cm]\icModelL{2}\end{scope}
+    \node at (6.7,1.2) {$\equiv$};
+    \begin{scope}[xshift=8.4cm]\icModelL{3}\end{scope}
+  \end{tikzpicture}\\[4pt]
+  \raggedright\small
+  Equivalent: for $t > 0$ the same $v$ gives the same $i$ at the terminals.\\[4pt]
+  \onslide<2->{\textbf{1.} \ $i(t) = \Io + \frac1L\int_{0^-}^{t} v\,d\lambda$\\[2pt]}
+  \onslide<3->{\textbf{2.} \ $i(t) = \frac1L\int_{0^-}^{t} v\,d\lambda + \Io$ \quad (the source adds $\Io$)\\[2pt]}
+  \onslide<4->{\textbf{3.} \ $i(t) = \frac1L\int_{0^-}^{t} \big[v + L\Io\,\delta(\lambda)\big]\,d\lambda = \Io + \frac1L\int_{0^-}^{t} v\,d\lambda$\\[2pt]
+    \quad the impulse $L\Io\,\delta(t)$ makes $i_L$ jump from $0$ to $\Io$ at $t = 0$\\[4pt]
+    Model 2: parallel connections. \ Model 3: series connections.}
+\end{frame}
+
+\roadmapframe{5}
+
+%--------------------------------------------------------------
+\begin{frame}{Current division with a current step}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.42\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=1.0]\idivL\end{tikzpicture}\\[6pt]
+      \small zero currents at $0^-$
+    \end{column}
+    \begin{column}{0.56\textwidth}
+      Same voltage, same flux:\\[4pt]
+      $\displaystyle\int_{0^-}^{t} v\,d\lambda = L_1 i_1 = L_2 i_2$, \quad $i_1 + i_2 = i_s$\\[8pt]
+      \pause
+      \qbox{$\Icol{i_1} = \dfrac{L_2}{L_1 + L_2}\,\Icol{i_s}, \quad \Icol{i_2} = \dfrac{L_1}{L_1 + L_2}\,\Icol{i_s}$}\\[8pt]
+      \pause
+      \small $L_1 = 1\Hy$, $L_2 = 2\Hy$, $i_s = 6u(t)\A$: \ $i_1 = 4\A$, $i_2 = 2\A$\\[4pt]
+      \alert{The currents jump}: an impulse of voltage,\\ area $L_1\Delta i_1 = 4\,\mathrm{V\,s}$
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%--------------------------------------------------------------
+\begin{frame}{Example 18.8: two inductors and a switch}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.44\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.8]\twoInd\end{tikzpicture}\\[4pt]
+      \small $i_1(0^-) = 3\A$, \ $i_2(0^-) = 0$
+    \end{column}
+    \begin{column}{0.54\textwidth}
+      Find $i_1(0^+)$ and the energy before and after.\\[8pt]
+      \onslide<2->{KVL: $v_1 + v_2 = 0$ \ $\Rightarrow$ \ $3(i_1 - 3) + 6(i_2 - 0) = 0$\\[4pt]}
+      \onslide<3->{One loop: $i_1 = i_2$ \ $\Rightarrow$ \ \qbox{$i_1(0^+) = i_2(0^+) = 1\A$}\\[4pt]
+        \small The currents \emph{jump}: an impulse of voltage.}
+    \end{column}
+  \end{columns}
+  \vfill
+  \onslide<4->{\centering
+    $\Pcol{E(0^-)} = \tfrac12\cdot 3\cdot 3^2 = 13.5\Jl$, \qquad
+    $\Pcol{E(0^+)} = \tfrac12(3 + 6)\cdot 1^2 = 4.5\Jl$\\[6pt]}
+  \onslide<5->{\centering $9\Jl$ is missing. Where did it go?}
+  \vfill
+\end{frame}
+
+%--------------------------------------------------------------
+\begin{frame}{The missing energy: the spark}
+  \vfill
+  \begin{itemize}\itemsep8pt
+    \item An open switch: a large resistance $R$ across it
+    \item $L_1$, $L_2$, $R$ in parallel; sum of the inductor currents $s$, \ $v = -Rs$
+    \pause
+    \item $\dfrac{ds}{dt} = \Big(\dfrac13 + \dfrac16\Big)v = -\dfrac{R}{2}\,s$, \quad $s = -3e^{-Rt/2}$
+    \[
+      \Pcol{w_R} = \int_0^{\infty} R\,s^2\,dt = 9R\cdot\frac{1}{R} = 9\Jl
+    \]
+  \end{itemize}
+  \pause
+  \centering
+  \qbox{$9\Jl$ is lost in the switch, \emph{whatever} $R$ is}\\[6pt]
+  \small $v(0^+) = 3R$ is huge: the spark. \ $R \to \infty$: an impulse of voltage.
+  \vfill
+\end{frame}
+
+%--------------------------------------------------------------
+\begin{frame}{Summary}
+  \small
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabular}{@{}p{0.22\textwidth}p{0.72\textwidth}@{}}
+    \toprule
+    inductor & $v = L\,di/dt$; short circuit in DC; memory; $w = \tfrac12 L i^2$\\
+    duality & $v \leftrightarrow i$, $C \leftrightarrow L$, series $\leftrightarrow$ parallel\\
+    connections & series $\sum L_k$; parallel $1/L_{eq} = \sum 1/L_k$; $v_1 = \frac{L_1}{L_1 + L_2}v_s$\\
+    zero-input & $\iL = \Io e^{-t/\tau}$, $\tau = L/R$; energy ends in $R$\\
+    zero-state & constant input: $\iL = \frac{V_s}{R}(1 - e^{-t/\tau})$\\
+    complete & $\iL(t) = \iL(\infty) + [\iL(0^+) - \iL(\infty)]\,e^{-t/\tau}$\\
+    $0^-$ to $0^+$ & bounded $\vL$ $\Rightarrow$ $\iL$ continuous; only an impulse of voltage makes it jump\\
+    initial condition & $L$ with $\Io$ $\equiv$ $L$ $\|$ current step $\equiv$ $L$ + voltage impulse in series\\
+    forced jumps & no resistor: an impulse of voltage; energy lost in the switch (spark)\\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+\end{document}

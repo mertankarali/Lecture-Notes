@@ -209,6 +209,32 @@
   \draw (0,0) to[C, l_=$C$] (0,2.2) -- (0.8,2.2) to[cspst, l={$t = 0$}] (2.2,2.2) -- (3.0,2.2) to[R, l=$R$, i>^=$\iR$] (3.0,0) -- (0,0);
   \node[pol] at (-0.5,1.85) {$+$}; \node[pol] at (-0.5,0.35) {$-$}; \node[font=\small, text=cvolt] at (-0.6,1.1) {$v_C$};}
 %  two capacitors connected by a switch at t = 0
+%  series RC driven by a voltage source: #1 source label, #2 R, #3 C
+\newcommand{\rcSer}[3]{%
+  \draw (0,2.2) to[american voltage source, l_=#1] (0,0);
+  \draw (0,2.2) to[R, l=#2, i>^=$\Icol{i}$] (3.0,2.2) to[C, l=#3] (3.0,0) -- (0,0);
+  \node[pol] at (2.45,1.85) {$+$}; \node[pol] at (2.45,0.35) {$-$}; \node[font=\small, text=cvolt] at (2.4,1.1) {$v_C$};}
+%  inductor discharging through a resistor
+\newcommand{\rlZIR}{%
+  \draw (0,0) to[L, l_=$L$] (0,2.2) -- (2.8,2.2) to[R, l=$R$, i>^=$\Icol{i}$] (2.8,0) -- (0,0);}
+%  time-constant plot: v/V0 = e^{-t/tau}, x unit = tau
+\newcommand{\tauPlot}{%
+  \tax{-0.3}{5.6}{-0.25}{1.35}{$t$}{$\vC/\Vo$}
+  \draw[crv, domain=0:5.3, samples=60] plot (\x, {exp(-\x)});
+  \draw[gdash, thick, densely dashed, cvolt] (0,1) -- (1,0);
+  \foreach \k/\v in {1/0.368, 2/0.135, 3/0.050, 5/0.007}{\draw[gdash] (\k,0) -- (\k,{\v});}
+  \xt{1}{$\tau$} \xt{2}{$2\tau$} \xt{3}{$3\tau$} \xt{5}{$5\tau$} \yt{1}{$1$}
+  \node[font=\scriptsize, anchor=south west] at (1.02,0.37) {$0.37$};
+  \node[font=\scriptsize, anchor=south west] at (2.02,0.14) {$0.14$};
+  \node[font=\scriptsize, anchor=south west] at (3.02,0.05) {$0.05$};
+  \node[font=\scriptsize, text=cvolt, anchor=west] at (0.45,0.75) {tangent at $0$};}
+%  zero-state plot: vC/Vs = 1 - e^{-t/tau}
+\newcommand{\zsrPlot}{%
+  \tax{-0.3}{5.6}{-0.25}{1.35}{$t$}{$\vC$}
+  \draw[gdash] (0,1) -- (5.3,1);
+  \draw[crv, domain=0:5.3, samples=60] plot (\x, {1-exp(-\x)});
+  \draw[gdash] (1,0) -- (1,0.632); \xt{1}{$\tau$} \yt{1}{$V_s$}
+  \node[font=\scriptsize, anchor=north west] at (1.02,0.6) {$0.63\,V_s$};}
 \newcommand{\twoCap}{%
   \draw (0,0) to[C, l_=$3\F$] (0,2.2) -- (0.8,2.2) to[cspst, l={$t = 0$}] (2.2,2.2) -- (3.0,2.2) to[C, l_=$6\F$] (3.0,0) -- (0,0);
   \node[pol] at (-0.5,1.85) {$+$}; \node[pol] at (-0.5,0.35) {$-$}; \node[font=\small, text=cvolt] at (-0.6,1.1) {$v_1$};
@@ -239,9 +265,11 @@
   \or
     \draw[-{Stealth[length=2mm]}] (-1.4,0) -- (1.8,0); \draw[-{Stealth[length=2mm]}] (-1.2,-0.3) -- (-1.2,1.7);
     \draw[metured, very thick, domain=0:2.8, samples=40] plot ({-1.2+\x}, {1.3*exp(-1.3*\x)});
+  \or
+    \draw (-1.3,-1.1) to[C] (-1.3,1.1) -- (-0.7,1.1) to[cspst] (0.7,1.1) -- (1.3,1.1) to[C] (1.3,-1.1) -- (-1.3,-1.1);
   \fi}
-%  Stops 1-12: station of stop k = \rmst{k}
-\newcommand{\rmst}[1]{\ifcase#1\or1\or1\or1\or2\or2\or3\or3\or4\or5\or5\or6\or6\fi}
+%  Stops 1-5: one stop per station
+\newcommand{\rmst}[1]{#1}
 \newcommand{\rmstation}[4]{%
   \ifnum#1<\rmS\relax
     \node[circle, fill=cpow, text=white, inner sep=0pt, minimum size=5.4mm, font=\scriptsize\bfseries] at (#2,0) {\checkmark};
@@ -259,11 +287,11 @@
 %  #1 first stop, #2 last stop covered by this item, #3 x, #4 y, #5 text
 \newcommand{\rmsub}[5]{%
   \ifnum#2<\rmcur\relax
-    \node[text width=1.95cm, align=center, font=\scriptsize, text=black!40] at (#3,#4) {#5\ \textcolor{cpow}{\checkmark}};
+    \node[text width=2.6cm, align=center, font=\scriptsize, text=black!40] at (#3,#4) {#5\ \textcolor{cpow}{\checkmark}};
   \else\ifnum#1>\rmcur\relax
-    \node[text width=1.95cm, align=center, font=\scriptsize] at (#3,#4) {#5};
+    \node[text width=2.6cm, align=center, font=\scriptsize] at (#3,#4) {#5};
   \else
-    \node[text width=1.95cm, align=center, font=\scriptsize\bfseries, text=metured,
+    \node[text width=2.6cm, align=center, font=\scriptsize\bfseries, text=metured,
           draw=metured, rounded corners=2pt, inner sep=2pt] at (#3,#4) {#5};
   \fi\fi}
 \newcommand{\roadmapframe}[1]{%
@@ -274,29 +302,44 @@
     \begin{tikzpicture}
       \draw[metugray!45, line width=3pt, -{Stealth[length=2.6mm, width=3.2mm]}] (0,0) -- (13.4,0);
       \rmstation{1}{1.20}{Singularity\\ functions}{1}
-      \rmstation{2}{3.40}{The\\ capacitor}{2}
-      \rmstation{3}{5.60}{From $0^-$\\ to $0^+$}{5}
-      \rmstation{4}{7.80}{Initial\\ conditions}{3}
-      \rmstation{5}{10.00}{Connections}{4}
-      \rmstation{6}{12.20}{Energy\\ examples}{6}
+      \rmstation{2}{4.00}{The\\ capacitor}{2}
+      \rmstation{3}{6.80}{RC\\ circuits}{6}
+      \rmstation{4}{9.60}{From $0^-$\\ to $0^+$}{5}
+      \rmstation{5}{12.40}{Forced\\ jumps}{7}
       \rmsub{1}{1}{1.20}{-0.8}{step, ramp, impulse}
-      \rmsub{2}{2}{1.20}{-1.5}{sketches, derivatives}
-      \rmsub{3}{3}{1.20}{-2.1}{sifting}
-      \rmsub{4}{4}{3.40}{-0.8}{$i = C\,dv/dt$}
-      \rmsub{5}{5}{3.40}{-1.5}{energy}
-      \rmsub{6}{6}{5.60}{-0.8}{continuity}
-      \rmsub{7}{7}{5.60}{-1.5}{impulsive current}
-      \rmsub{8}{8}{7.80}{-0.8}{three models}
-      \rmsub{9}{9}{10.00}{-0.8}{parallel, series}
-      \rmsub{10}{10}{10.00}{-1.6}{division}
-      \rmsub{11}{11}{12.20}{-0.8}{RC discharge}
-      \rmsub{12}{12}{12.20}{-1.5}{two capacitors}
+      \rmsub{1}{1}{1.20}{-1.6}{sketches, derivatives}
+      \rmsub{2}{2}{4.00}{-0.8}{$i = C\,dv/dt$}
+      \rmsub{2}{2}{4.00}{-1.6}{energy}
+      \rmsub{2}{2}{4.00}{-2.4}{series, parallel}
+      \rmsub{3}{3}{6.80}{-0.8}{zero-input, $\tau$}
+      \rmsub{3}{3}{6.80}{-1.6}{zero-state}
+      \rmsub{3}{3}{6.80}{-2.4}{complete response}
+      \rmsub{4}{4}{9.60}{-0.8}{continuity of $\vC$}
+      \rmsub{4}{4}{9.60}{-1.6}{impulse sources}
+      \rmsub{4}{4}{9.60}{-2.4}{initial conditions}
+      \rmsub{5}{5}{12.40}{-0.8}{voltage division}
+      \rmsub{5}{5}{12.40}{-1.6}{two capacitors}
     \end{tikzpicture}
     \vfill
     \mbox{}
     \vfill
   \end{frame}}
 \newcommand{\qbox}[1]{\begin{tikzpicture}\node[draw=metured, thick, fill=metured!5, rounded corners=3pt, inner sep=5pt] {#1};\end{tikzpicture}}
+
+%  two elements in parallel / in series (C)
+\newcommand{\CParTwo}{%
+  \draw (0,2) node[ocirc] {} -- (3.0,2); \draw (0,0) node[ocirc] {} -- (3.0,0);
+  \draw (1.4,2) to[C, l=$C_1$, i>^=$\Icol{i_1}$] (1.4,0);
+  \draw (3.0,2) to[C, l=$C_2$, i>^=$\Icol{i_2}$] (3.0,0);
+  \fill (1.4,2) circle (1.6pt); \fill (1.4,0) circle (1.6pt);
+  \draw[iar] (0.15,2.25) -- ++(0.45,0); \node[font=\small, text=ccur, above] at (0.37,2.25) {$i$};
+  \node[pol] at (-0.3,1.7) {$+$}; \node[pol] at (-0.3,0.3) {$-$}; \node[font=\small, text=cvolt] at (-0.35,1) {$v$};}
+\newcommand{\CSerTwo}{%
+  \draw (0,2) node[ocirc] {} to[C, l=$C_1$] (1.8,2) to[C, l=$C_2$] (3.6,2) -- (3.6,0) -- (0,0) node[ocirc] {};
+  \draw[iar] (0.1,2.3) -- ++(0.4,0); \node[font=\small, text=ccur, above] at (0.3,2.3) {$i$};
+  \node[pol] at (0.45,1.55) {$+$}; \node[pol] at (1.35,1.55) {$-$}; \node[font=\small, text=cvolt] at (0.9,1.55) {$v_1$};
+  \node[pol] at (2.25,1.55) {$+$}; \node[pol] at (3.15,1.55) {$-$}; \node[font=\small, text=cvolt] at (2.7,1.55) {$v_2$};
+  \node[pol] at (-0.3,1.7) {$+$}; \node[pol] at (-0.3,0.3) {$-$}; \node[font=\small, text=cvolt] at (-0.35,1) {$v$};}
 
 \begin{document}
 
@@ -310,7 +353,6 @@
   \end{center}
 \end{frame}
 
-%--------------------------------------------------------------
 \begin{frame}{Motivation: an element with memory}
   \vfill
   \begin{columns}[c,onlytextwidth]
@@ -323,14 +365,16 @@
         \item Resistor: $v(t)$ depends only on $i(t)$ now \ (no memory)
         \item Capacitor: current depends on \emph{how fast} $v$ changes
         \item It stores energy and remembers its past
-        \item Switches act at an instant: we need step, ramp and impulse
       \end{itemize}
     \end{column}
   \end{columns}
   \vfill
+  \pause
+  \centering
+  \qbox{Goal: find $\vC(t)$ in an RC circuit after a switch acts or a source turns on}
+  \vfill
 \end{frame}
 
-%==============================================================
 \roadmapframe{1}
 
 %--------------------------------------------------------------
@@ -372,14 +416,11 @@
   \vfill
   \pause
   \centering
-  \qbox{$\displaystyle \int_{-\infty}^{t} \delta\,d\tau = u(t), \quad \int_{-\infty}^{t} u\,d\tau = r(t), \quad
+  \qbox{$\displaystyle \int_{-\infty}^{t} \delta\,d\lambda = u(t), \quad \int_{-\infty}^{t} u\,d\lambda = r(t), \quad
     \frac{d}{dt}r = u, \quad \frac{d}{dt}u = \delta$}\\[6pt]
   \small A jump of size $a$ at $t_0$ gives $a\,\delta(t - t_0)$ in the derivative.
   \vfill
 \end{frame}
-
-%==============================================================
-\roadmapframe{2}
 
 %--------------------------------------------------------------
 \begin{frame}{Example 17.1 and 17.2: formula $\leftrightarrow$ sketch}
@@ -440,9 +481,6 @@
   \end{columns}
 \end{frame}
 
-%==============================================================
-\roadmapframe{3}
-
 %--------------------------------------------------------------
 \begin{frame}{Multiplication by an impulse; the sifting property}
   \vfill
@@ -458,8 +496,7 @@
   \vfill
 \end{frame}
 
-%==============================================================
-\roadmapframe{4}
+\roadmapframe{2}
 
 %--------------------------------------------------------------
 \begin{frame}{The linear time-invariant capacitor}
@@ -473,7 +510,7 @@
       $q = C\,\Vcol{v}$, \quad $\Icol{i} = dq/dt$, \quad $C$ in farads (F)\\[12pt]
       \qbox{$\displaystyle \Icol{i(t)} = C\,\frac{d\Vcol{v}}{dt}
         \quad\iff\quad
-        \Vcol{v(t)} = \Vcol{v(t_0)} + \frac{1}{C}\int_{t_0}^{t} \Icol{i(\tau)}\,d\tau$}
+        \Vcol{v(t)} = \Vcol{v(t_0)} + \frac{1}{C}\int_{t_0}^{t} \Icol{i(\lambda)}\,d\lambda$}
     \end{column}
   \end{columns}
   \vfill
@@ -481,19 +518,16 @@
   \begin{itemize}\itemsep6pt
     \item $v$ constant (DC) $\Rightarrow$ $i = 0$: \ an \textbf{open circuit} in DC
     \item $v(t)$ depends on $v(t_0)$ \emph{and} all past current: \textbf{memory}
-    \item Without loss of generality: $t_0 = 0$, \ $\Vcol{v(t)} = \Vcol{v(0)} + \frac1C\int_0^t \Icol{i}\,d\tau$
+    \item Without loss of generality: $t_0 = 0$, \ $\Vcol{v(t)} = \Vcol{v(0)} + \frac1C\int_0^t \Icol{i}\,d\lambda$
   \end{itemize}
   \vfill
 \end{frame}
-
-%==============================================================
-\roadmapframe{5}
 
 %--------------------------------------------------------------
 \begin{frame}{Stored energy}
   \vfill
   \[
-    \Pcol{w(t_0,t)} = \int_{t_0}^{t} v\,i\,d\tau = \int_{t_0}^{t} v\,C\frac{dv}{d\tau}\,d\tau
+    \Pcol{w(t_0,t)} = \int_{t_0}^{t} v\,i\,d\lambda = \int_{t_0}^{t} v\,C\frac{dv}{d\lambda}\,d\lambda
     = \tfrac12 C v(t)^2 - \tfrac12 C v(t_0)^2
   \]
   \pause
@@ -534,136 +568,45 @@
   \end{columns}
 \end{frame}
 
-%==============================================================
-\roadmapframe{6}
-
 %--------------------------------------------------------------
-\begin{frame}{From $0^-$ to $0^+$: is $\vC$ continuous?}
-  \vfill
-  \begin{itemize}\itemsep10pt
-    \item Energy is finite: $\tfrac12 C\vC^2 < \infty$ \ $\Rightarrow$ \ $\vC$ is \textbf{bounded}
-    \pause
-    \item If $\iC$ is bounded on $[0^-, 0^+]$:
-      \[ \vC(0^+) = \vC(0^-) + \frac1C\underbrace{\int_{0^-}^{0^+} \iC\,d\tau}_{0} = \vC(0^-) \]
-    \pause
-    \item Only an \emph{impulse} of current can make $\vC$ jump
-  \end{itemize}
-  \vfill
-  \pause
-  \centering
-  \qbox{During $0^- < t < 0^+$: replace $C$ by a bounded voltage source $\vC(t)$}
-  \vfill
-\end{frame}
-
-%--------------------------------------------------------------
-\begin{frame}{Example 17.5: a step source}
-  \begin{columns}[c,onlytextwidth]
-    \begin{column}{0.45\textwidth}
-      \centering
-      \begin{tikzpicture}[scale=0.9]\rcPar{$3u(t)\,\mathrm{A}$}{$1\ohm$}{$\tfrac12\F$}\end{tikzpicture}
+\begin{frame}{Parallel capacitors}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.4\textwidth}
+      \centering\textbf{Two elements}\\[4pt]
+      \begin{tikzpicture}[scale=0.85, transform shape]\CParTwo\end{tikzpicture}\\[14pt]
+      \onslide<5->{\textbf{$n$ elements}\\[4pt]
+      \begin{tikzpicture}[scale=0.6, transform shape]\capPar\end{tikzpicture}}
     \end{column}
-    \begin{column}{0.53\textwidth}
-      Find $\vC(0^+)$, $\iR(0^+)$, $\iC(0^+)$ when\\
-      (a) $\vC(0^-) = 0$, \quad (b) $\vC(0^-) = 4\V$.\\[8pt]
-      \onslide<2->{\small $\iR = \vC/1$ bounded $\Rightarrow$ $\iC = 3u - \iR$ bounded\\
-        $\Rightarrow$ \ $\vC(0^+) = \vC(0^-)$}
+    \begin{column}{0.58\textwidth}
+      Same $v$; \ KCL: $i = i_1 + i_2$\\[6pt]
+      \onslide<2->{$i = C_1\dfrac{dv}{dt} + C_2\dfrac{dv}{dt}$\\[6pt]}
+      \onslide<3->{$\phantom{i} = (C_1 + C_2)\dfrac{dv}{dt}$\\[8pt]}
+      \onslide<4->{\qbox{$C_{eq} = C_1 + C_2$}\\[10pt]}
+      \onslide<5->{\qbox{$C_{eq} = C_1 + C_2 + \cdots + C_n$}\\[4pt]
+        \small same $v(0)$; \ like conductances in parallel}
     \end{column}
   \end{columns}
-  \vfill
-  \onslide<3->{%
-  \centering
-  \renewcommand{\arraystretch}{1.3}
-  \begin{tabular}{@{}lccc@{}}
-    \toprule
-    & $\vC(0^+)$ & $\iR(0^+) = \vC(0^+)/1$ & $\iC(0^+) = 3 - \iR(0^+)$\\
-    \midrule
-    (a) & $0$ & $0$ & $3\A$\\
-    (b) & $4\V$ & $4\A$ & $-1\A$\\
-    \bottomrule
-  \end{tabular}\\[6pt]
-  \small At the switching instant $C$ acts like a voltage source $\vC(0^-)$.}
-  \vfill
 \end{frame}
 
-%==============================================================
-\roadmapframe{7}
-
 %--------------------------------------------------------------
-\begin{frame}{Example 17.6: an impulse source}
-  \begin{columns}[c,onlytextwidth]
-    \begin{column}{0.45\textwidth}
-      \centering
-      \begin{tikzpicture}[scale=0.9]\rcPar{$\delta(t)\,\mathrm{A}$}{$1\ohm$}{$2\F$}\end{tikzpicture}
+\begin{frame}{Series capacitors}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.4\textwidth}
+      \centering\textbf{Two elements}\\[4pt]
+      \begin{tikzpicture}[scale=0.85, transform shape]\CSerTwo\end{tikzpicture}\\[14pt]
+      \onslide<5->{\textbf{$n$ elements}\\[4pt]
+      \begin{tikzpicture}[scale=0.6, transform shape]\capSer\end{tikzpicture}}
     \end{column}
-    \begin{column}{0.53\textwidth}
-      $\vC(0^-) = 1\V$.\\
-      Find $\vC(0^+)$, $\iR(0^+)$, $\iC(0^+)$.\\[8pt]
-      \onslide<2->{\small $\iR = \vC/1$ bounded, \ $\iC = \delta(t) - \iR$}
+    \begin{column}{0.58\textwidth}
+      Same $i$; \ KVL: $v = v_1 + v_2$\\[6pt]
+      \onslide<2->{$v_k(t) = v_k(0) + \dfrac{1}{C_k}\displaystyle\int_0^t i\,d\lambda$\\[6pt]}
+      \onslide<3->{$v = \underbrace{v_1(0) + v_2(0)}_{v(0)} + \Big(\dfrac{1}{C_1} + \dfrac{1}{C_2}\Big)\displaystyle\int_0^t i\,d\lambda$\\[6pt]}
+      \onslide<4->{\qbox{$\dfrac{1}{C_{eq}} = \dfrac{1}{C_1} + \dfrac{1}{C_2}$} \ \ $C_{eq} = \dfrac{C_1C_2}{C_1 + C_2}$\\[10pt]}
+      \onslide<5->{\qbox{$\dfrac{1}{C_{eq}} = \dfrac{1}{C_1} + \cdots + \dfrac{1}{C_n}$}\\[4pt]
+        \small $v(0) = v_1(0) + \cdots + v_n(0)$; \ add like resistors in parallel}
     \end{column}
   \end{columns}
-  \vfill
-  \onslide<3->{%
-  \[
-    \vC(0^+) = 1 + \frac12\int_{0^-}^{0^+} \big[\delta - \iR\big]\,d\tau
-    = 1 + \frac12 - 0 = 1.5\V
-  \]}
-  \onslide<4->{\centering $t = 0^+$: source is zero: \
-    \qbox{$\iR(0^+) = 1.5\A, \quad \iC(0^+) = -1.5\A$}\\[6pt]}
-  \onslide<5->{\small\centering Shortcut: replace $C$ by a short; the impulse flows only through the short.}
-  \vfill
 \end{frame}
-
-%==============================================================
-\roadmapframe{8}
-
-%--------------------------------------------------------------
-\begin{frame}{Three equivalent initial-condition models}
-  \centering
-  \begin{tikzpicture}[scale=0.8, transform shape]
-    \begin{scope}\icModel{1}\end{scope}
-    \node at (1.6,1.2) {$\equiv$};
-    \begin{scope}[xshift=3.4cm]\icModel{2}\end{scope}
-    \node at (5.0,1.2) {$\equiv$};
-    \begin{scope}[xshift=6.3cm]\icModel{3}\end{scope}
-  \end{tikzpicture}\\[4pt]
-  \raggedright\small
-  Equivalent: for $t > 0$ the same $i$ gives the same $v$ at the terminals.\\[4pt]
-  \onslide<2->{\textbf{1.} \ $v(t) = \Vo + \frac1C\int_{0^-}^{t} i\,d\tau$\\[2pt]}
-  \onslide<3->{\textbf{2.} \ $v(t) = 0 + \frac1C\int_{0^-}^{t} i\,d\tau + \Vo$ \quad (the source adds $\Vo$)\\[2pt]}
-  \onslide<4->{\textbf{3.} \ $v(t) = 0 + \frac1C\int_{0^-}^{t} \big[i + C\Vo\,\delta(\tau)\big]\,d\tau = \Vo + \frac1C\int_{0^-}^{t} i\,d\tau$\\[2pt]
-    \quad the impulse $C\Vo\,\delta(t)$ makes $v_C$ jump from $0$ to $\Vo$ at $t = 0$\\[4pt]
-    Model 2: series connections. \ Model 3: parallel connections.}
-\end{frame}
-
-%==============================================================
-\roadmapframe{9}
-
-%--------------------------------------------------------------
-\begin{frame}{Parallel and series capacitors}
-  \begin{columns}[t,onlytextwidth]
-    \begin{column}{0.48\textwidth}
-      \centering\textbf{Parallel}: same $v$\\[4pt]
-      \begin{tikzpicture}[scale=0.7, transform shape]\capPar\end{tikzpicture}\\[4pt]
-      \raggedright
-      $i = C_1\dot v + \cdots + C_n\dot v$\\[6pt]
-      \onslide<2->{\centering\qbox{$C_{eq} = C_1 + \cdots + C_n$}\\[4pt]
-      \small $v_{eq}(0) = \Vo$}
-    \end{column}
-    \begin{column}{0.5\textwidth}
-      \centering\textbf{Series}: same $i$\\[4pt]
-      \begin{tikzpicture}[scale=0.65, transform shape]\capSer\end{tikzpicture}\\[4pt]
-      \raggedright
-      $v = v_1 + \cdots + v_n$, \ initial $v_k(0)$\\[6pt]
-      \onslide<3->{\centering\qbox{$\dfrac{1}{C_{eq}} = \dfrac{1}{C_1} + \cdots + \dfrac{1}{C_n}$}\\[4pt]
-      \small $v_{eq}(0) = v_1(0) + \cdots + v_n(0)$}
-    \end{column}
-  \end{columns}
-  \vfill
-  \onslide<4->{\centering\small Capacitors combine like conductances.}
-\end{frame}
-
-%==============================================================
-\roadmapframe{10}
 
 %--------------------------------------------------------------
 \begin{frame}{Current division}
@@ -684,8 +627,308 @@
   \vfill
 \end{frame}
 
+\roadmapframe{3}
+
 %--------------------------------------------------------------
-\begin{frame}{Voltage division}
+\begin{frame}{First-order circuits}
+  \vfill
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.42\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.85]\rcDis\end{tikzpicture}
+    \end{column}
+    \begin{column}{0.56\textwidth}
+      \begin{itemize}\itemsep8pt
+        \item Resistors and one capacitor
+        \item A first-order differential equation
+        \item \textbf{Zero-input}: no source, only the initial energy
+        \item \textbf{Zero-state}: zero initial energy, a source drives it
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \vfill
+\end{frame}
+
+%--------------------------------------------------------------
+\begin{frame}{Zero-input response: the RC circuit}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.4\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.85]\rcDis\end{tikzpicture}\\[4pt]
+      \small $\vC(0^-) = \Vo$
+    \end{column}
+    \begin{column}{0.58\textwidth}
+      \onslide<2->{$\iR$ bounded $\Rightarrow$ $\vC(0^+) = \Vo$\\[8pt]}
+      \onslide<3->{KCL, $t > 0$: \ $C\dfrac{d\vC}{dt} + \dfrac{\vC}{R} = 0$\\[8pt]
+        $\dfrac{d\vC}{dt} = -\dfrac{1}{\tau}\,\vC$, \quad $\tau = RC$ \ {\small (homogeneous)}\\[10pt]}
+      \onslide<4->{Try $\vC = K e^{st}$: \ $s = -\dfrac{1}{\tau}$, \ $K = \Vo$\\[8pt]
+        \qbox{$\vC(t) = \Vo\,e^{-t/\tau}$ \quad $(t > 0)$}}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%--------------------------------------------------------------
+\begin{frame}{The time constant $\tau = RC$}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.56\textwidth}
+      \centering
+      \begin{tikzpicture}[x=1.05cm,y=2.6cm]\tauPlot\end{tikzpicture}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \begin{itemize}\itemsep6pt
+        \item $t = \tau$: \ $e^{-1} \approx 37\%$ left
+        \item $t = 5\tau$: \ below $1\%$, transient over
+        \item Tangent at $0$ hits zero at $\tau$
+        \item Larger $R$ or $C$: slower
+        \item Unit: $\Omega \cdot \mathrm{F} = \mathrm{s}$
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%--------------------------------------------------------------
+\begin{frame}{Zero-input response: currents and energy}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      $\iR = \dfrac{\vC}{R} = \dfrac{\Vo}{R}e^{-t/\tau}$, \quad $\iC = -\iR$\\[6pt]
+      \centering
+      \begin{tikzpicture}[x=0.75cm,y=0.7cm]
+        \tax{-1.2}{4.6}{-0.3}{2.2}{$t$}{$\iR$}
+        \draw[crv] (-1.0,0) -- (0,0); \draw[crv, domain=0:4.2, samples=50] plot (\x, {1.6*exp(-\x)});
+        \yt{1.6}{$\Vo/R$} \xt{1}{$\tau$}
+      \end{tikzpicture}\\[2pt]
+      \raggedright\small Currents jump at $t = 0$; only $\vC$ is continuous.
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \onslide<2->{%
+      $\Pcol{w_C(0,t)} = \tfrac12 C\Vo^2\big[e^{-2t/\tau} - 1\big] < 0$\\[6pt]
+      $\Pcol{w_R(0,t)} = \tfrac12 C\Vo^2\big[1 - e^{-2t/\tau}\big]$\\[10pt]
+      \qbox{$\Pcol{w_C + w_R} = 0$}\\[6pt]
+      \small All the stored energy $\tfrac12 C\Vo^2$ ends up as heat in $R$.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%--------------------------------------------------------------
+\begin{frame}{Zero-state response: constant input}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.42\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.85]\rcSer{$V_s\,u(t)$}{$R$}{$C$}\end{tikzpicture}\\[4pt]
+      \small $\vC(0^-) = 0$
+    \end{column}
+    \begin{column}{0.56\textwidth}
+      \onslide<2->{$\Icol{i}$ bounded $\Rightarrow$ $\vC(0^+) = 0$\\[8pt]}
+      \onslide<3->{KVL, $t > 0$: \ $RC\dfrac{d\vC}{dt} + \vC = V_s$ \ {\small (non-homogeneous)}\\[10pt]}
+      \onslide<4->{$\vC = v_p + v_h$\\[4pt]
+        particular: $v_p = V_s$ \ (constant, $dv_p/dt = 0$)\\[4pt]
+        homogeneous: $v_h = K e^{-t/\tau}$\\[8pt]}
+      \onslide<5->{$\vC(0^+) = 0$ $\Rightarrow$ $K = -V_s$}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%--------------------------------------------------------------
+\begin{frame}{Zero-state response: the solution}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.52\textwidth}
+      \centering
+      \begin{tikzpicture}[x=1.0cm,y=2.4cm]\zsrPlot\end{tikzpicture}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \qbox{$\vC(t) = V_s\big(1 - e^{-t/\tau}\big)$}\\[6pt]
+      \qbox{$\Icol{i}(t) = \dfrac{V_s}{R}\,e^{-t/\tau}$}\\[10pt]
+      $t = 0^+$: capacitor as a short, $\Icol{i} = V_s/R$\\[4pt]
+      $t \to \infty$: open circuit, $\vC \to V_s$
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%--------------------------------------------------------------
+\begin{frame}{Example 17.5: charging a capacitor}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.42\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.85]\rcSer{$6u(t)\V$}{$2\ohm$}{$\tfrac12\F$}\end{tikzpicture}\\[4pt]
+      \small $\vC(0^-) = 0$; \ $\vC(t)$, $\Icol{i}(t)$?
+    \end{column}
+    \begin{column}{0.56\textwidth}
+      \onslide<2->{$\tau = RC = 1\,\mathrm{s}$, \quad $v_p = 6\V$, \quad $\vC(0^+) = 0$\\[8pt]}
+      \onslide<3->{\qbox{$\vC(t) = 6\big(1 - e^{-t}\big)\V$}\\[6pt]
+        \qbox{$\Icol{i}(t) = \tfrac12 \cdot 6e^{-t} = 3e^{-t}\A$}\\[8pt]}
+      \onslide<4->{\small Check: $\Icol{i}(0^+) = 6/2 = 3\A$; \ $\vC(5) \approx 5.96\V$}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%--------------------------------------------------------------
+\begin{frame}{The complete response}
+  \vfill
+  Initial voltage \emph{and} a constant source: same equation, only $\vC(0^+)$ changes\\[10pt]
+  \centering
+  \qbox{$\vC(t) = \vC(\infty) + \big[\vC(0^+) - \vC(\infty)\big]\,e^{-t/\tau}$ \quad $(t > 0)$}\\[12pt]
+  \raggedright
+  \pause
+  Three numbers:
+  \begin{enumerate}\itemsep4pt
+    \item initial value $\vC(0^+)$
+    \item final value $\vC(\infty)$: DC, capacitor \textbf{open}
+    \item $\tau = R_{eq}C$: $R_{eq}$ seen by $C$ with the sources set to zero
+  \end{enumerate}
+  \pause
+  \[
+    \vC(t) = \underbrace{\vC(0^+)\,e^{-t/\tau}}_{\text{zero-input}}
+    + \underbrace{\vC(\infty)\big(1 - e^{-t/\tau}\big)}_{\text{zero-state}}
+  \]
+  \vfill
+\end{frame}
+
+%--------------------------------------------------------------
+\begin{frame}{Example 17.6: a series RC circuit with an initial voltage}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.45\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.9]\rcSer{$3u(t)\V$}{$1\ohm$}{$\tfrac12\F$}\end{tikzpicture}\\[6pt]
+      $\vC(0^-) = 1\V$. \ $\vC(t)$, $\Icol{i}(t)$?\\[10pt]
+      \onslide<5->{%
+      \begin{tikzpicture}[x=0.75cm,y=0.42cm]
+        \tax{-1.2}{4.6}{-0.4}{3.8}{$t$}{$\vC$}
+        \draw[crv] (-1.0,1) -- (0,1); \draw[crv, domain=0:4.2, samples=50] plot (\x, {3-2*exp(-2*\x)});
+        \draw[gdash] (0,3) -- (4.2,3); \yt{3}{$3$} \yt{1}{$1$}
+      \end{tikzpicture}}
+    \end{column}
+    \begin{column}{0.53\textwidth}
+      \onslide<2->{\textbf{1.} $\Icol{i} = (3u - \vC)/1$ bounded\\
+        $\Rightarrow$ $\vC(0^+) = 1\V$, \ $\Icol{i}(0^+) = 2\A$\\[8pt]}
+      \onslide<3->{\textbf{2.} $C$ open: $\vC(\infty) = 3\V$\\[8pt]}
+      \onslide<4->{\textbf{3.} $\tau = RC = \tfrac12\,\mathrm{s}$\\[10pt]}
+      \onslide<5->{\qbox{$\vC(t) = 3 + (1 - 3)e^{-2t} = 3 - 2e^{-2t}\V$}\\[6pt]
+        $\Icol{i}(t) = 3 - \vC = 2e^{-2t}\A$\\[6pt]}
+      \onslide<6->{\small zero-input $e^{-2t}$ \ $+$ \ zero-state $3(1 - e^{-2t})$}
+    \end{column}
+  \end{columns}
+\end{frame}
+\roadmapframe{4}
+
+%--------------------------------------------------------------
+\begin{frame}{From $0^-$ to $0^+$: is $\vC$ continuous?}
+  \vfill
+  \begin{itemize}\itemsep10pt
+    \item Energy is finite: $\tfrac12 C\vC^2 < \infty$ \ $\Rightarrow$ \ $\vC$ is \textbf{bounded}
+    \pause
+    \item If $\iC$ is bounded on $[0^-, 0^+]$:
+      \[ \vC(0^+) = \vC(0^-) + \frac1C\underbrace{\int_{0^-}^{0^+} \iC\,d\lambda}_{0} = \vC(0^-) \]
+    \pause
+    \item Only an \emph{impulse} of current can make $\vC$ jump
+  \end{itemize}
+  \vfill
+  \pause
+  \centering
+  \qbox{During $0^- < t < 0^+$: replace $C$ by a bounded voltage source $\vC(t)$}
+  \vfill
+\end{frame}
+
+%--------------------------------------------------------------
+\begin{frame}{Example 17.7: a step current source}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.45\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.9]\rcPar{$3u(t)\,\mathrm{A}$}{$1\ohm$}{$\tfrac12\F$}\end{tikzpicture}\\[6pt]
+      $\vC(0^-) = 4\V$.\\
+      Find $\vC(0^+)$ and $\vC(t)$, $t > 0$.\\[6pt]
+      \onslide<4->{%
+      \begin{tikzpicture}[x=0.7cm,y=0.5cm]
+        \tax{-1.2}{4.6}{-0.4}{4.9}{$t$}{$\vC$}
+        \draw[gdash] (0,3) -- (4.2,3);
+        \draw[crv] (-1.0,4) -- (0,4); \draw[crv, domain=0:4.2, samples=50] plot (\x, {3+exp(-2*\x)});
+        \yt{3}{$3$} \yt{4}{$4$}
+      \end{tikzpicture}}
+    \end{column}
+    \begin{column}{0.53\textwidth}
+      \onslide<2->{$\iR = \vC/1$ bounded $\Rightarrow$ $\iC = 3u - \iR$ bounded\\[4pt]
+        \qbox{$\vC(0^+) = \vC(0^-) = 4\V$}\\[10pt]}
+      \onslide<3->{$t > 0$: \ $C$ open: $\vC(\infty) = 3\V$\\[4pt]
+        $\tau = RC = \tfrac12\,\mathrm{s}$\\[10pt]}
+      \onslide<4->{\qbox{$\vC(t) = 3 + (4 - 3)e^{-2t} = 3 + e^{-2t}\V$}}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%--------------------------------------------------------------
+\begin{frame}{Example 17.8: an impulse current source}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.45\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.9]\rcPar{$\delta(t)\,\mathrm{A}$}{$1\ohm$}{$2\F$}\end{tikzpicture}\\[6pt]
+      $\vC(0^-) = 1\V$.\\
+      Find $\vC(0^+)$ and $\vC(t)$, $t > 0$.\\[6pt]
+      \onslide<4->{%
+      \begin{tikzpicture}[x=0.55cm,y=1.05cm]
+        \tax{-1.4}{6.0}{-0.2}{1.9}{$t$}{$\vC$}
+        \draw[crv] (-1.2,1) -- (0,1); \draw[crv, dashed] (0,1) -- (0,1.5);
+        \draw[crv, domain=0:5.6, samples=50] plot (\x, {1.5*exp(-\x/2)});
+        \yt{1.5}{$1.5$} \yt{1}{$1$} \xt{2}{$2$}
+      \end{tikzpicture}}
+    \end{column}
+    \begin{column}{0.53\textwidth}
+      \onslide<2->{$\iR = \vC/1$ bounded, \ $\iC = \delta(t) - \iR$\\[8pt]}
+      \onslide<3->{$\vC(0^+) = 1 + \dfrac12\displaystyle\int_{0^-}^{0^+} \big[\delta - \iR\big]\,d\lambda$\\[4pt]
+        \qquad\ \ $= 1 + \dfrac12 - 0 = 1.5\V$\\[10pt]}
+      \onslide<4->{$t > 0$: source zero, zero-input, $\tau = 2\,\mathrm{s}$\\[4pt]
+        \qbox{$\vC(t) = 1.5\,e^{-t/2}\V$}\\[10pt]}
+      \onslide<5->{\small Shortcut: replace $C$ by a short; the impulse flows only through the short.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%--------------------------------------------------------------
+\begin{frame}{Example 17.9: an impulse voltage source}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.45\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.9]\rcSer{$2\delta(t)\V$}{$1\ohm$}{$\tfrac12\F$}\end{tikzpicture}\\[6pt]
+      $\vC(0^-) = 1\V$ \ (Example 17.6, new source)\\[8pt]
+      \onslide<4->{%
+      \begin{tikzpicture}[x=0.75cm,y=0.3cm]
+        \tax{-1.2}{4.6}{-0.4}{5.8}{$t$}{$\vC$}
+        \draw[crv] (-1.0,1) -- (0,1); \draw[crv, dashed] (0,1) -- (0,5); \draw[crv, domain=0:4.2, samples=50] plot (\x, {5*exp(-2*\x)});
+        \yt{5}{$5$} \yt{1}{$1$}
+      \end{tikzpicture}}
+    \end{column}
+    \begin{column}{0.53\textwidth}
+      \onslide<2->{KVL: $\Icol{i} = 2\delta(t) - \vC$: impulse of area $2$\\[8pt]}
+      \onslide<3->{$\vC(0^+) = 1 + \dfrac{1}{1/2}\cdot 2 = 5\V$\\[4pt]
+        $\Icol{i}(0^+) = \dfrac{0 - 5}{1} = -5\A$\\[8pt]}
+      \onslide<4->{$t > 0$: no input, zero-input response\\[4pt]
+        \qbox{$\vC(t) = 5e^{-2t}\V$}\\[8pt]}
+      \onslide<5->{\small Step source: only $\Icol{i}$ jumps.\\ Impulse source: $\vC$ jumps.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%--------------------------------------------------------------
+\begin{frame}{Three equivalent initial-condition models}
+  \centering
+  \begin{tikzpicture}[scale=0.8, transform shape]
+    \begin{scope}\icModel{1}\end{scope}
+    \node at (1.6,1.2) {$\equiv$};
+    \begin{scope}[xshift=3.4cm]\icModel{2}\end{scope}
+    \node at (5.0,1.2) {$\equiv$};
+    \begin{scope}[xshift=6.3cm]\icModel{3}\end{scope}
+  \end{tikzpicture}\\[4pt]
+  \raggedright\small
+  Equivalent: for $t > 0$ the same $i$ gives the same $v$ at the terminals.\\[4pt]
+  \onslide<2->{\textbf{1.} \ $v(t) = \Vo + \frac1C\int_{0^-}^{t} i\,d\lambda$\\[2pt]}
+  \onslide<3->{\textbf{2.} \ $v(t) = 0 + \frac1C\int_{0^-}^{t} i\,d\lambda + \Vo$ \quad (the source adds $\Vo$)\\[2pt]}
+  \onslide<4->{\textbf{3.} \ $v(t) = 0 + \frac1C\int_{0^-}^{t} \big[i + C\Vo\,\delta(\lambda)\big]\,d\lambda = \Vo + \frac1C\int_{0^-}^{t} i\,d\lambda$\\[2pt]
+    \quad the impulse $C\Vo\,\delta(t)$ makes $v_C$ jump from $0$ to $\Vo$ at $t = 0$\\[4pt]
+    Model 2: series connections. \ Model 3: parallel connections.}
+\end{frame}
+
+\roadmapframe{5}
+
+%--------------------------------------------------------------
+\begin{frame}{Voltage division with a switch}
   \begin{columns}[c,onlytextwidth]
     \begin{column}{0.38\textwidth}
       \centering
@@ -698,7 +941,7 @@
     \end{column}
     \begin{column}{0.6\textwidth}
       Same current, same charge:
-      \[ \int_{0^-}^{t} i\,d\tau = C_1\,v_1 = C_2\,v_2 \]
+      \[ \int_{0^-}^{t} i\,d\lambda = C_1\,v_1 = C_2\,v_2 \]
       KVL: \ $v_1 + v_2 = \Vcol{v_s}$\\[4pt]
       \pause
       \[
@@ -713,43 +956,8 @@
   \end{columns}
 \end{frame}
 
-%==============================================================
-\roadmapframe{11}
-
 %--------------------------------------------------------------
-\begin{frame}{Example 17.7: an RC circuit discharging}
-  \begin{columns}[c,onlytextwidth]
-    \begin{column}{0.4\textwidth}
-      \centering
-      \begin{tikzpicture}[scale=0.85]\rcDis\end{tikzpicture}\\[4pt]
-      \small $\vC(0^-) = \Vo$
-    \end{column}
-    \begin{column}{0.58\textwidth}
-      \onslide<2->{$\vC(0^+) = \Vo$ \ (bounded current)\\[6pt]}
-      \onslide<3->{$t > 0$: \ $C\dfrac{d\vC}{dt} = -\dfrac{\vC}{R}$\\[6pt]}
-      \onslide<4->{\qbox{$\vC(t) = \Vo\,e^{-t/RC}, \quad \iR(t) = \dfrac{\Vo}{R}\,e^{-t/RC}$}}
-    \end{column}
-  \end{columns}
-  \vfill
-  \onslide<4->{%
-  \centering
-  \begin{tikzpicture}[x=0.75cm,y=0.75cm]
-    \tax{-0.3}{4.6}{-0.3}{2.2}{$t$}{$\vC(t)$}
-    \draw[crv, domain=0:4.2, samples=50] plot (\x, {1.6*exp(-\x)});
-    \yt{1.6}{$\Vo$} \draw[gdash] (1,0) -- (1,{1.6*exp(-1)}); \xt{1}{$RC$}
-  \end{tikzpicture}\hspace{1cm}
-  \begin{minipage}[b]{0.45\textwidth}\small
-    \onslide<5->{$\Pcol{w_C(0,t)} = \tfrac12 C\Vo^2\big[e^{-2t/RC} - 1\big] < 0$\\[4pt]
-    $\Pcol{w_R(0,t)} = \tfrac12 C\Vo^2\big[1 - e^{-2t/RC}\big]$\\[4pt]
-    $\Pcol{w_C + w_R} = 0$: all stored energy becomes heat.}
-  \end{minipage}}
-\end{frame}
-
-%==============================================================
-\roadmapframe{12}
-
-%--------------------------------------------------------------
-\begin{frame}{Example 17.8: two capacitors and a switch}
+\begin{frame}{Example 17.10: two capacitors and a switch}
   \begin{columns}[c,onlytextwidth]
     \begin{column}{0.42\textwidth}
       \centering
@@ -778,7 +986,7 @@
     \item A real switch has resistance $R$
     \item Series capacitors: $C_s = \dfrac{3\cdot 6}{3 + 6} = 2\F$, initial difference $3\V$
     \pause
-    \item As in Example 17.7: \ $i = \dfrac{3}{R}\,e^{-t/2R}$
+    \item As in the zero-input response: \ $i = \dfrac{3}{R}\,e^{-t/2R}$
     \[
       \Pcol{w_R} = \int_0^{\infty} R\left(\frac{3}{R}\right)^2 e^{-t/R}\,dt = \frac{9}{R}\cdot R = 9\Jl
     \]
@@ -793,17 +1001,18 @@
 %--------------------------------------------------------------
 \begin{frame}{Summary}
   \small
-  \renewcommand{\arraystretch}{1.35}
+  \renewcommand{\arraystretch}{1.3}
   \begin{tabular}{@{}p{0.22\textwidth}p{0.72\textwidth}@{}}
     \toprule
     step, ramp, impulse & $\int \delta = u$, \ $\int u = r$; a jump $a$ at $t_0$ gives $a\,\delta(t - t_0)$\\
-    impulse & $f(t)\,\delta(t - t_0) = f(t_0)\,\delta(t - t_0)$; \ $\int f(t)\,\delta(t - t_0)\,dt = f(t_0)$\\
-    capacitor & $i = C\,dv/dt$; open circuit in DC; memory\\
-    energy & $w = \tfrac12 Cv^2 \geq 0$: stored, not lost\\
+    capacitor & $i = C\,dv/dt$; open circuit in DC; memory; $w = \tfrac12 Cv^2$\\
+    connections & parallel $\sum C_k$; series $1/C_{eq} = \sum 1/C_k$\\
+    zero-input & $\vC = \Vo e^{-t/\tau}$, $\tau = RC$; energy ends in $R$\\
+    zero-state & constant input: $\vC = V_s(1 - e^{-t/\tau})$\\
+    complete & $\vC(t) = \vC(\infty) + [\vC(0^+) - \vC(\infty)]\,e^{-t/\tau}$\\
     $0^-$ to $0^+$ & bounded $\iC$ $\Rightarrow$ $\vC$ continuous; only an impulse makes it jump\\
     initial condition & charged $C$ $\equiv$ uncharged $C$ + step source $\equiv$ uncharged $C$ $\|$ impulse\\
-    connections & parallel $\sum C_k$; series $1/C_{eq} = \sum 1/C_k$\\
-    RC discharge & $\vC = \Vo e^{-t/RC}$; all stored energy ends in $R$\\
+    forced jumps & no resistor: an impulse of current; energy lost in the switch\\
     \bottomrule
   \end{tabular}
 \end{frame}

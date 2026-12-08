@@ -243,6 +243,32 @@
   \draw (0,0) to[C, l_=$C$] (0,2.2) -- (0.8,2.2) to[cspst, l={$t = 0$}] (2.2,2.2) -- (3.0,2.2) to[R, l=$R$, i>^=$\iR$] (3.0,0) -- (0,0);
   \node[pol] at (-0.5,1.85) {$+$}; \node[pol] at (-0.5,0.35) {$-$}; \node[font=\small, text=cvolt] at (-0.6,1.1) {$v_C$};}
 %  two capacitors connected by a switch at t = 0
+%  series RC driven by a voltage source: #1 source label, #2 R, #3 C
+\newcommand{\rcSer}[3]{%
+  \draw (0,2.2) to[american voltage source, l_=#1] (0,0);
+  \draw (0,2.2) to[R, l=#2, i>^=$\Icol{i}$] (3.0,2.2) to[C, l=#3] (3.0,0) -- (0,0);
+  \node[pol] at (2.45,1.85) {$+$}; \node[pol] at (2.45,0.35) {$-$}; \node[font=\small, text=cvolt] at (2.4,1.1) {$v_C$};}
+%  inductor discharging through a resistor
+\newcommand{\rlZIR}{%
+  \draw (0,0) to[L, l_=$L$] (0,2.2) -- (2.8,2.2) to[R, l=$R$, i>^=$\Icol{i}$] (2.8,0) -- (0,0);}
+%  time-constant plot: v/V0 = e^{-t/tau}, x unit = tau
+\newcommand{\tauPlot}{%
+  \tax{-0.3}{5.6}{-0.25}{1.35}{$t$}{$\vC/\Vo$}
+  \draw[crv, domain=0:5.3, samples=60] plot (\x, {exp(-\x)});
+  \draw[gdash, thick, densely dashed, cvolt] (0,1) -- (1,0);
+  \foreach \k/\v in {1/0.368, 2/0.135, 3/0.050, 5/0.007}{\draw[gdash] (\k,0) -- (\k,{\v});}
+  \xt{1}{$\tau$} \xt{2}{$2\tau$} \xt{3}{$3\tau$} \xt{5}{$5\tau$} \yt{1}{$1$}
+  \node[font=\scriptsize, anchor=south west] at (1.02,0.37) {$0.37$};
+  \node[font=\scriptsize, anchor=south west] at (2.02,0.14) {$0.14$};
+  \node[font=\scriptsize, anchor=south west] at (3.02,0.05) {$0.05$};
+  \node[font=\scriptsize, text=cvolt, anchor=west] at (0.45,0.75) {tangent at $0$};}
+%  zero-state plot: vC/Vs = 1 - e^{-t/tau}
+\newcommand{\zsrPlot}{%
+  \tax{-0.3}{5.6}{-0.25}{1.35}{$t$}{$\vC$}
+  \draw[gdash] (0,1) -- (5.3,1);
+  \draw[crv, domain=0:5.3, samples=60] plot (\x, {1-exp(-\x)});
+  \draw[gdash] (1,0) -- (1,0.632); \xt{1}{$\tau$} \yt{1}{$V_s$}
+  \node[font=\scriptsize, anchor=north west] at (1.02,0.6) {$0.63\,V_s$};}
 \newcommand{\twoCap}{%
   \draw (0,0) to[C, l_=$3\F$] (0,2.2) -- (0.8,2.2) to[cspst, l={$t = 0$}] (2.2,2.2) -- (3.0,2.2) to[C, l_=$6\F$] (3.0,0) -- (0,0);
   \node[pol] at (-0.5,1.85) {$+$}; \node[pol] at (-0.5,0.35) {$-$}; \node[font=\small, text=cvolt] at (-0.6,1.1) {$v_1$};
@@ -282,8 +308,18 @@
 on its current at the same time $t$. Such circuits have no memory. A \textbf{capacitor} is
 different. Its current depends on how fast its voltage changes, and it stores energy. Its
 voltage now depends on the whole past of its current. This is the first \emph{dynamic} element
-of the course. Circuits with capacitors are often switched on at some instant, so we first need
-a few functions that describe sudden changes: the step, the ramp and the impulse.
+of the course.
+
+\textbf{Plan.} The lecture has one goal: find the capacitor voltage $\vC(t)$ in a circuit with
+resistors and one capacitor (an \emph{RC circuit}) after a switch acts or a source turns on.
+\begin{enumerate}
+  \item Sources that turn on at an instant are written with the step, the ramp and the impulse.
+  \item The capacitor: $i = C\,dv/dt$, energy, and series/parallel connections.
+  \item RC circuits: a first-order differential equation, solved for $t > 0$. The solution
+        needs one number, the \emph{initial value} $\vC(0^+)$.
+  \item From $t = 0^-$ to $t = 0^+$: how to find $\vC(0^+)$, also when the source is an impulse.
+  \item Ideal circuits without a resistor, where the capacitor voltages are forced to jump.
+\end{enumerate}
 
 %==============================================================
 \section{Singularity functions}
@@ -335,9 +371,9 @@ drawings it is an arrow, with its area written in brackets.
 
 The three functions are linked by integration and differentiation:
 \[
-  \int_{-\infty}^{t} \delta(\tau)\,d\tau = u(t),
+  \int_{-\infty}^{t} \delta(\lambda)\,d\lambda = u(t),
   \qquad
-  \int_{-\infty}^{t} u(\tau)\,d\tau = r(t),
+  \int_{-\infty}^{t} u(\lambda)\,d\lambda = r(t),
   \qquad
   \frac{d}{dt}\,r(t) = u(t),
   \qquad
@@ -486,7 +522,7 @@ passive convention.
 \[
   \Icol{i(t)} = C\,\frac{d\Vcol{v(t)}}{dt}
   \qquad\Longleftrightarrow\qquad
-  \Vcol{v(t)} = \Vcol{v(t_0)} + \frac{1}{C}\int_{t_0}^{t} \Icol{i(\tau)}\,d\tau .
+  \Vcol{v(t)} = \Vcol{v(t_0)} + \frac{1}{C}\int_{t_0}^{t} \Icol{i(\lambda)}\,d\lambda .
 \]
 \end{definitionbox}
 
@@ -499,7 +535,7 @@ Two consequences follow directly.
 \end{itemize}
 Without loss of generality we take the initial time $t_0 = 0$ in the rest of the lecture:
 \[
-  \Vcol{v(t)} = \Vcol{v(0)} + \frac{1}{C}\int_{0}^{t} \Icol{i(\tau)}\,d\tau .
+  \Vcol{v(t)} = \Vcol{v(0)} + \frac{1}{C}\int_{0}^{t} \Icol{i(\lambda)}\,d\lambda .
 \]
 
 \subsection{Energy}
@@ -507,7 +543,7 @@ Without loss of generality we take the initial time $t_0 = 0$ in the rest of the
 The power delivered to the capacitor is $p(t) = v(t)\,i(t)$. The energy delivered during
 $[t_0, t]$ is
 \[
-  \Pcol{w(t_0, t)} = \int_{t_0}^{t} v\,i\,d\tau = \int_{t_0}^{t} v\,C\,\frac{dv}{d\tau}\,d\tau
+  \Pcol{w(t_0, t)} = \int_{t_0}^{t} v\,i\,d\lambda = \int_{t_0}^{t} v\,C\,\frac{dv}{d\lambda}\,d\lambda
   = \int_{v(t_0)}^{v(t)} C\,v\,dv = \tfrac12 C\,v(t)^2 - \tfrac12 C\,v(t_0)^2 .
 \]
 Take $t_0 \to -\infty$ and assume the capacitor was uncharged long ago ($v(-\infty) = 0$). The
@@ -555,138 +591,9 @@ If $\Vcol{v(t)} = u(t)$ V, then $\Icol{i(t)} = 2\,\delta(t)$ A. A sudden jump in
 voltage needs an \emph{impulse} of current. With bounded currents, the capacitor voltage cannot
 jump.
 
-%==============================================================
-\section{From $t = 0^-$ to $t = 0^+$}
-
-When a source switches on or a switch closes at $t = 0$, we need the values just after, at
-$t = 0^+$, from the values just before, at $t = 0^-$.
-
-\begin{ideabox}[Finite energy and the capacitor voltage]
-We assume that the energy stored in a capacitor is always finite. Since $w = \frac12 C v_C^2$,
-the capacitor voltage $v_C$ is always \textbf{bounded}. Then:
-\begin{itemize}
-  \item If the capacitor current $i_C$ is bounded on $[0^-, 0^+]$, then
-        $\ v_C(0^+) = v_C(0^-) + \frac1C\int_{0^-}^{0^+} i_C\,d\tau = v_C(0^-)$:
-        \textbf{the capacitor voltage is continuous}.
-  \item Only an \emph{impulse} of current can make $v_C$ jump.
-\end{itemize}
-To find what happens during $0^- < t < 0^+$, replace the capacitor by a bounded voltage source
-$v_C(t)$ (substitution theorem) and check which currents stay bounded.
-\end{ideabox}
-
-\begin{examplebox}[Example 17.5 --- a step source]
-\begin{minipage}[c]{0.48\linewidth}
-\centering
-\begin{tikzpicture}[scale=0.85]\rcPar{$3u(t)\,\mathrm{A}$}{$1\ohm$}{$\tfrac12\F$}\end{tikzpicture}
-\end{minipage}\hfill
-\begin{minipage}[c]{0.48\linewidth}
-Find $\vC(0^+)$, $\iR(0^+)$ and $\iC(0^+)$ when\\
-(a) $\vC(0^-) = 0$, \quad (b) $\vC(0^-) = 4\V$.
-\end{minipage}
-\end{examplebox}
-
-\solution
-
-\solstep{1}{During $0^- < t < 0^+$}
-Replace the capacitor by a voltage source $\vC(t)$. It is bounded (finite energy), so
-$\iR = \vC / 1$ is bounded. KCL: $\iC = 3u(t) - \iR$, a bounded current. Hence
-\[
-  \vC(0^+) = \vC(0^-) + 2\int_{0^-}^{0^+} \iC\,d\tau = \vC(0^-) .
-\]
-
-\solstep{2}{At $t = 0^+$}
-The source gives $3\,\mathrm{A}$, the capacitor holds its voltage:
-\begin{center}
-\renewcommand{\arraystretch}{1.3}
-\begin{tabular}{@{}lccc@{}}
-\toprule
-& $\vC(0^+)$ & $\iR(0^+) = \vC(0^+)/1$ & $\iC(0^+) = 3 - \iR(0^+)$\\
-\midrule
-(a) $\vC(0^-) = 0$ & $0$ & $0$ & $3\,\mathrm{A}$\\
-(b) $\vC(0^-) = 4\V$ & $4\V$ & $4\,\mathrm{A}$ & $-1\,\mathrm{A}$\\
-\bottomrule
-\end{tabular}
-\end{center}
-At the switching instant the capacitor behaves like a voltage source equal to its initial
-voltage (a short circuit if uncharged). The currents may jump; the capacitor voltage does not.
-
-\begin{examplebox}[Example 17.6 --- an impulse source]
-\begin{minipage}[c]{0.48\linewidth}
-\centering
-\begin{tikzpicture}[scale=0.85]\rcPar{$\delta(t)\,\mathrm{A}$}{$1\ohm$}{$2\F$}\end{tikzpicture}
-\end{minipage}\hfill
-\begin{minipage}[c]{0.48\linewidth}
-$\vC(0^-) = 1\V$. Find $\vC(0^+)$, $\iR(0^+)$ and $\iC(0^+)$.
-\end{minipage}
-\end{examplebox}
-
-\solution
-
-\solstep{1}{During $0^- < t < 0^+$}
-$\vC$ is bounded, so $\iR = \vC/1$ is bounded. KCL: $\iC = \delta(t) - \iR$. Now
-\begin{align*}
-  \vC(0^+) &= \vC(0^-) + \frac12\int_{0^-}^{0^+} \big[\delta(\tau) - \iR(\tau)\big]\,d\tau\\
-  &= 1 + \frac12 \cdot 1 - \underbrace{\frac12\int_{0^-}^{0^+} \iR\,d\tau}_{0}
-  = 1.5\V .
-\end{align*}
-The impulse of current goes entirely into the capacitor and charges it by
-$1/C = 0.5\V$ in an instant.
-
-\solstep{2}{At $t = 0^+$}
-The source is zero again: $\iR(0^+) = 1.5\,\mathrm{A}$ and $\iC(0^+) = -\iR(0^+) = -1.5\,\mathrm{A}$.
-
-\begin{cautionbox}[Where does the impulse go?]
-During $0^- < t < 0^+$ we found $\iC = \delta(t) - \iR$: an impulsive part plus a bounded part.
-The bounded part has no effect on $\vC(0^+)$. So, to find the impulsive part, we may replace the
-capacitor by \emph{any} bounded voltage source, in particular by a \textbf{short circuit}. Then
-the impulse of current clearly flows through the short (the capacitor), not through the
-resistor.
-\end{cautionbox}
 
 %==============================================================
-\section{Initial-condition models}
-
-A capacitor charged to $\Vo$ at $t = 0$ can be replaced, for $t > 0$, by an \emph{uncharged}
-capacitor and a source. Three equivalent models:
-
-\begin{center}
-\begin{tikzpicture}[scale=0.85]\icModel{1}\end{tikzpicture}
-\hspace{0.6cm}\raisebox{1cm}{$\equiv$}\hspace{0.6cm}
-\begin{tikzpicture}[scale=0.85]\icModel{2}\end{tikzpicture}
-\hspace{0.9cm}\raisebox{1cm}{$\equiv$}\hspace{0.4cm}
-\begin{tikzpicture}[scale=0.85]\icModel{3}\end{tikzpicture}
-\end{center}
-\begin{center}
-\small
-\begin{tabular}{@{}lll@{}}
-model 1 & model 2 & model 3\\
-charged, $v_C(0^-) = \Vo$ & uncharged $C$ $+$ voltage step & uncharged $C$ $\parallel$ current impulse
-\end{tabular}
-\end{center}
-
-``Equivalent'' means: for $t > 0$ all three give the same $v(t)$ for the same $i(t)$ at the
-terminals.
-
-\textbf{Model 1.} $\ v(t) = v(0^-) + \frac1C\int_{0^-}^{t} i\,d\tau = \Vo + \frac1C\int_{0^-}^{t} i\,d\tau$.
-
-\textbf{Model 2.} The capacitor starts at $0$; the source adds $\Vo\,u(t) = \Vo$ for
-$t > 0$:
-\[
-  v(t) = 0 + \frac1C\int_{0^-}^{t} i\,d\tau + \Vo .
-\]
-
-\textbf{Model 3.} The capacitor current is $i(\tau) + C\Vo\,\delta(\tau)$:
-\[
-  v(t) = 0 + \frac1C\int_{0^-}^{t} \big[i(\tau) + C\Vo\,\delta(\tau)\big]\,d\tau
-  = \Vo + \frac1C\int_{0^-}^{t} i\,d\tau .
-\]
-All three agree. Model 2 is handy in series connections, model 3 in parallel connections. The
-impulse in model 3 is exactly the charge $C\Vo$ delivered in an instant. As seen earlier, only an
-impulse of current can make the capacitor voltage jump: here it takes $v_C$ from $0$ to $\Vo$ at
-$t = 0$.
-
-%==============================================================
-\section{Connections and division}
+\section{Parallel and series capacitors}
 
 \subsection{Parallel capacitors}
 
@@ -716,9 +623,9 @@ All capacitors carry the same current $i$. Capacitor $k$ starts at $v_k(0)$. KVL
 $v = v_1 + \cdots + v_n$.
 \end{minipage}
 \[
-  v(t) = \sum_k \Big( v_k(0) + \frac{1}{C_k}\int_{0}^{t} i\,d\tau \Big)
+  v(t) = \sum_k \Big( v_k(0) + \frac{1}{C_k}\int_{0}^{t} i\,d\lambda \Big)
   = \underbrace{\big(v_1(0) + \cdots + v_n(0)\big)}_{v(0)}
-  + \underbrace{\Big(\frac{1}{C_1} + \cdots + \frac{1}{C_n}\Big)}_{1/C_{eq}} \int_{0}^{t} i\,d\tau .
+  + \underbrace{\Big(\frac{1}{C_1} + \cdots + \frac{1}{C_n}\Big)}_{1/C_{eq}} \int_{0}^{t} i\,d\lambda .
 \]
 \[
   \boxed{\ \frac{1}{C_{eq}} = \frac{1}{C_1} + \frac{1}{C_2} + \cdots + \frac{1}{C_n} \ },
@@ -743,7 +650,424 @@ KCL: $\ \Icol{i_1} + \Icol{i_2} = \Icol{i_s}$. Hence
 The larger capacitor takes the larger share.
 \end{minipage}
 
-\subsection{Voltage division}
+
+%==============================================================
+\section{First-order RC circuits}
+
+A circuit with resistors and one capacitor is described by a \textbf{first-order} differential
+equation in $\vC$. We split its response into two parts:
+\begin{itemize}
+  \item \textbf{zero-input response}: no source, only the initial energy stored in the capacitor;
+  \item \textbf{zero-state response}: the capacitor starts uncharged, a source drives it.
+\end{itemize}
+Their sum is the \textbf{complete response}. In this section the currents stay bounded at
+$t = 0$, so (as in Example~17.4) the capacitor voltage does not jump: $\vC(0^+) = \vC(0^-)$.
+The next section treats the cases where it does.
+
+\subsection{Zero-input response of an RC circuit}
+
+\begin{minipage}[c]{0.4\linewidth}
+\centering
+\begin{tikzpicture}[scale=0.85]\rcDis\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.56\linewidth}
+The capacitor is charged, $\vC(0^-) = \Vo$, and the switch closes at $t = 0$. The resistor
+current is bounded ($\iR = \vC/R$), so $\vC(0^+) = \vC(0^-) = \Vo$.
+
+For $t > 0$, KCL at the top node ($\iC + \iR = 0$):
+\[
+  C\,\frac{d\vC}{dt} + \frac{\vC}{R} = 0 .
+\]
+\end{minipage}
+
+\smallskip
+With $\tau = RC$ this is a first-order \textbf{homogeneous} differential equation:
+\[
+  \frac{d\vC}{dt} = -\frac{1}{\tau}\,\vC, \qquad \vC(0^+) = \Vo .
+\]
+
+\textbf{Solution.} Try $\vC = K e^{st}$. Then $sKe^{st} = -\frac{1}{\tau}Ke^{st}$, so
+$s = -1/\tau$. The initial value gives $K = \Vo$:
+\[
+  \boxed{\ \vC(t) = \Vo\,e^{-t/\tau}, \qquad \tau = RC \qquad (t > 0).\ }
+\]
+(Check: the derivative is $-\frac{1}{\tau}\Vo e^{-t/\tau} = -\frac{1}{\tau}\vC$, and the value at
+$0^+$ is $\Vo$.)
+
+\subsection{The time constant $\tau = RC$}
+
+\begin{minipage}[c]{0.5\linewidth}
+\centering
+\begin{tikzpicture}[x=1.0cm,y=2.2cm]\tauPlot\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.46\linewidth}
+\begin{itemize}
+  \item After one $\tau$ the voltage is $e^{-1} \approx 37\%$ of $\Vo$.
+  \item After $5\tau$ it is below $1\%$: in practice the transient is over.
+  \item The tangent at $t = 0$ reaches zero at $t = \tau$.
+  \item Larger $R$ or larger $C$: slower decay.
+\end{itemize}
+($\tau$ has the unit of time: $\Omega \cdot \mathrm{F} = \mathrm{s}$.)
+\end{minipage}
+
+\subsection{The currents $\iC(t)$ and $\iR(t)$}
+
+For $t > 0$:
+\[
+  \iR(t) = \frac{\vC}{R} = \frac{\Vo}{R}\,e^{-t/\tau}, \qquad
+  \iC(t) = C\,\frac{d\vC}{dt} = -\frac{\Vo}{R}\,e^{-t/\tau} = -\iR(t) .
+\]
+Before the switch closes both currents are zero. At $t = 0$ they \emph{jump} to $\pm\Vo/R$; only
+$\vC$ is continuous.
+
+\begin{center}
+\begin{tikzpicture}[x=0.9cm,y=0.9cm]
+  \tax{-1.2}{4.6}{-0.3}{2.2}{$t$}{$\iR(t)$}
+  \draw[crv] (-1.0,0) -- (0,0); \draw[crv, domain=0:4.2, samples=50] plot (\x, {1.6*exp(-\x)});
+  \yt{1.6}{$\Vo/R$} \draw[gdash] (1,0) -- (1,{1.6*exp(-1)}); \xt{1}{$\tau$}
+\end{tikzpicture}
+\hspace{1.2cm}
+\begin{tikzpicture}[x=0.9cm,y=0.9cm]
+  \tax{-1.2}{4.6}{-2.2}{0.6}{$t$}{$\iC(t)$}
+  \draw[crv] (-1.0,0) -- (0,0); \draw[crv, domain=0:4.2, samples=50] plot (\x, {-1.6*exp(-\x)});
+  \ytr{-1.6}{$-\Vo/R$} \draw[gdash] (1,0) -- (1,{-1.6*exp(-1)}); \xtu{1}{$\tau$}
+\end{tikzpicture}
+\end{center}
+
+\textbf{Energy.} Energy delivered to the capacitor during $[0, t]$:
+\[
+  \Pcol{w_C(0, t)} = \tfrac12 C\vC(t)^2 - \tfrac12 C\Vo^2 = \tfrac12 C\Vo^2\big[e^{-2t/\tau} - 1\big] < 0 .
+\]
+It is negative: the capacitor gives energy back. Energy dissipated in the resistor:
+\[
+  \Pcol{w_R(0, t)} = \int_0^t R\,\iR^2\,d\lambda = \tfrac12 C\Vo^2\big[1 - e^{-2t/\tau}\big] .
+\]
+$w_C + w_R = 0$: as $t \to \infty$ the whole initial energy $\frac12 C\Vo^2$ ends up as heat.
+
+\subsection{Zero-state response of an RC circuit with a constant input}
+
+\begin{minipage}[c]{0.4\linewidth}
+\centering
+\begin{tikzpicture}[scale=0.85]\rcSer{$V_s\,u(t)$}{$R$}{$C$}\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.56\linewidth}
+The capacitor is uncharged, $\vC(0^-) = 0$, and a constant voltage $V_s$ is applied at $t = 0$.
+The current is bounded (the resistor limits it), so $\vC(0^+) = 0$.
+
+For $t > 0$, KVL with $\Icol{i} = C\,d\vC/dt$:
+\[
+  RC\,\frac{d\vC}{dt} + \vC = V_s .
+\]
+\end{minipage}
+
+\smallskip
+This is a first-order \textbf{non-homogeneous} differential equation (the right side is not zero).
+
+\textbf{Solution.} Write $\vC = v_p + v_h$:
+\begin{itemize}
+  \item \emph{particular solution}: a constant input suggests a constant $v_p$. Then
+        $dv_p/dt = 0$ and $v_p = V_s$;
+  \item \emph{homogeneous solution}: $\tau\,dv_h/dt + v_h = 0$ gives $v_h = K e^{-t/\tau}$,
+        exactly as in the zero-input response.
+\end{itemize}
+So $\vC(t) = V_s + K e^{-t/\tau}$. The initial value $\vC(0^+) = 0$ gives $K = -V_s$:
+\[
+  \boxed{\ \vC(t) = V_s\big(1 - e^{-t/\tau}\big), \qquad
+  \Icol{i}(t) = C\,\frac{d\vC}{dt} = \frac{V_s}{R}\,e^{-t/\tau} \qquad (t > 0).\ }
+\]
+
+\begin{minipage}[c]{0.5\linewidth}
+\centering
+\begin{tikzpicture}[x=1.0cm,y=2.2cm]\zsrPlot\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.46\linewidth}
+At $t = 0^+$ the uncharged capacitor acts as a short: $\Icol{i}(0^+) = V_s/R$. As
+$t \to \infty$ it becomes an open circuit (DC): $\Icol{i} \to 0$ and $\vC \to V_s$. After
+$5\tau$ the capacitor is practically charged.
+\end{minipage}
+
+\begin{examplebox}[Example 17.5 --- charging a capacitor]
+$\vC(0^-) = 0$, $V_s = 6\V$, $R = 2\ohm$, $C = \tfrac12\F$ in the circuit above. Find $\vC(t)$ and
+$\Icol{i}(t)$.
+\end{examplebox}
+
+\solution
+
+$\tau = RC = 1\,\mathrm{s}$. The particular solution is $6\V$ and $\vC(0^+) = 0$:
+\[
+  \vC(t) = 6\big(1 - e^{-t}\big)\V, \qquad
+  \Icol{i}(t) = \tfrac12 \cdot 6e^{-t} = 3\,e^{-t}\A \qquad (t > 0).
+\]
+Check: $\Icol{i}(0^+) = 6/2 = 3\A$ (capacitor as a short) and $\vC(5) = 6(1 - e^{-5}) \approx 5.96\V$.
+
+
+\subsection{The complete response}
+
+With both an initial voltage and a constant source, the differential equation is the same as
+for the zero-state response, only the initial value changes. Hence $\vC = V_s + K e^{-t/\tau}$
+again, and $\vC(0^+)$ fixes $K$. Writing $V_s = \vC(\infty)$:
+\begin{ideabox}[Complete response of a first-order RC circuit with a constant source]
+\[
+  \boxed{\ \vC(t) = \vC(\infty) + \big[\vC(0^+) - \vC(\infty)\big]\,e^{-t/\tau} \qquad (t > 0)\ }
+\]
+Three numbers are needed:
+\begin{enumerate}
+  \item the \textbf{initial value} $\vC(0^+)$;
+  \item the \textbf{final value} $\vC(\infty)$: DC steady state, the capacitor is an open circuit;
+  \item the \textbf{time constant} $\tau = R_{eq}C$, with $R_{eq}$ the resistance seen by the
+        capacitor when the sources are set to zero.
+\end{enumerate}
+\end{ideabox}
+The same result is the sum of the two parts:
+\[
+  \vC(t) = \underbrace{\vC(0^+)\,e^{-t/\tau}}_{\text{zero-input}}
+  + \underbrace{\vC(\infty)\big(1 - e^{-t/\tau}\big)}_{\text{zero-state}} .
+\]
+
+\begin{examplebox}[Example 17.6 --- a series RC circuit with an initial voltage]
+\begin{minipage}[c]{0.46\linewidth}
+\centering
+\begin{tikzpicture}[scale=0.85]\rcSer{$3u(t)\V$}{$1\ohm$}{$\tfrac12\F$}\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.5\linewidth}
+$\vC(0^-) = 1\V$. Find $\vC(t)$ and $\Icol{i}(t)$ for $t > 0$, and show the zero-input and
+zero-state parts.
+\end{minipage}
+\end{examplebox}
+
+\solution
+
+\solstep{1}{Initial value}
+The resistor limits the current, $\Icol{i} = (3u(t) - \vC)/1$ is bounded, so
+$\vC(0^+) = \vC(0^-) = 1\V$ and $\Icol{i}(0^+) = (3 - 1)/1 = 2\A$. Only the current jumps.
+
+\solstep{2}{Final value and time constant}
+As $t \to \infty$ the capacitor is open, no current flows: $\vC(\infty) = 3\V$.
+$\tau = RC = \tfrac12\,\mathrm{s}$.
+
+\solstep{3}{Complete response}
+
+\begin{minipage}[c]{0.56\linewidth}
+\[
+  \vC(t) = 3 + (1 - 3)\,e^{-2t} = 3 - 2e^{-2t}\V,
+\]
+\[
+  \Icol{i}(t) = \frac{3 - \vC}{1} = 2e^{-2t}\A \qquad (t > 0).
+\]
+Zero-input part $1\cdot e^{-2t}$, zero-state part $3(1 - e^{-2t})$; their sum is
+$3 - 2e^{-2t}$.
+\end{minipage}\hfill
+\begin{minipage}[c]{0.4\linewidth}
+\centering
+\begin{tikzpicture}[x=0.75cm,y=0.5cm]
+  \tax{-1.2}{4.6}{-0.4}{3.8}{$t$}{$\vC$}
+  \draw[crv] (-1.0,1) -- (0,1); \draw[crv, domain=0:4.2, samples=50] plot (\x, {3-2*exp(-2*\x)});
+  \draw[gdash] (0,3) -- (4.2,3); \yt{3}{$3$} \yt{1}{$1$}
+\end{tikzpicture}
+\end{minipage}
+
+%==============================================================
+\section{From $t = 0^-$ to $t = 0^+$: the initial value}
+
+Every response above starts from $\vC(0^+)$. Before $t = 0$ we usually know the circuit (it is
+in DC steady state, or $\vC(0^-)$ is given). We need the value just \emph{after} the switching
+instant, at $t = 0^+$, from the value just \emph{before}, at $t = 0^-$.
+
+\begin{ideabox}[Finite energy and the capacitor voltage]
+We assume that the energy stored in a capacitor is always finite. Since $w = \frac12 C v_C^2$,
+the capacitor voltage $v_C$ is always \textbf{bounded}. Then:
+\begin{itemize}
+  \item If the capacitor current $i_C$ is bounded on $[0^-, 0^+]$, then
+        $\ v_C(0^+) = v_C(0^-) + \frac1C\int_{0^-}^{0^+} i_C\,d\lambda = v_C(0^-)$:
+        \textbf{the capacitor voltage is continuous}.
+  \item Only an \emph{impulse} of current can make $v_C$ jump.
+\end{itemize}
+To find what happens during $0^- < t < 0^+$, replace the capacitor by a bounded voltage source
+$v_C(t)$ (substitution theorem) and check which currents stay bounded.
+\end{ideabox}
+
+\begin{examplebox}[Example 17.7 --- a step current source]
+\begin{minipage}[c]{0.48\linewidth}
+\centering
+\begin{tikzpicture}[scale=0.85]\rcPar{$3u(t)\,\mathrm{A}$}{$1\ohm$}{$\tfrac12\F$}\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.48\linewidth}
+$\vC(0^-) = 4\V$. Find $\vC(0^+)$ and $\vC(t)$ for $t > 0$.
+\end{minipage}
+\end{examplebox}
+
+\solution
+
+\solstep{1}{During $0^- < t < 0^+$}
+Replace the capacitor by a voltage source $\vC(t)$. It is bounded (finite energy), so
+$\iR = \vC / 1$ is bounded. KCL: $\iC = 3u(t) - \iR$, a bounded current. Hence
+\[
+  \vC(0^+) = \vC(0^-) + 2\int_{0^-}^{0^+} \iC\,d\lambda = \vC(0^-) = 4\V .
+\]
+A step of current does not make the capacitor voltage jump.
+
+\solstep{2}{For $t > 0$}
+
+\begin{minipage}[c]{0.54\linewidth}
+Complete response. Final value: the capacitor is open, all of the source current flows in $R$,
+$\vC(\infty) = 3 \cdot 1 = 3\V$. Time constant: $\tau = RC = \tfrac12\,\mathrm{s}$.
+\[
+  \vC(t) = 3 + (4 - 3)e^{-2t} = 3 + e^{-2t}\V \qquad (t > 0).
+\]
+The capacitor discharges from $4\V$ and settles at $3\V$.
+\end{minipage}\hfill
+\begin{minipage}[c]{0.42\linewidth}
+\centering
+\begin{tikzpicture}[x=0.75cm,y=0.6cm]
+  \tax{-1.2}{4.6}{-0.4}{4.9}{$t$}{$\vC$}
+  \draw[gdash] (0,3) -- (4.2,3);
+  \draw[crv] (-1.0,4) -- (0,4); \draw[crv, domain=0:4.2, samples=50] plot (\x, {3+exp(-2*\x)});
+  \yt{3}{$3$} \yt{4}{$4$}
+\end{tikzpicture}
+\end{minipage}
+
+\begin{examplebox}[Example 17.8 --- an impulse current source]
+\begin{minipage}[c]{0.48\linewidth}
+\centering
+\begin{tikzpicture}[scale=0.85]\rcPar{$\delta(t)\,\mathrm{A}$}{$1\ohm$}{$2\F$}\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.48\linewidth}
+$\vC(0^-) = 1\V$. Find $\vC(0^+)$ and $\vC(t)$ for $t > 0$.
+\end{minipage}
+\end{examplebox}
+
+\solution
+
+\solstep{1}{During $0^- < t < 0^+$}
+$\vC$ is bounded, so $\iR = \vC/1$ is bounded. KCL: $\iC = \delta(t) - \iR$. Now
+\begin{align*}
+  \vC(0^+) &= \vC(0^-) + \frac12\int_{0^-}^{0^+} \big[\delta(\lambda) - \iR(\lambda)\big]\,d\lambda\\
+  &= 1 + \frac12 \cdot 1 - \underbrace{\frac12\int_{0^-}^{0^+} \iR\,d\lambda}_{0}
+  = 1.5\V .
+\end{align*}
+The impulse of current goes entirely into the capacitor and charges it by
+$1/C = 0.5\V$ in an instant.
+
+\solstep{2}{For $t > 0$}
+
+\begin{minipage}[c]{0.54\linewidth}
+The source is zero again: the zero-input response from $1.5\V$, with $\tau = RC = 2\,\mathrm{s}$,
+\[
+  \vC(t) = 1.5\,e^{-t/2}\V \qquad (t > 0).
+\]
+The capacitor voltage jumps from $1\V$ to $1.5\V$ at $t = 0$ and then decays.
+\end{minipage}\hfill
+\begin{minipage}[c]{0.42\linewidth}
+\centering
+\begin{tikzpicture}[x=0.6cm,y=1.2cm]
+  \tax{-1.4}{6.0}{-0.2}{1.9}{$t$}{$\vC$}
+  \draw[crv] (-1.2,1) -- (0,1); \draw[crv, dashed] (0,1) -- (0,1.5);
+  \draw[crv, domain=0:5.6, samples=50] plot (\x, {1.5*exp(-\x/2)});
+  \yt{1.5}{$1.5$} \yt{1}{$1$} \xt{2}{$2$}
+\end{tikzpicture}
+\end{minipage}
+
+\begin{cautionbox}[Example 17.8 revisited: where does the impulse go?]
+During $0^- < t < 0^+$ we found $\iC = \delta(t) - \iR$: an impulsive part plus a bounded part.
+The bounded part has no effect on $\vC(0^+)$. So, to find the impulsive part, we may replace the
+capacitor by \emph{any} bounded voltage source, in particular by a \textbf{short circuit}. Then
+the impulse of current clearly flows through the short (the capacitor), not through the
+resistor.
+\end{cautionbox}
+
+
+\begin{examplebox}[Example 17.9 --- an impulse voltage source]
+\begin{minipage}[c]{0.46\linewidth}
+\centering
+\begin{tikzpicture}[scale=0.85]\rcSer{$2\delta(t)\V$}{$1\ohm$}{$\tfrac12\F$}\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.5\linewidth}
+The circuit of Example~17.6 with $\vC(0^-) = 1\V$, now driven by an impulse. Find $\vC(0^+)$,
+$\Icol{i}(0^+)$ and $\vC(t)$ for $t > 0$.
+\end{minipage}
+\end{examplebox}
+
+\solution
+
+\solstep{1}{During $0^- < t < 0^+$}
+KVL: $\Icol{i} = 2\delta(t) - \vC$: an impulse of area $2$ plus a bounded part. The bounded
+$\vC$ cannot take the impulse of voltage, so it appears across the resistor and drives an
+impulse of current through the capacitor:
+\[
+  \vC(0^+) = \vC(0^-) + \frac{1}{1/2}\int_{0^-}^{0^+} \Icol{i}\,d\lambda = 1 + 2 \cdot 2 = 5\V .
+\]
+
+\solstep{2}{At $t = 0^+$ and after}
+
+\begin{minipage}[c]{0.56\linewidth}
+The source is zero again: $\Icol{i}(0^+) = (0 - 5)/1 = -5\A$. For $t > 0$ there is no input:
+the zero-input response from $5\V$,
+\[
+  \vC(t) = 5e^{-2t}\V, \quad \Icol{i}(t) = -5e^{-2t}\A .
+\]
+Compare with Example~17.6: a step source only makes the \emph{current} jump; an impulse source
+makes the capacitor \emph{voltage} jump.
+\end{minipage}\hfill
+\begin{minipage}[c]{0.4\linewidth}
+\centering
+\begin{tikzpicture}[x=0.75cm,y=0.33cm]
+  \tax{-1.2}{4.6}{-0.4}{5.8}{$t$}{$\vC$}
+  \draw[crv] (-1.0,1) -- (0,1); \draw[crv, dashed] (0,1) -- (0,5); \draw[crv, domain=0:4.2, samples=50] plot (\x, {5*exp(-2*\x)});
+  \yt{5}{$5$} \yt{1}{$1$}
+\end{tikzpicture}
+\end{minipage}
+
+\subsection{Initial-condition models}
+
+A capacitor charged to $\Vo$ at $t = 0$ can be replaced, for $t > 0$, by an \emph{uncharged}
+capacitor and a source. Three equivalent models:
+
+\begin{center}
+\begin{tikzpicture}[scale=0.85]\icModel{1}\end{tikzpicture}
+\hspace{0.6cm}\raisebox{1cm}{$\equiv$}\hspace{0.6cm}
+\begin{tikzpicture}[scale=0.85]\icModel{2}\end{tikzpicture}
+\hspace{0.9cm}\raisebox{1cm}{$\equiv$}\hspace{0.4cm}
+\begin{tikzpicture}[scale=0.85]\icModel{3}\end{tikzpicture}
+\end{center}
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+model 1 & model 2 & model 3\\
+charged, $v_C(0^-) = \Vo$ & uncharged $C$ $+$ voltage step & uncharged $C$ $\parallel$ current impulse
+\end{tabular}
+\end{center}
+
+``Equivalent'' means: for $t > 0$ all three give the same $v(t)$ for the same $i(t)$ at the
+terminals.
+
+\textbf{Model 1.} $\ v(t) = v(0^-) + \frac1C\int_{0^-}^{t} i\,d\lambda = \Vo + \frac1C\int_{0^-}^{t} i\,d\lambda$.
+
+\textbf{Model 2.} The capacitor starts at $0$; the source adds $\Vo\,u(t) = \Vo$ for
+$t > 0$:
+\[
+  v(t) = 0 + \frac1C\int_{0^-}^{t} i\,d\lambda + \Vo .
+\]
+
+\textbf{Model 3.} The capacitor current is $i(\lambda) + C\Vo\,\delta(\lambda)$:
+\[
+  v(t) = 0 + \frac1C\int_{0^-}^{t} \big[i(\lambda) + C\Vo\,\delta(\lambda)\big]\,d\lambda
+  = \Vo + \frac1C\int_{0^-}^{t} i\,d\lambda .
+\]
+All three agree. Model 2 is handy in series connections, model 3 in parallel connections. The
+impulse in model 3 is exactly the charge $C\Vo$ delivered in an instant. As seen earlier, only an
+impulse of current can make the capacitor voltage jump: here it takes $v_C$ from $0$ to $\Vo$ at
+$t = 0$.
+
+
+%==============================================================
+\section{Ideal circuits: forced jumps}
+
+In all the RC circuits above a resistor limits the current, so a bounded source never makes
+$\vC$ jump. Without a resistor, KVL can \emph{force} a capacitor voltage to jump. Then an
+impulse of current must flow. These are idealised circuits, but they show what the impulse
+means physically.
+
+\subsection{Voltage division with a switch}
 
 \begin{minipage}[c]{0.4\linewidth}
 \centering
@@ -753,7 +1077,7 @@ The larger capacitor takes the larger share.
 Both capacitors are uncharged before the switch closes: $v_1(0^-) = v_2(0^-) = 0$. For $t > 0$
 the same current flows in both, so they receive the same charge:
 \[
-  \int_{0^-}^{t} i\,d\tau = C_1\,v_1 = C_2\,v_2 .
+  \int_{0^-}^{t} i\,d\lambda = C_1\,v_1 = C_2\,v_2 .
 \]
 KVL: $v_1 + v_2 = v_s$.
 \end{minipage}
@@ -770,69 +1094,9 @@ ideal source and no resistor in the loop, an impulse of current flows through bo
 $t = 0$. Its area is the charge moved, $C_1\Delta v_1 = C_2\Delta v_2 = 4\,\mathrm{C}$. The charge
 equation above already includes it, because the integral starts at $0^-$.
 
-%==============================================================
-\section{Energy examples}
+\subsection{Two capacitors and a switch}
 
-\begin{examplebox}[Example 17.7 --- an RC circuit discharging]
-\begin{minipage}[c]{0.44\linewidth}
-\centering
-\begin{tikzpicture}[scale=0.85]\rcDis\end{tikzpicture}
-\end{minipage}\hfill
-\begin{minipage}[c]{0.52\linewidth}
-$\vC(0^-) = \Vo$. The switch closes at $t = 0$. Find $\vC(t)$ and $\iR(t)$ for $t > 0$, and follow
-the energy.
-\end{minipage}
-\end{examplebox}
-
-\solution
-
-\solstep{1}{Initial value}
-The current through the resistor is bounded ($\iR = \vC / R$, $\vC$ bounded), so
-$\vC(0^+) = \vC(0^-) = \Vo$.
-
-\solstep{2}{For $t > 0$}
-The capacitor current is $\iC = -\iR$ (same loop, opposite reference) and $\vC = R\,\iR$:
-\[
-  C\,\frac{d\vC}{dt} = -\frac{\vC}{R}
-  \quad\Rightarrow\quad
-  \frac{d\vC}{dt} = -\frac{1}{RC}\,\vC
-\]
-\[
-  \vC(t) = \Vo\,e^{-t/RC}, \qquad \iR(t) = \frac{\Vo}{R}\,e^{-t/RC} \qquad (t > 0).
-\]
-(Check: $\frac{d}{dt}\Vo e^{-t/RC} = -\frac{1}{RC}\Vo e^{-t/RC}$, and the value at $0^+$ is
-$\Vo$.)
-
-\begin{center}
-\begin{tikzpicture}[x=0.9cm,y=0.9cm]
-  \tax{-0.3}{4.6}{-0.3}{2.2}{$t$}{$\vC(t)$}
-  \draw[crv, domain=0:4.2, samples=50] plot (\x, {1.6*exp(-\x)});
-  \yt{1.6}{$\Vo$}
-  \draw[gdash] (1,0) -- (1,{1.6*exp(-1)}); \xt{1}{$RC$}
-\end{tikzpicture}
-\hspace{1.4cm}
-\begin{tikzpicture}[x=0.9cm,y=0.9cm]
-  \tax{-0.3}{4.6}{-0.3}{2.2}{$t$}{$\iR(t)$}
-  \draw[crv, domain=0:4.2, samples=50] plot (\x, {1.6*exp(-\x)});
-  \yt{1.6}{$\Vo/R$}
-  \draw[gdash] (1,0) -- (1,{1.6*exp(-1)}); \xt{1}{$RC$}
-\end{tikzpicture}
-\end{center}
-
-\solstep{3}{Energy}
-Energy delivered to the capacitor during $[0, t]$:
-\[
-  \Pcol{w_C(0, t)} = \tfrac12 C\vC(t)^2 - \tfrac12 C\Vo^2 = \tfrac12 C\Vo^2\big[e^{-2t/RC} - 1\big] < 0 .
-\]
-It is negative: the capacitor gives energy back. Energy dissipated in the resistor:
-\[
-  \Pcol{w_R(0, t)} = \int_0^t R\,\iR^2\,d\tau = \frac{\Vo^2}{R}\int_0^t e^{-2\tau/RC}\,d\tau
-  = \tfrac12 C\Vo^2\big[1 - e^{-2t/RC}\big] .
-\]
-$w_C + w_R = 0$: all the energy taken from the capacitor is dissipated in the resistor. As
-$t \to \infty$ the whole initial energy $\frac12 C\Vo^2$ ends up as heat.
-
-\begin{examplebox}[Example 17.8 --- two capacitors and a switch]
+\begin{examplebox}[Example 17.10 --- two capacitors and a switch]
 \begin{minipage}[c]{0.44\linewidth}
 \centering
 \begin{tikzpicture}[scale=0.85]\twoCap\end{tikzpicture}
@@ -869,13 +1133,14 @@ $9\Jl$ is missing. Where did it go?
 \solstep{3}{The missing energy}
 Real switches and wires have some resistance $R$. Put a resistor $R$ in series with the switch.
 The two capacitors in series act as $C_s = \frac{3 \cdot 6}{3 + 6} = 2\F$ with the initial
-voltage difference $3\V$, so, as in Example 17.7, the current is $\frac{3}{R}e^{-t/2R}$ and the
+voltage difference $3\V$, so, as in the zero-input response, the current is $\frac{3}{R}e^{-t/2R}$ and the
 energy dissipated in $R$ is
 \[
   \Pcol{w_R} = \int_0^\infty R\,\Big(\frac{3}{R}\Big)^2 e^{-t/R}\,dt = \frac{9}{R}\cdot R = 9\Jl ,
 \]
 whatever $R$ is. The $9\Jl$ is dissipated in the resistance of the switch, however small it is.
 With $R \to 0$ the current becomes an impulse, but the lost energy stays $9\Jl$.
+
 
 %==============================================================
 \section*{Summary}
@@ -889,13 +1154,15 @@ With $R \to 0$ the current becomes an impulse, but the lost energy stays $9\Jl$.
 \midrule
 step, ramp, impulse & $\int_{-\infty}^t \delta = u$, $\int_{-\infty}^t u = r$; a jump of size $a$ at $t_0$ differentiates to $a\,\delta(t - t_0)$\\
 impulse & $f(t)\,\delta(t - t_0) = f(t_0)\,\delta(t - t_0)$; sifting: $\int f(t)\,\delta(t - t_0)\,dt = f(t_0)$\\
-capacitor & $i = C\,dv/dt$, \ $v(t) = v(0) + \frac1C\int_{0}^t i\,d\tau$; DC: open circuit\\
+capacitor & $i = C\,dv/dt$, \ $v(t) = v(0) + \frac1C\int_{0}^t i\,d\lambda$; DC: open circuit\\
 energy & $w = \frac12 C v^2 \geq 0$: stored, not dissipated\\
+connections & parallel $C_{eq} = \sum C_k$; series $1/C_{eq} = \sum 1/C_k$, initial voltages add; $i_1 = \frac{C_1}{C_1 + C_2}\,i_s$\\
+zero-input response & $\vC = \Vo e^{-t/\tau}$, $\tau = RC$; the energy ends in $R$\\
+zero-state response & constant input: $\vC = V_s(1 - e^{-t/\tau})$ $=$ particular $+$ homogeneous\\
+complete response & $\vC(t) = \vC(\infty) + [\vC(0^+) - \vC(\infty)]\,e^{-t/\tau}$, \ $\tau = R_{eq}C$\\
 $0^-$ to $0^+$ & bounded $i_C$ $\Rightarrow$ $v_C(0^+) = v_C(0^-)$; only an impulse of current makes $v_C$ jump\\
 initial condition & charged $C$ $\equiv$ uncharged $C$ $+$ $\Vo u(t)$ in series $\equiv$ uncharged $C$ $\parallel$ $C\Vo\,\delta(t)$\\
-connections & parallel $C_{eq} = \sum C_k$; series $1/C_{eq} = \sum 1/C_k$, initial voltages add\\
-division & $i_1 = \frac{C_1}{C_1 + C_2}\,i_s$; \ $v_1 = \frac{C_2}{C_1 + C_2}\,v_s$ (uncharged)\\
-RC discharge & $v_C = \Vo e^{-t/RC}$; all stored energy dissipated in $R$\\
+ideal circuits & no resistor: KVL forces a jump, an impulse of current flows; energy is lost in the switch\\
 \bottomrule
 \end{tabular}
 \end{center}
