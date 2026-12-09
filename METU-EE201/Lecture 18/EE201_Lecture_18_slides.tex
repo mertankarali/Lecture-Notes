@@ -646,13 +646,11 @@
       $\Icol{i(t)}$, $\Vcol{v_1}$, $\Vcol{v_2}$?
     \end{column}
     \begin{column}{0.54\textwidth}
-      \onslide<2->{\textbf{Solution 1}: \ $L_{eq} = 1 + 3 = 4\Hy$\\[4pt]
-        $\Icol{i} = \dfrac14\displaystyle\int_0^t 8\,d\lambda = 2t\A$\\[4pt]
-        $\Vcol{v_1} = 1 \cdot 2 = 2\V$, \ $\Vcol{v_2} = 3 \cdot 2 = 6\V$\\[10pt]}
-      \onslide<3->{\textbf{Solution 2}: voltage division\\[4pt]
-        $\Vcol{v_1} = \tfrac{1}{4}\cdot 8 = 2\V$, \ $\Vcol{v_2} = \tfrac{3}{4}\cdot 8 = 6\V$\\[4pt]
-        $\Icol{i} = \displaystyle\int_0^t v_1\,d\lambda = 2t\A$\\[8pt]}
-      \onslide<4->{\small No resistor: the current grows without limit.}
+      \onslide<2->{Voltage division:\\[4pt]
+        $\Vcol{v_1} = \tfrac{1}{1 + 3}\cdot 8 = 2\V$, \quad $\Vcol{v_2} = \tfrac{3}{1 + 3}\cdot 8 = 6\V$\\[12pt]}
+      \onslide<3->{Current from $L_1$:\\[4pt]
+        \qbox{$\Icol{i} = \dfrac{1}{1}\displaystyle\int_0^t v_1\,d\lambda = 2t\A$}\\[10pt]
+        \small No resistor: the current grows without limit.}
     \end{column}
   \end{columns}
 \end{frame}

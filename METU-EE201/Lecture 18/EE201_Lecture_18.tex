@@ -647,19 +647,19 @@ $\Vcol{v_2(t)}$ for $t > 0$.
 
 \solution
 
-\solstep{1}{Solution 1: equivalent inductor}
-$L_{eq} = 1 + 3 = 4\Hy$ carries $\Icol{i}$ with $\Icol{i}(0) = 0$:
+\solstep{1}{Voltage division}
+For $t > 0$ the source is $8\V$:
 \[
-  \Icol{i(t)} = \frac{1}{4}\int_0^t 8\,d\lambda = 2t\A \qquad (t > 0),
+  \Vcol{v_1} = \frac{1}{1 + 3}\cdot 8 = 2\V, \qquad \Vcol{v_2} = \frac{3}{1 + 3}\cdot 8 = 6\V .
 \]
-a ramp. Then $\Vcol{v_1} = 1 \cdot \dfrac{di}{dt} = 2\V$ and $\Vcol{v_2} = 3 \cdot \dfrac{di}{dt} = 6\V$.
 
-\solstep{2}{Solution 2: voltage division}
+\solstep{2}{The current}
+From $L_1$, with $\Icol{i}(0) = 0$:
 \[
-  \Vcol{v_1} = \frac{1}{1 + 3}\cdot 8 = 2\V, \qquad \Vcol{v_2} = \frac{3}{1 + 3}\cdot 8 = 6\V,
+  \Icol{i(t)} = \frac{1}{1}\int_0^t v_1\,d\lambda = 2t\A \qquad (t > 0),
 \]
-and $\Icol{i} = \frac{1}{1}\int_0^t v_1\,d\lambda = 2t\A$. Both solutions agree. With an ideal source
-and no resistor the current grows without limit; a real circuit always has some resistance.
+a ramp. With an ideal source and no resistor the current grows without limit; a real circuit
+always has some resistance.
 
 
 %==============================================================
