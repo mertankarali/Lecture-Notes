@@ -384,6 +384,50 @@
   \node[pol] at (0.45,1.55) {$+$}; \node[pol] at (1.35,1.55) {$-$}; \node[font=\small, text=cvolt] at (0.9,1.55) {$v_1$};
   \node[pol] at (2.25,1.55) {$+$}; \node[pol] at (3.15,1.55) {$-$}; \node[font=\small, text=cvolt] at (2.7,1.55) {$v_2$};
   \node[pol] at (-0.3,1.7) {$+$}; \node[pol] at (-0.3,0.3) {$-$}; \node[font=\small, text=cvolt] at (-0.35,1) {$v$};}
+%  a switch opens in series with an inductor
+\newcommand{\swSerL}{%
+  \draw (0,2.2) to[american voltage source, l_=$V_s$] (0,0);
+  \draw (0,2.2) to[R, l=$R$] (1.7,2.2) to[ospst, l={$t = 0$}] (3.2,2.2) to[L, l=$L$, i>^=$\iL$] (3.2,0) -- (0,0);}
+%  ---------- the 0+ test: colours, styles, flowchart ----------
+\definecolor{tok}{RGB}{0,114,178}
+\definecolor{tbad}{RGB}{213,94,0}
+\tikzset{
+  lok/.style={draw=tok, line width=1.6pt, rounded corners=5pt, -{Stealth[length=2.6mm]}},
+  lbad/.style={draw=tbad, line width=1.6pt, dashed, rounded corners=5pt},
+  nbad/.style={circle, draw=tbad, line width=1.4pt, dashed, minimum size=8mm},
+  fbox/.style={draw=metugray, thick, rounded corners=3pt, fill=metulight, align=center, inner sep=5pt, font=\small},
+  fq/.style={draw=metured, thick, fill=metured!6, align=center, inner sep=5pt, font=\small},
+  fok/.style={draw=tok, thick, rounded corners=3pt, fill=tok!8, align=center, inner sep=5pt, font=\small},
+  fbad/.style={draw=tbad, thick, dashed, rounded corners=3pt, fill=tbad!8, align=center, inner sep=5pt, font=\small},
+  farr/.style={-{Stealth[length=2.4mm]}, thick, metugray}}
+\newcommand{\okm}{\textcolor{tok}{\ \checkmark}}
+\newcommand{\badm}{\textcolor{tbad}{\ $\boldsymbol{\times}$}}
+%  #1 element word, #2 source word, #3 law, #4 yes text, #5 no text, #6 box width
+\newcommand{\testFlow}[6]{%
+  \node[fbox, text width=#6] (s1) at (0,0) {At $t = 0^+$: replace each #1\\ by a #2 source of its $0^-$ value};
+  \node[fq, text width=#6] (s2) at (0,-2.0) {Can #3 be satisfied\\ in the new circuit?};
+  \node[fok, text width=#6] (y) at (-3.9,-3.9) {#4};
+  \node[fbad, text width=#6] (n) at (3.9,-3.9) {#5};
+  \draw[farr] (s1) -- (s2);
+  \draw[farr] (s2.west) -| node[pos=0.25, above, font=\small\bfseries, text=tok] {yes} (y.north);
+  \draw[farr] (s2.east) -| node[pos=0.25, above, font=\small\bfseries, text=tbad] {no} (n.north);}
+%  0+ circuits for the inductor cases: L replaced by a source i_L(0-)
+\newcommand{\zpLa}{%
+  \draw (0,2.2) to[american current source, l_=$\Io$] (0,0);
+  \draw (0,2.2) -- (2.2,2.2) to[R, l=$R$] (2.2,0) -- (0,0);
+  \draw[lok] (0.6,1.8) -- (1.8,1.8) -- (1.8,0.4) -- (0.6,0.4) -- (0.6,1.5);
+  \node[font=\footnotesize, text=tok, align=center] at (1.2,1.1) {$\Io$\\ in $R$\\ \checkmark};}
+\newcommand{\zpLb}{%
+  \draw (0,2.2) to[american voltage source, l_=$V_s$] (0,0);
+  \draw (0,2.2) to[R, l=$R$] (1.6,2.2) -- (1.9,2.2) node[ocirc] {};
+  \draw (2.5,2.2) node[ocirc] {} -- (3.2,2.2) to[american current source, l=$\frac{V_s}{R}$] (3.2,0) -- (0,0);
+  \node[nbad] at (2.8,2.2) {};
+  \node[font=\footnotesize, text=tbad, anchor=south] at (2.8,2.6) {$\tfrac{V_s}{R}$ into an open? $\boldsymbol{\times}$};}
+\newcommand{\zpLc}{%
+  \draw (0,0) to[american current source, l=$3\A$] (0,2.2) -- (3.0,2.2);
+  \draw (3.0,2.2) to[american current source, l=$0\A$] (3.0,0) -- (0,0);
+  \node[nbad] at (1.5,2.2) {};
+  \node[font=\footnotesize, text=tbad, anchor=south] at (1.5,2.6) {in $3$, out $0$ ? $\boldsymbol{\times}$};}
 \begin{document}
 
 %-------------------- title block -----------------------------
@@ -421,16 +465,15 @@ its magnetic field, and its \emph{voltage} depends on how fast its \emph{current
 every statement about the capacitor has an inductor counterpart with the roles of voltage and
 current exchanged.
 
-\textbf{Plan.} The lecture follows exactly the path of the capacitor lecture. The goal is the
-inductor current $\iL(t)$ in a circuit with resistors and one inductor (an \emph{RL circuit}).
+\textbf{Plan.} The lecture follows the path of the capacitor lecture.
 \begin{enumerate}
   \item The inductor: $v = L\,di/dt$, energy, and duality with the capacitor.
   \item Series and parallel inductors.
-  \item RL circuits: zero-input, zero-state and complete response. The solution needs the
-        initial value $\iL(0^+)$.
-  \item From $t = 0^-$ to $t = 0^+$: how to find $\iL(0^+)$, also when the source is an impulse.
+  \item From $t = 0^-$ to $t = 0^+$: the inductor current is continuous, unless an impulse of
+        voltage appears; the values at $0^-$, $0^+$ and $\infty$ in DC circuits.
   \item Ideal circuits where the inductor currents are forced to jump.
 \end{enumerate}
+With both dynamic elements in hand, the time-domain analysis of RC and RL circuits comes next.
 
 %==============================================================
 \section{The linear time-invariant inductor}
@@ -520,7 +563,8 @@ element law & $i = C\,dv/dt$ & $v = L\,di/dt$\\
 integral form & $v(t) = v(0) + \frac1C\int_0^t i\,d\lambda$ & $i(t) = i(0) + \frac1L\int_0^t v\,d\lambda$\\
 stored energy & $\tfrac12 C v^2$ & $\tfrac12 L i^2$\\
 DC steady state & open circuit & short circuit\\
-continuous quantity & voltage $v_C$ & current $i_L$\\
+without an impulse & $v_C(0^+) = v_C(0^-)$ & $i_L(0^+) = i_L(0^-)$\\
+a jump needs & an impulse of current & an impulse of voltage\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -619,185 +663,12 @@ and no resistor the current grows without limit; a real circuit always has some 
 
 
 %==============================================================
-\section{First-order RL circuits}
-
-A circuit with resistors and one inductor is described by a first-order differential equation
-in $\iL$. As for the RC circuit we find the zero-input, the zero-state and the complete
-response. In this section the voltages stay bounded at $t = 0$, so (as in Example~18.1) the
-inductor current does not jump: $\iL(0^+) = \iL(0^-)$.
-
-\subsection{Zero-input response of an RL circuit}
-
-\begin{minipage}[c]{0.44\linewidth}
-\centering
-\begin{tikzpicture}[scale=0.85]\rlDis\end{tikzpicture}
-\end{minipage}\hfill
-\begin{minipage}[c]{0.52\linewidth}
-The switch has been closed for a long time. In DC the inductor is a short circuit, so it carries
-the whole source current and $R$ carries none: $\iL(0^-) = \Io$. At $t = 0$ the switch opens.
-The voltages are bounded, so $\iL(0^+) = \Io$.
-\end{minipage}
-
-\smallskip
-For $t > 0$ the inductor and $R$ have the same voltage $v_L = L\,d\iL/dt$, and KCL gives
-$\iL + v_L/R = 0$:
-\[
-  \frac{L}{R}\,\frac{d\iL}{dt} + \iL = 0, \qquad \iL(0^+) = \Io .
-\]
-The same homogeneous equation as for the RC circuit, with time constant $\tau = L/R$:
-\[
-  \boxed{\ \iL(t) = \Io\,e^{-t/\tau}, \qquad \tau = \frac{L}{R} \qquad (t > 0).\ }
-\]
-
-\begin{minipage}[c]{0.5\linewidth}
-\centering
-\begin{tikzpicture}[x=1.0cm,y=2.0cm]\tauPlotL\end{tikzpicture}
-\end{minipage}\hfill
-\begin{minipage}[c]{0.46\linewidth}
-\begin{itemize}
-  \item After one $\tau$: $37\%$ left; after $5\tau$: below $1\%$.
-  \item Larger $L$ or \emph{smaller} $R$: slower decay (for the capacitor: larger $R$).
-  \item $\tau$ has the unit of time: $\mathrm{H}/\Omega = \mathrm{s}$.
-\end{itemize}
-\end{minipage}
-
-The inductor voltage is $v_L = L\,d\iL/dt = -R\Io\,e^{-t/\tau}$: it jumps from $0$ to $-R\Io$
-at $t = 0$, while $\iL$ is continuous. The stored energy $\frac12 L\Io^2$ ends up as heat in $R$.
-
-\begin{examplebox}[Example 18.3 --- zero-input response of an RL circuit]
-In the circuit above $L = 2\Hy$, $R = 4\ohm$ and $\Io = 3\A$. Find $\iL(t)$, $v_L(t)$ and the
-energy dissipated in $R$ for $t > 0$.
-\end{examplebox}
-
-\solution
-
-$\tau = L/R = 0.5\,\mathrm{s}$ and $\iL(0^+) = 3\A$:
-\[
-  \iL(t) = 3\,e^{-2t}\A, \qquad v_L(t) = -R\,\iL = -12\,e^{-2t}\V \qquad (t > 0).
-\]
-Energy: $\int_0^\infty 4\,(3e^{-2t})^2\,dt = 36 \cdot \tfrac14 = 9\Jl = \tfrac12 \cdot 2 \cdot 3^2$,
-all of the initially stored energy.
-
-\subsection{Zero-state response of an RL circuit with a constant input}
-
-\begin{minipage}[c]{0.4\linewidth}
-\centering
-\begin{tikzpicture}[scale=0.85]\rlSer{$\Vcol{V_s\,u(t)}$}{$R$}{$L$}\end{tikzpicture}
-\end{minipage}\hfill
-\begin{minipage}[c]{0.56\linewidth}
-The inductor carries no current, $\iL(0^-) = 0$, and a constant voltage $V_s$ is applied at
-$t = 0$. The voltages are bounded, so $\iL(0^+) = 0$.
-
-For $t > 0$, KVL:
-\[
-  L\,\frac{d\iL}{dt} + R\,\iL = V_s .
-\]
-\end{minipage}
-
-\smallskip
-Particular solution: a constant, $i_p = V_s/R$. Homogeneous solution: $Ke^{-t/\tau}$ with
-$\tau = L/R$. The initial value gives $K = -V_s/R$:
-\[
-  \boxed{\ \iL(t) = \frac{V_s}{R}\big(1 - e^{-t/\tau}\big), \qquad
-  \vL(t) = L\,\frac{d\iL}{dt} = V_s\,e^{-t/\tau} \qquad (t > 0).\ }
-\]
-
-\begin{minipage}[c]{0.5\linewidth}
-\centering
-\begin{tikzpicture}[x=1.0cm,y=2.0cm]\zsrPlotL\end{tikzpicture}
-\end{minipage}\hfill
-\begin{minipage}[c]{0.46\linewidth}
-At $t = 0^+$ the inductor with zero current acts as an \emph{open} circuit: $\vL(0^+) = V_s$. As
-$t \to \infty$ it becomes a short circuit (DC): $\vL \to 0$ and $\iL \to V_s/R$.
-\end{minipage}
-
-\begin{examplebox}[Example 18.4 --- building up the current]
-$\iL(0^-) = 0$, $V_s = 6\V$, $R = 2\ohm$, $L = 1\Hy$ in the circuit above. Find $\iL(t)$ and
-$\vL(t)$.
-\end{examplebox}
-
-\solution
-
-$\tau = L/R = 0.5\,\mathrm{s}$, the final value is $6/2 = 3\A$ and $\iL(0^+) = 0$:
-\[
-  \iL(t) = 3\big(1 - e^{-2t}\big)\A, \qquad \vL(t) = 6\,e^{-2t}\V \qquad (t > 0).
-\]
-Check: $\vL(0^+) = 6\V$ (inductor as an open circuit), $\iL(\infty) = 3\A$ (as a short).
-
-\subsection{The complete response}
-
-\begin{ideabox}[Complete response of a first-order RL circuit with a constant source]
-\[
-  \boxed{\ \iL(t) = \iL(\infty) + \big[\iL(0^+) - \iL(\infty)\big]\,e^{-t/\tau} \qquad (t > 0)\ }
-\]
-\begin{enumerate}
-  \item the \textbf{initial value} $\iL(0^+)$;
-  \item the \textbf{final value} $\iL(\infty)$: DC steady state, the inductor is a short circuit;
-  \item the \textbf{time constant} $\tau = L/R_{eq}$, with $R_{eq}$ the resistance seen by the
-        inductor when the sources are set to zero.
-\end{enumerate}
-\end{ideabox}
-This is the dual of the RC result. Often the circuit is in DC steady state before the switching
-instant; then the inductor is a short circuit at $t = 0^-$ as well.
-
-\begin{examplebox}[Example 18.5 --- a switch opens]
-\begin{minipage}[c]{0.56\linewidth}
-\centering
-\begin{tikzpicture}[scale=0.8]\swRL\end{tikzpicture}
-\end{minipage}\hfill
-\begin{minipage}[c]{0.4\linewidth}
-The switch has been closed for a long time and opens at $t = 0$. Find $\iL$, $\Icol{i_R}$ and
-$\vL$ at $t = 0^-$, $0^+$ and $\infty$, and $\iL(t)$ for $t > 0$.
-\end{minipage}
-\end{examplebox}
-
-\solution
-
-\solstep{1}{$t = 0^-$: DC steady state}
-The inductor is a short circuit. It also shorts the $6\ohm$ resistor, so $\Icol{i_R}(0^-) = 0$
-and
-\[
-  \iL(0^-) = \frac{12}{2} = 6\A, \qquad \vL(0^-) = 0 .
-\]
-
-\solstep{2}{$t = 0^+$}
-The source is disconnected. The voltages stay bounded, so the inductor current is continuous:
-$\iL(0^+) = 6\A$. It must now flow through the $6\ohm$ resistor. KCL at the top node:
-$\Icol{i_R} = -\iL$, so
-\[
-  \Icol{i_R}(0^+) = -6\A, \qquad \vL(0^+) = 6\,\Icol{i_R}(0^+) = -36\V .
-\]
-The inductor voltage jumps from $0$ to $-36\V$; the inductor current does not jump.
-
-\solstep{3}{$t = \infty$}
-No source is left: all the stored energy $\frac12 \cdot 3 \cdot 6^2 = 54\Jl$ is dissipated in the
-$6\ohm$ resistor, and $\iL(\infty) = \Icol{i_R}(\infty) = \vL(\infty) = 0$.
-
-\solstep{4}{For $t > 0$}
-The inductor sees $R_{eq} = 6\ohm$, so $\tau = 3/6 = 0.5\,\mathrm{s}$. Complete response with
-final value $0$:
-\[
-  \iL(t) = 0 + (6 - 0)\,e^{-2t} = 6\,e^{-2t}\A, \qquad \vL(t) = -36\,e^{-2t}\V \qquad (t > 0).
-\]
-
-\begin{center}
-\begin{tikzpicture}[x=0.9cm,y=0.3cm]
-  \tax{-1.6}{4.6}{-0.6}{8.2}{$t$}{$\iL$ (A)}
-  \draw[crv] (-1.4,6) -- (0,6); \draw[crv, domain=0:4.2, samples=50] plot (\x, {6*exp(-2*\x)});
-  \yt{6}{$6$} \xt{0.5}{$0.5$}
-\end{tikzpicture}
-\hspace{1.2cm}
-\begin{tikzpicture}[x=0.9cm,y=0.06cm]
-  \tax{-1.6}{4.6}{-42}{8}{$t$}{$\vL$ (V)}
-  \draw[crv] (-1.4,0) -- (0,0); \draw[crv, domain=0:4.2, samples=50] plot (\x, {-36*exp(-2*\x)});
-  \ytr{-36}{$-36$} \xtu{0.5}{$0.5$}
-\end{tikzpicture}
-\end{center}
 
 %==============================================================
-\section{From $t = 0^-$ to $t = 0^+$: the initial value}
+\section{From $t = 0^-$ to $t = 0^+$}
 
-Every response above starts from $\iL(0^+)$. We find it from $\iL(0^-)$.
+As for the capacitor, we need the values just after a switching instant, at $t = 0^+$, from the
+values just before, at $t = 0^-$.
 
 \begin{ideabox}[Finite energy and the inductor current]
 The energy $w = \frac12 L i_L^2$ is finite, so the inductor current $i_L$ is always
@@ -812,13 +683,79 @@ To find what happens during $0^- < t < 0^+$, replace the inductor by a bounded c
 $i_L(t)$ and check which voltages stay bounded.
 \end{ideabox}
 
-\begin{examplebox}[Example 18.6 --- a step voltage source]
+
+\subsection{Switches: when can $i_L$ jump?}
+
+The dual question: the inductor current stays continuous as long as the new circuit can adjust
+with a \emph{finite} inductor voltage, that is, as long as the inductor current has somewhere to
+go. Compare three cases.
+
+\begin{center}
+\begin{minipage}[t]{0.31\linewidth}
+\centering
+\begin{tikzpicture}[scale=0.55]\rlDis\end{tikzpicture}\\[2pt]
+\small (a) The switch opens, but $\iL$ can flow through $R$: $v_L$ is finite and
+$\iL(0^+) = \iL(0^-) = \Io$.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.31\linewidth}
+\centering
+\begin{tikzpicture}[scale=0.55]\swSerL\end{tikzpicture}\\[2pt]
+\small (b) The switch opens in series with $L$: KCL forces $\iL(0^+) = 0$. The current jumps; an
+impulse of voltage (a spark) appears.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.31\linewidth}
+\centering
+\begin{tikzpicture}[scale=0.55]\twoInd\end{tikzpicture}\\[2pt]
+\small (c) Two inductors with $3$ and $0\A$: after opening KCL forces $i_1 = i_2$. Both currents
+jump (Example~18.6).
+\end{minipage}
+\end{center}
+
+\textbf{The $0^+$ test.} The dual of the capacitor test. An inductor current cannot change in
+zero time unless an infinite (impulsive) voltage appears. So first \emph{assume} it does not
+change: at $t = 0^+$ replace each inductor by a current source equal to its value at $0^-$. Then
+check whether the new circuit makes sense.
+
+\begin{center}
+\begin{tikzpicture}\testFlow{inductor}{current}{KCL}{$i_L(0^+) = i_L(0^-)$\\ voltages finite}{$i_L$ must jump\\ impulse of voltage\\ use KCL + flux}{5.6cm}\end{tikzpicture}
+\end{center}
+
+\begin{itemize}
+  \item \textbf{KCL can be satisfied} (blue, solid): every inductor current has a path, through
+        a resistor or a voltage source. All voltages are finite and $i_L(0^+) = i_L(0^-)$.
+  \item \textbf{KCL fails} (orange, dashed): a node (or cut set) of only inductors and current
+        sources receives two different currents, for example an inductor current pushed into an
+        open switch. Nothing can carry the difference, so the inductor currents jump and an
+        impulse of voltage appears. Find the new currents from KCL and conservation of flux.
+\end{itemize}
+
+The three cases above, at $t = 0^+$:
+
+\begin{center}
+\begin{minipage}[t]{0.31\linewidth}\centering
+\begin{tikzpicture}[scale=0.72, transform shape]\zpLa\end{tikzpicture}\\[2pt]
+\small (a) $\Io$ flows through $R$: $v = R\Io$ is finite. No jump.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.31\linewidth}\centering
+\begin{tikzpicture}[scale=0.72, transform shape]\zpLb\end{tikzpicture}\\[2pt]
+\small (b) $V_s/R$ pushed into an open switch. $i_L$ jumps to $0$ (a spark).
+\end{minipage}\hfill
+\begin{minipage}[t]{0.31\linewidth}\centering
+\begin{tikzpicture}[scale=0.72, transform shape]\zpLc\end{tikzpicture}\\[2pt]
+\small (c) $3\A$ in, $0\A$ out of one node. Both jump; flux balance gives $1\A$.
+\end{minipage}
+\end{center}
+
+Opening a switch in series with an inductor is the typical case in practice. It is why a
+resistor or a diode is placed across relay coils and motors.
+
+\begin{examplebox}[Example 18.3 --- a step voltage source]
 \begin{minipage}[c]{0.48\linewidth}
 \centering
 \begin{tikzpicture}[scale=0.85]\rlSer{$\Vcol{3u(t)\V}$}{$1\ohm$}{$\tfrac12\Hy$}\end{tikzpicture}
 \end{minipage}\hfill
 \begin{minipage}[c]{0.48\linewidth}
-$\iL(0^-) = 4\A$. Find $\iL(0^+)$ and $\iL(t)$ for $t > 0$.
+$\iL(0^-) = 4\A$. Find $\iL(0^+)$ and $\vL(0^+)$.
 \end{minipage}
 \end{examplebox}
 
@@ -832,33 +769,21 @@ $v_R = 1 \cdot \iL$ is bounded. KVL: $\vL = 3u(t) - v_R$, a bounded voltage. Hen
 \]
 A step of voltage does not make the inductor current jump.
 
-\solstep{2}{For $t > 0$}
-
-\begin{minipage}[c]{0.54\linewidth}
-Complete response. Final value: the inductor is a short, $\iL(\infty) = 3/1 = 3\A$. Time
-constant: $\tau = L/R = \tfrac12\,\mathrm{s}$.
+\solstep{2}{At $t = 0^+$}
+The inductor acts like a $4\A$ current source: $v_R(0^+) = 4\V$ and, by KVL,
 \[
-  \iL(t) = 3 + (4 - 3)e^{-2t} = 3 + e^{-2t}\A \qquad (t > 0).
+  \vL(0^+) = 3 - 4 = -1\V .
 \]
-The inductor current decreases from $4\A$ and settles at $3\A$.
-\end{minipage}\hfill
-\begin{minipage}[c]{0.42\linewidth}
-\centering
-\begin{tikzpicture}[x=0.75cm,y=0.6cm]
-  \tax{-1.2}{4.6}{-0.4}{4.9}{$t$}{$\iL$}
-  \draw[gdash] (0,3) -- (4.2,3);
-  \draw[crv] (-1.0,4) -- (0,4); \draw[crv, domain=0:4.2, samples=50] plot (\x, {3+exp(-2*\x)});
-  \yt{3}{$3$} \yt{4}{$4$}
-\end{tikzpicture}
-\end{minipage}
+The voltages may jump at $t = 0$; the inductor current does not. Compare with the capacitor:
+there the roles of voltage and current were exchanged.
 
-\begin{examplebox}[Example 18.7 --- an impulse voltage source]
+\begin{examplebox}[Example 18.4 --- an impulse voltage source]
 \begin{minipage}[c]{0.48\linewidth}
 \centering
 \begin{tikzpicture}[scale=0.85]\rlSer{$\Vcol{\delta(t)\V}$}{$1\ohm$}{$2\Hy$}\end{tikzpicture}
 \end{minipage}\hfill
 \begin{minipage}[c]{0.48\linewidth}
-$\iL(0^-) = 1\A$. Find $\iL(0^+)$ and $\iL(t)$ for $t > 0$.
+$\iL(0^-) = 1\A$. Find $\iL(0^+)$ and $\vL(0^+)$.
 \end{minipage}
 \end{examplebox}
 
@@ -874,32 +799,56 @@ $\iL$ is bounded, so $v_R = 1 \cdot \iL$ is bounded. KVL: $\vL = \delta(t) - v_R
 The impulse of voltage appears entirely across the inductor and raises its current by
 $1/L = 0.5\A$ in an instant.
 
-\solstep{2}{For $t > 0$}
+\solstep{2}{At $t = 0^+$}
+The source is zero again: $v_R(0^+) = 1.5\V$ and $\vL(0^+) = -v_R(0^+) = -1.5\V$.
 
-\begin{minipage}[c]{0.54\linewidth}
-The source is zero again: the zero-input response from $1.5\A$, with
-$\tau = L/R = 2\,\mathrm{s}$,
-\[
-  \iL(t) = 1.5\,e^{-t/2}\A \qquad (t > 0).
-\]
-The inductor current jumps from $1\A$ to $1.5\A$ at $t = 0$ and then decays.
-\end{minipage}\hfill
-\begin{minipage}[c]{0.42\linewidth}
-\centering
-\begin{tikzpicture}[x=0.6cm,y=1.2cm]
-  \tax{-1.4}{6.0}{-0.2}{1.9}{$t$}{$\iL$}
-  \draw[crv] (-1.2,1) -- (0,1); \draw[crv, dashed] (0,1) -- (0,1.5);
-  \draw[crv, domain=0:5.6, samples=50] plot (\x, {1.5*exp(-\x/2)});
-  \yt{1.5}{$1.5$} \yt{1}{$1$} \xt{2}{$2$}
-\end{tikzpicture}
-\end{minipage}
-
-\begin{cautionbox}[Example 18.7 revisited: where does the impulse go?]
+\begin{cautionbox}[Example 18.4 revisited: where does the impulse go?]
 During $0^- < t < 0^+$ we found $\vL = \delta(t) - v_R$: an impulsive part plus a bounded part.
 The bounded part has no effect on $\iL(0^+)$. So, to find the impulsive part, we may replace the
 inductor by \emph{any} bounded current source, in particular by an \textbf{open circuit}. Then the
 impulse of voltage clearly appears across the opening (the inductor), not across the resistor.
 \end{cautionbox}
+
+
+\subsection{DC circuits: the values at $t = 0^-$, $0^+$ and $\infty$}
+
+When a circuit with DC sources has been unchanged for a long time, all currents and voltages are
+constant. Then $v_L = L\,di_L/dt = 0$: \textbf{the inductor is a short circuit} (and the capacitor
+is an open circuit). Together with the continuity of $i_L$ this gives the values just before,
+just after and long after a switching instant.
+
+\begin{examplebox}[Example 18.5 --- a switch opens]
+\begin{minipage}[c]{0.56\linewidth}
+\centering
+\begin{tikzpicture}[scale=0.8]\swRL\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.4\linewidth}
+The switch has been closed for a long time and opens at $t = 0$. Find $\iL$ and
+$\vL$ at $t = 0^-$, $0^+$ and $\infty$.
+\end{minipage}
+\end{examplebox}
+
+\solution
+
+\solstep{1}{$t = 0^-$: DC steady state}
+The inductor is a short circuit; it also shorts the $6\ohm$ resistor:
+\[
+  \iL(0^-) = \frac{12}{2} = 6\A, \qquad \vL(0^-) = 0 .
+\]
+
+\solstep{2}{$t = 0^+$}
+The source is disconnected. The voltages stay bounded, so the inductor current is continuous:
+$\iL(0^+) = 6\A$. It must now flow through the $6\ohm$ resistor. KCL at the top node:
+$\Icol{i_R} = -\iL$, so
+\[
+  \vL(0^+) = 6\,\Icol{i_R}(0^+) = 6 \cdot (-6) = -36\V .
+\]
+The inductor voltage jumps from $0$ to $-36\V$; the inductor current does not jump.
+
+\solstep{3}{$t = \infty$}
+No source is left: all the stored energy $\frac12 \cdot 3 \cdot 6^2 = 54\Jl$ is dissipated in the
+$6\ohm$ resistor, and $\iL(\infty) = \vL(\infty) = 0$.
+
 
 \subsection{Initial-condition models}
 
@@ -943,10 +892,11 @@ instant: as seen above, only an impulse of voltage can make the inductor current
 $0$ to $\Io$.
 
 
+
 %==============================================================
 \section{Ideal circuits: forced jumps}
 
-In the RL circuits above a resistor keeps the voltages bounded, so the inductor current never
+In the examples above a resistor keeps the voltages bounded, so the inductor current never
 jumps. Without a resistor, KCL can \emph{force} an inductor current to jump. Then an impulse of
 voltage must appear. This is the dual of the capacitor case.
 
@@ -976,7 +926,7 @@ area $L_1\Delta i_1 = L_2\Delta i_2 = 4\,\mathrm{V\,s}$.
 
 \subsection{Two inductors and a switch}
 
-\begin{examplebox}[Example 18.8 --- two inductors and a switch]
+\begin{examplebox}[Example 18.6 --- two inductors and a switch]
 \begin{minipage}[c]{0.44\linewidth}
 \centering
 \begin{tikzpicture}[scale=0.85]\twoInd\end{tikzpicture}
@@ -1010,16 +960,14 @@ $9\Jl$ is missing. Where did it go?
 
 \solstep{3}{The missing energy}
 An open switch is not a perfect open circuit: model it as a large resistance $R$ between the two
-nodes. Then $L_1$, $L_2$ and $R$ are in parallel. Let $s = j_1 + j_2$ be the sum of the
-inductor currents flowing down; KCL gives $v = -R\,s$, and
-$\frac{ds}{dt} = \big(\frac13 + \frac16\big) v = -\frac{R}{2}\,s$ with $s(0) = -3\A$. So
-$s = -3e^{-Rt/2}$ and the energy dissipated in $R$ is
-\[
-  \Pcol{w_R} = \int_0^\infty R\,s^2\,dt = 9R \cdot \frac{1}{R} = 9\Jl ,
-\]
-whatever $R$ is. The initial voltage $v(0^+) = 3R$ is very large: this is the \textbf{spark} seen
-when a switch in an inductive circuit opens. With $R \to \infty$ the voltage becomes an impulse,
-but the lost energy stays $9\Jl$.
+nodes. Then $L_1$, $L_2$ and $R$ are in parallel, and the voltages stay bounded, so the inductor
+currents do not jump. At $t = 0^+$ the $3\A$ of $L_1$ must flow through $R$: the voltage is
+$3R$, very large. This is the \textbf{spark} seen when a switch in an inductive circuit opens.
+Current flows until the voltage is zero again, that is until $i_1 = i_2$. The flux balance of
+Step~1 still holds, so the final currents are again $1\A$ and the final energy is again
+$4.5\Jl$. Nothing else stores energy, so the $9\Jl$ is dissipated in $R$, \emph{whatever} $R$ is.
+With $R \to \infty$ the voltage becomes an impulse, but the lost energy stays $9\Jl$.
+
 
 %==============================================================
 \section*{Summary}
@@ -1035,10 +983,8 @@ inductor & $v = L\,di/dt$, \ $i(t) = i(0) + \frac1L\int_0^t v\,d\lambda$; DC: sh
 energy & $w = \frac12 L i^2 \geq 0$: stored, not dissipated\\
 duality & capacitor $\leftrightarrow$ inductor: $v \leftrightarrow i$, $C \leftrightarrow L$, series $\leftrightarrow$ parallel\\
 connections & series $L_{eq} = \sum L_k$; parallel $1/L_{eq} = \sum 1/L_k$, initial currents add; $v_1 = \frac{L_1}{L_1 + L_2}\,v_s$\\
-zero-input response & $\iL = \Io e^{-t/\tau}$, $\tau = L/R$; the energy ends in $R$\\
-zero-state response & constant input: $\iL = \frac{V_s}{R}(1 - e^{-t/\tau})$\\
-complete response & $\iL(t) = \iL(\infty) + [\iL(0^+) - \iL(\infty)]\,e^{-t/\tau}$, \ $\tau = L/R_{eq}$\\
-$0^-$ to $0^+$ & bounded $v_L$ $\Rightarrow$ $i_L(0^+) = i_L(0^-)$; only an impulse of voltage makes $i_L$ jump\\
+$0^-$ to $0^+$ & bounded $v_L$ $\Rightarrow$ $i_L(0^+) = i_L(0^-)$; only an impulse of voltage makes $i_L$ jump; voltages may jump\\
+$0^-$, $0^+$, $\infty$ & DC: inductor $=$ short circuit; $i_L$ continuous at the switching instant\\
 initial condition & $L$ with $\Io$ $\equiv$ $L$ $\parallel$ $\Io u(t)$ $\equiv$ $L$ in series with $L\Io\,\delta(t)$\\
 forced jumps & no resistor: KCL forces a jump, an impulse of voltage appears; energy is lost in the switch (spark)\\
 \bottomrule

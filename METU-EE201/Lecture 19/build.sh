@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #--------------------------------------------------------------
-#  EE201 -- Lecture 19: First-Order Circuits -- build script
+#  EE201 -- Lecture 19: First-Order RC and RL Circuits -- build script
 #
 #  Usage:   ./build.sh              compile both, clean, open PDFs
 #           ./build.sh --no-open    compile and clean, do not open

@@ -1,11 +1,11 @@
-# EE201 — Lecture 19: First-Order Circuits — Examples
+# EE201 — Lecture 19: First-Order RC and RL Circuits
 
-Worked examples for first-order circuits, EE201 (Section 2, Fall 2026/27).
+Time-domain analysis of first-order circuits, EE201 (Section 2, Fall 2026/27).
 
 | File | What it is |
 |---|---|
-| `EE201_Lecture_19.tex` | Handout / lecture notes (article, 8 pages): one method for all first-order circuits with constant sources (0⁻, 0⁺, ∞ and τ; x(t) = x(∞) + [x(0⁺) − x(∞)]e^{−t/τ} for every variable); RC examples (a source switched on, a resistor switched in); RL examples (a source switched on, a pulse input); op-amp first-order circuits (the integrator with saturation, the leaky integrator); diode first-order circuits (fast charge and slow discharge, the free-wheeling diode); a summary. Eight worked examples. |
-| `EE201_Lecture_19_slides.tex` | Beamer deck (18 slides, 55 PDF pages) for the lecture itself — one example per slide with question → answer builds, 5-station roadmap. |
+| `EE201_Lecture_19.tex` | Handout / lecture notes (article, 9 pages): RC circuits (zero-input response, time constant, currents and energy, zero-state response with a constant input, complete response); RL circuits by duality (zero-input, zero-state, complete response, a switch example); step and impulse sources from 0⁺ to t > 0; an RC/RL summary table. Eight worked examples. |
+| `EE201_Lecture_19_slides.tex` | Beamer deck (25 slides, 70 PDF pages): a one-slide review of both elements, then a 3-station roadmap (RC, RL, steps and impulses). |
 | `build.sh` | Compiles both, removes auxiliary files, opens the PDFs. |
 
 ## Compiling
@@ -23,5 +23,4 @@ Uses `latexmk` when available, otherwise two `pdflatex` passes. All figures are 
 
 ## Contents
 
-Builds on Lectures 17 (capacitors, RC) and 18 (inductors, RL), and on Lecture 16 (op-amps, ideal
-diode). All examples are new and use simple numbers.
+Covers the first-order circuit part of Prof. Emre Tuna's recorded lecture 36 (RC and RL). Placed after both elements, as in the other sections. Mixed examples are in Lecture 20.

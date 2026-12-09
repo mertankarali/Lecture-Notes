@@ -1,0 +1,761 @@
+%==============================================================
+%  EE201 -- Circuit Theory I
+%  Lecture 20 : First-order circuits -- examples -- slides
+%  M. Mert Ankaralı, METU EEE
+%
+%  Compile:  ./build.sh      (or: pdflatex EE201_Lecture_16_slides.tex, twice)
+%  Same colour code as the handout:
+%      charge = purple, current = blue, voltage = orange, power = green
+%==============================================================
+\documentclass[11pt,aspectratio=169]{beamer}
+
+\usepackage{appendixnumberbeamer}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{colortbl}
+\usepackage{tikz}
+\usepackage[american,siunitx]{circuitikz}
+\usetikzlibrary{matrix,arrows.meta,positioning,calc,decorations.pathreplacing,decorations.pathmorphing,decorations.markings}
+\usetikzlibrary{overlay-beamer-styles}
+
+%-------------------- plain METU-flavoured theme --------------
+\usetheme{default}
+\usecolortheme{default}
+\useinnertheme{rectangles}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize items}[square]
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+\setbeamerfont{title}{size=\LARGE,series=\bfseries}
+
+\definecolor{metured}{RGB}{155,27,48}
+\definecolor{metugray}{RGB}{88,89,91}
+\definecolor{metulight}{RGB}{243,240,241}
+\definecolor{ccur}{RGB}{0,102,170}
+\definecolor{cvolt}{RGB}{214,120,0}
+\definecolor{cpow}{RGB}{23,128,74}
+\definecolor{ccharge}{RGB}{124,60,160}
+\definecolor{cflux}{RGB}{0,138,138}
+\definecolor{copper}{RGB}{184,98,30}
+
+\setbeamercolor{structure}{fg=metured}
+\setbeamercolor{frametitle}{fg=metured,bg=}
+\setbeamercolor{title}{fg=metured}
+\setbeamercolor{normal text}{fg=black!88}
+\setbeamercolor{block title}{fg=white,bg=metured}
+\setbeamercolor{block body}{bg=metulight}
+\setbeamercolor{alerted text}{fg=metured}
+
+\setbeamertemplate{frametitle}{%
+  \vspace{0.55em}%
+  \usebeamerfont{frametitle}\usebeamercolor[fg]{frametitle}\insertframetitle\par
+  \vspace{-0.2em}{\color{metured}\rule{\textwidth}{1pt}}\par\vspace{-0.2em}}
+
+\setbeamertemplate{footline}{%
+  \hbox{\begin{beamercolorbox}[wd=\paperwidth,ht=2.4ex,dp=1.4ex,leftskip=1.2em,rightskip=1.2em]{}%
+  \tiny\color{metugray}\coursecode\ \textbar\ Lecture 20: First-Order Circuits --- Examples
+  \hfill \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}}}
+
+%-------------------- macros ----------------------------------
+\newcommand{\coursecode}{EE201}
+\newcommand{\term}{Fall 2026--2027}
+\newcommand{\Icol}[1]{\textcolor{ccur}{#1}}
+\newcommand{\Vcol}[1]{\textcolor{cvolt}{#1}}
+\newcommand{\Pcol}[1]{\textcolor{cpow}{#1}}
+\newcommand{\Qcol}[1]{\textcolor{ccharge}{#1}}
+\newcommand{\Fcol}[1]{\textcolor{cflux}{#1}}
+\newcommand{\uni}[1]{\,\mathrm{#1}}
+\newcommand{\A}{\uni{A}} \newcommand{\V}{\uni{V}}
+\newcommand{\W}{\uni{W}} \newcommand{\J}{\uni{J}}
+\newcommand{\Cb}{\uni{C}} \newcommand{\s}{\uni{s}}
+\newcommand{\Wb}{\uni{Wb}} \newcommand{\Hy}{\uni{H}}
+\newcommand{\Sie}{\uni{S}}
+
+
+%  voltage sources: smaller + and - inside the circle, further apart
+\ctikzset{bipoles/vsourceam/inner plus={\tiny$+$},
+          bipoles/vsourceam/inner minus={\tiny$\vphantom{+}-$},
+          bipoles/vsourceam/margin=0.85,
+          bipoles/cvsourceam/inner plus={\tiny$+$},
+          bipoles/cvsourceam/inner minus={\tiny$\vphantom{+}-$},
+          bipoles/cvsourceam/margin=0.85}
+\ctikzset{bipoles/length=0.9cm, label/align=straight,
+          bipoles/generic/height=0.28, bipoles/generic/width=0.62}
+\tikzset{
+  iar/.style={-{Stealth[length=2.2mm]}, ccur, thick},
+  glab/.style={font=\footnotesize, text=metured},
+  ttl/.style={font=\scriptsize\bfseries, text=metugray},
+  capn/.style={font=\scriptsize, text=metugray, align=center},
+  pol/.style={font=\small, text=cvolt},
+  nlab/.style={circle, draw=metured, text=metured, font=\scriptsize, inner sep=0.7pt},
+  blab/.style={font=\footnotesize, text=black!80},
+  gbr/.style={black!75, thick, postaction={decorate, decoration={markings,
+      mark=at position 0.56 with {\arrow{Stealth[length=2.5mm]}}}}},
+  hal/.style={draw=cpow!60, line width=6pt, opacity=0.35, line cap=round, line join=round},
+  halo/.style={circle, fill=metured!16, minimum size=0.95cm},
+  elem/.style={draw=metugray, thick, fill=metulight},
+  bigarr/.style={-{Stealth[length=3mm]}, very thick, metugray},
+}
+
+%-------------------- Lecture 15 circuit macros ---------------
+%-------------------- Lecture 17 macros: capacitors ---------------
+\newcommand{\ohm}{\,\Omega}
+\newcommand{\F}{\,\mathrm{F}}
+\newcommand{\Jl}{\,\mathrm{J}}
+\newcommand{\yes}{\textcolor{cpow}{\checkmark}}
+\newcommand{\vC}{\Vcol{v_C}}
+\newcommand{\iC}{\Icol{i_C}}
+\newcommand{\iR}{\Icol{i_R}}
+\newcommand{\Vo}{V_0}
+\newcommand{\zm}{0^-}
+\newcommand{\zp}{0^+}
+\tikzset{vax/.style={-{Stealth[length=2mm]}, gray!70},
+         crv/.style={metured, very thick, line join=round},
+         crvu/.style={metured, very thick, dashed, line join=round},
+         gdash/.style={black!45, densely dashed, thin},
+         reg/.style={font=\scriptsize, text=metugray, align=center},
+         imp/.style={metured, very thick, -{Stealth[length=2.6mm, width=2.4mm]}}}
+%  axes and ticks in data units
+\newcommand{\tax}[6]{\draw[vax] (#1,0) -- (#2,0) node[right, font=\small] {#5};
+  \draw[vax] (0,#3) -- (0,#4) node[above, font=\small] {#6};}
+\newcommand{\xt}[2]{\draw ([yshift=2pt]#1,0) -- ([yshift=-2pt]#1,0) node[below, font=\scriptsize] {#2};}
+\newcommand{\xtu}[2]{\draw ([yshift=2pt]#1,0) -- ([yshift=-2pt]#1,0); \node[above, font=\scriptsize] at (#1,0) {#2};}
+\newcommand{\yt}[2]{\draw ([xshift=2pt]0,#1) -- ([xshift=-2pt]0,#1) node[left, font=\scriptsize] {#2};}
+\newcommand{\ytr}[2]{\draw ([xshift=2pt]0,#1) -- ([xshift=-2pt]0,#1); \node[right, font=\scriptsize] at (0,#1) {#2};}
+
+%  ---------- singularity functions ----------
+\newcommand{\stepPlot}{%
+  \tax{-1.2}{2.4}{-0.3}{1.6}{$t$}{$u(t)$}
+  \draw[crv] (-1.1,0) -- (0,0); \draw[crv] (0,1) -- (2.2,1); \yt{1}{$1$}}
+\newcommand{\rampPlot}{%
+  \tax{-1.2}{2.4}{-0.3}{1.9}{$t$}{$r(t)$}
+  \draw[crv] (-1.1,0) -- (0,0) -- (1.7,1.7);
+  \draw[gdash] (1,0) -- (1,1); \xt{1}{$1$}
+  \node[font=\scriptsize, anchor=west] at (1.05,0.7) {slope $1$};}
+\newcommand{\impPlot}{%
+  \tax{-1.2}{2.4}{-0.3}{1.6}{$t$}{$\delta(t)$}
+  \draw[crv] (-1.1,0) -- (2.2,0);
+  \draw[imp] (0,0) -- (0,1.1); \node[font=\scriptsize, anchor=west] at (0.05,1.05) {$(1)$};}
+\newcommand{\pulsePlot}{%
+  \tax{-1.2}{2.4}{-0.3}{2.3}{$t$}{}
+  \draw[crv] (-1.1,0) -- (0,0) -- (0,1.8) -- (0.6,1.8) -- (0.6,0) -- (2.2,0);
+  \xt{0.6}{$\Delta$} \yt{1.8}{$1/\Delta$}
+  \node[font=\scriptsize, anchor=west] at (0.7,1.5) {area $1$};}
+
+%  ---------- the capacitor ----------
+\newcommand{\capDef}{%
+  \draw (0,2.2) node[ocirc] {} to[C, l=$C$, i>^=$\Icol{i}$] (0,0) node[ocirc] {};
+  \node[pol] at (-0.55,1.85) {$+$}; \node[pol] at (-0.55,0.35) {$-$};
+  \node[font=\small, text=cvolt] at (-0.6,1.1) {$v$};}
+%  initial-condition models: #1 = 1, 2 or 3
+\newcommand{\icModel}[1]{%
+  \ifcase#1\or
+    \draw (0,2.4) node[ocirc] {} to[C, l=$C$] (0,0) node[ocirc] {};
+    \node[pol] at (-0.5,2.0) {$+$}; \node[pol] at (-0.5,0.4) {$-$};
+    \node[font=\small, text=cvolt] at (-0.6,1.2) {$v$};
+    \node[font=\scriptsize, align=center] at (0,-0.55) {$v_C(0^-) = \Vo$};
+  \or
+    \draw (0,2.4) node[ocirc] {} to[C, l=$C$] (0,1.2) to[american voltage source, l=$\Vo\,u(t)$] (0,-0.4) node[ocirc] {};
+    \node[pol] at (-0.5,2.0) {$+$}; \node[pol] at (-0.5,0) {$-$};
+    \node[font=\small, text=cvolt] at (-0.6,1.0) {$v$};
+    \node[font=\scriptsize, align=center] at (0,-0.95) {$v_C(0^-) = 0$};
+  \or
+    \draw (0,2.4) node[ocirc] {} -- (2.9,2.4); \draw (0,0) node[ocirc] {} -- (2.9,0);
+    \draw (1.0,2.4) to[C, l=$C$] (1.0,0);
+    \draw (2.9,0) to[american current source, l_=$C\Vo\,\delta(t)$] (2.9,2.4);
+    \fill (1.0,0) circle (1.6pt); \fill (1.0,2.4) circle (1.6pt);
+    \node[pol] at (-0.35,2.0) {$+$}; \node[pol] at (-0.35,0.4) {$-$};
+    \node[font=\small, text=cvolt] at (-0.4,1.2) {$v$};
+    \node[font=\scriptsize, align=center] at (1.4,-0.55) {$v_C(0^-) = 0$};
+  \fi}
+%  parallel and series connections
+\newcommand{\capPar}{%
+  \draw (0,2) node[ocirc] {} -- (5.0,2); \draw (0,0) node[ocirc] {} -- (5.0,0);
+  \draw (1.0,2) to[C, l=$C_1$] (1.0,0); \draw (2.4,2) to[C, l=$C_2$] (2.4,0);
+  \node at (3.9,1) {$\cdots$}; \draw (5.0,2) to[C, l=$C_n$] (5.0,0);
+  \fill (1.0,2) circle (1.6pt); \fill (2.4,2) circle (1.6pt); \fill (1.0,0) circle (1.6pt); \fill (2.4,0) circle (1.6pt);
+  \node[pol] at (-0.3,1.7) {$+$}; \node[pol] at (-0.3,0.3) {$-$}; \node[font=\small, text=cvolt] at (-0.35,1) {$v$};}
+\newcommand{\capSer}{%
+  \draw (0,2) node[ocirc] {} to[C, l=$C_1$] (1.6,2) to[C, l=$C_2$] (3.2,2) -- (3.6,2);
+  \node at (4.0,2) {$\cdots$};
+  \draw (4.4,2) to[C, l=$C_n$] (5.8,2) -- (5.8,0) -- (0,0) node[ocirc] {};
+  \node[pol] at (-0.3,1.7) {$+$}; \node[pol] at (-0.3,0.3) {$-$}; \node[font=\small, text=cvolt] at (-0.35,1) {$v$};}
+%  current division: source i_s feeding C1 || C2
+\newcommand{\cdiv}{%
+  \draw (0,0) to[american current source, l=$\Icol{i_s}$] (0,2) -- (3.2,2);
+  \draw (1.6,2) to[C, l=$C_1$, i>^=$\Icol{i_1}$] (1.6,0);
+  \draw (3.2,2) to[C, l=$C_2$, i>^=$\Icol{i_2}$] (3.2,0) -- (0,0);
+  \fill (1.6,2) circle (1.6pt); \fill (1.6,0) circle (1.6pt);}
+%  voltage division: source, switch, C1 and C2 in series
+\newcommand{\vdiv}{%
+  \draw (0,0) to[american voltage source, l=$\Vcol{v_s}$, invert] (0,2.6) -- (1.8,2.6) to[cspst, l={$t = 0$}] (3.2,2.6) -- (3.2,2.5);
+  \draw (3.2,2.5) to[C, l_=$C_1$] (3.2,1.3) to[C, l_=$C_2$] (3.2,0.1) -- (3.2,0) -- (0,0);
+  \node[pol] at (3.75,2.3) {$+$}; \node[pol] at (3.75,1.5) {$-$}; \node[font=\small, text=cvolt] at (3.8,1.9) {$v_1$};
+  \node[pol] at (3.75,1.1) {$+$}; \node[pol] at (3.75,0.3) {$-$}; \node[font=\small, text=cvolt] at (3.8,0.7) {$v_2$};}
+%  parallel RC driven by a current source: #1 source label, #2 R, #3 C
+\newcommand{\rcPar}[3]{%
+  \draw (0,0) to[american current source, l=#1] (0,2.2) -- (3.6,2.2);
+  \draw (1.8,2.2) to[R, l_=#2, i>^=$\iR$] (1.8,0);
+  \draw (3.6,2.2) to[C, l=#3, i>^=$\iC$] (3.6,0) -- (0,0);
+  \fill (1.8,2.2) circle (1.6pt); \fill (1.8,0) circle (1.6pt);
+  \node[pol] at (2.75,1.85) {$+$}; \node[pol] at (2.75,0.35) {$-$}; \node[font=\small, text=cvolt] at (2.75,1.1) {$v_C$};}
+%  capacitor discharged through a resistor at t = 0
+\newcommand{\rcDis}{%
+  \draw (0,0) to[C, l_=$C$] (0,2.2) -- (0.8,2.2) to[cspst, l={$t = 0$}] (2.2,2.2) -- (3.0,2.2) to[R, l=$R$, i>^=$\iR$] (3.0,0) -- (0,0);
+  \node[pol] at (-0.5,1.85) {$+$}; \node[pol] at (-0.5,0.35) {$-$}; \node[font=\small, text=cvolt] at (-0.6,1.1) {$v_C$};}
+%  two capacitors connected by a switch at t = 0
+%  series RC driven by a voltage source: #1 source label, #2 R, #3 C
+\newcommand{\rcSer}[3]{%
+  \draw (0,2.2) to[american voltage source, l_=#1] (0,0);
+  \draw (0,2.2) to[R, l=#2, i>^=$\Icol{i}$] (3.0,2.2) to[C, l=#3] (3.0,0) -- (0,0);
+  \node[pol] at (2.45,1.85) {$+$}; \node[pol] at (2.45,0.35) {$-$}; \node[font=\small, text=cvolt] at (2.4,1.1) {$v_C$};}
+%  inductor discharging through a resistor
+\newcommand{\rlZIR}{%
+  \draw (0,0) to[L, l_=$L$] (0,2.2) -- (2.8,2.2) to[R, l=$R$, i>^=$\Icol{i}$] (2.8,0) -- (0,0);}
+%  time-constant plot: v/V0 = e^{-t/tau}, x unit = tau
+\newcommand{\tauPlot}{%
+  \tax{-0.3}{5.6}{-0.25}{1.35}{$t$}{$\vC/\Vo$}
+  \draw[crv, domain=0:5.3, samples=60] plot (\x, {exp(-\x)});
+  \draw[gdash, thick, densely dashed, cvolt] (0,1) -- (1,0);
+  \foreach \k/\v in {1/0.368, 2/0.135, 3/0.050, 5/0.007}{\draw[gdash] (\k,0) -- (\k,{\v});}
+  \xt{1}{$\tau$} \xt{2}{$2\tau$} \xt{3}{$3\tau$} \xt{5}{$5\tau$} \yt{1}{$1$}
+  \node[font=\scriptsize, anchor=south west] at (1.02,0.37) {$0.37$};
+  \node[font=\scriptsize, anchor=south west] at (2.02,0.14) {$0.14$};
+  \node[font=\scriptsize, anchor=south west] at (3.02,0.05) {$0.05$};
+  \node[font=\scriptsize, text=cvolt, anchor=west] at (0.45,0.75) {tangent at $0$};}
+%  zero-state plot: vC/Vs = 1 - e^{-t/tau}
+\newcommand{\zsrPlot}{%
+  \tax{-0.3}{5.6}{-0.25}{1.35}{$t$}{$\vC$}
+  \draw[gdash] (0,1) -- (5.3,1);
+  \draw[crv, domain=0:5.3, samples=60] plot (\x, {1-exp(-\x)});
+  \draw[gdash] (1,0) -- (1,0.632); \xt{1}{$\tau$} \yt{1}{$V_s$}
+  \node[font=\scriptsize, anchor=north west] at (1.02,0.6) {$0.63\,V_s$};}
+\newcommand{\twoCap}{%
+  \draw (0,0) to[C, l_=$3\F$] (0,2.2) -- (0.8,2.2) to[cspst, l={$t = 0$}] (2.2,2.2) -- (3.0,2.2) to[C, l_=$6\F$] (3.0,0) -- (0,0);
+  \node[pol] at (-0.5,1.85) {$+$}; \node[pol] at (-0.5,0.35) {$-$}; \node[font=\small, text=cvolt] at (-0.6,1.1) {$v_1$};
+  \node[pol] at (3.55,1.85) {$+$}; \node[pol] at (3.55,0.35) {$-$}; \node[font=\small, text=cvolt] at (3.6,1.1) {$v_2$};}
+%-------------------- Lecture 18 macros: inductors ---------------
+\providecommand{\Hy}{\,\mathrm{H}}
+\newcommand{\iL}{\Icol{i_L}}
+\newcommand{\vL}{\Vcol{v_L}}
+\newcommand{\Io}{I_0}
+%  the inductor with its reference directions
+\newcommand{\indDef}{%
+  \draw (0,2.2) node[ocirc] {} to[L, l=$L$, i>^=$\Icol{i}$] (0,0) node[ocirc] {};
+  \node[pol] at (-0.55,1.85) {$+$}; \node[pol] at (-0.55,0.35) {$-$};
+  \node[font=\small, text=cvolt] at (-0.6,1.1) {$v$};}
+%  initial-condition models of the inductor: #1 = 1, 2 or 3
+\newcommand{\icModelL}[1]{%
+  \ifcase#1\or
+    \draw (0,2.4) node[ocirc] {} to[L, l=$L$, i>^=$\Icol{i}$] (0,0) node[ocirc] {};
+    \node[pol] at (-0.5,2.0) {$+$}; \node[pol] at (-0.5,0.4) {$-$};
+    \node[font=\small, text=cvolt] at (-0.6,1.2) {$v$};
+    \node[font=\scriptsize, align=center] at (0,-0.55) {$i_L(0^-) = \Io$};
+  \or
+    \draw (0,2.4) node[ocirc] {} -- (2.9,2.4); \draw (0,0) node[ocirc] {} -- (2.9,0);
+    \draw (1.0,2.4) to[L, l=$L$] (1.0,0);
+    \draw (2.9,2.4) to[american current source, l=$\Io\,u(t)$] (2.9,0);
+    \fill (1.0,0) circle (1.6pt); \fill (1.0,2.4) circle (1.6pt);
+    \draw[iar] (0.25,2.65) -- ++(0.45,0); \node[font=\small, text=ccur, above] at (0.45,2.65) {$i$};
+    \node[pol] at (-0.35,2.0) {$+$}; \node[pol] at (-0.35,0.4) {$-$};
+    \node[font=\small, text=cvolt] at (-0.4,1.2) {$v$};
+    \node[font=\scriptsize, align=center] at (1.4,-0.55) {$i_L(0^-) = 0$};
+  \or
+    \draw (0,2.4) node[ocirc] {} to[L, l=$L$, i>^=$\Icol{i}$] (0,1.2) to[american voltage source, l=$L\Io\,\delta(t)$, invert] (0,-0.4) node[ocirc] {};
+    \node[pol] at (-0.5,2.0) {$+$}; \node[pol] at (-0.5,0) {$-$};
+    \node[font=\small, text=cvolt] at (-0.6,1.0) {$v$};
+    \node[font=\scriptsize, align=center] at (0,-0.95) {$i_L(0^-) = 0$};
+  \fi}
+%  series and parallel inductors
+\newcommand{\indSer}{%
+  \draw (0,2) node[ocirc] {} to[L, l=$L_1$] (1.6,2) to[L, l=$L_2$] (3.2,2) -- (3.6,2);
+  \node at (4.0,2) {$\cdots$};
+  \draw (4.4,2) to[L, l=$L_n$] (5.8,2) -- (5.8,0) -- (0,0) node[ocirc] {};
+  \draw[iar] (0.15,2.25) -- ++(0.4,0); \node[font=\small, text=ccur, above] at (0.35,2.25) {$i$};
+  \node[pol] at (-0.3,1.7) {$+$}; \node[pol] at (-0.3,0.3) {$-$}; \node[font=\small, text=cvolt] at (-0.35,1) {$v$};}
+\newcommand{\indPar}{%
+  \draw (0,2) node[ocirc] {} -- (5.0,2); \draw (0,0) node[ocirc] {} -- (5.0,0);
+  \draw (1.0,2) to[L, l=$L_1$] (1.0,0); \draw (2.4,2) to[L, l=$L_2$] (2.4,0);
+  \node at (3.9,1) {$\cdots$}; \draw (5.0,2) to[L, l=$L_n$] (5.0,0);
+  \fill (1.0,2) circle (1.6pt); \fill (2.4,2) circle (1.6pt); \fill (1.0,0) circle (1.6pt); \fill (2.4,0) circle (1.6pt);
+  \draw[iar] (0.15,2.25) -- ++(0.4,0); \node[font=\small, text=ccur, above] at (0.35,2.25) {$i$};
+  \node[pol] at (-0.3,1.7) {$+$}; \node[pol] at (-0.3,0.3) {$-$}; \node[font=\small, text=cvolt] at (-0.35,1) {$v$};}
+%  voltage source driving L1 and L2 in series
+\newcommand{\vdivL}[3]{%
+  \draw (0,0) to[american voltage source, l=#1, invert] (0,2.6) to[L, l=#2, i>^=$\Icol{i}$] (2.6,2.6) -- (3.2,2.6) to[L, l=#3] (3.2,0) -- (0,0);
+  \node[pol] at (0.85,2.15) {$+$}; \node[pol] at (2.0,2.15) {$-$}; \node[font=\small, text=cvolt] at (1.4,2.15) {$v_1$};
+  \node[pol] at (2.65,2.0) {$+$}; \node[pol] at (2.65,0.6) {$-$}; \node[font=\small, text=cvolt] at (2.6,1.3) {$v_2$};}
+%  current source feeding L1 || L2
+\newcommand{\idivL}{%
+  \draw (0,0) to[american current source, l=$\Icol{i_s}$] (0,2) -- (3.2,2);
+  \draw (1.6,2) to[L, l=$L_1$, i>^=$\Icol{i_1}$] (1.6,0);
+  \draw (3.2,2) to[L, l=$L_2$, i>^=$\Icol{i_2}$] (3.2,0) -- (0,0);
+  \fill (1.6,2) circle (1.6pt); \fill (1.6,0) circle (1.6pt);}
+%  series RL driven by a voltage source: #1 source label, #2 R, #3 L
+\newcommand{\rlSer}[3]{%
+  \draw (0,2.2) to[american voltage source, l_=#1] (0,0);
+  \draw (0,2.2) to[R, l=#2, i>^=$\iL$] (3.0,2.2) to[L, l=#3] (3.0,0) -- (0,0);
+  \node[pol] at (2.45,1.85) {$+$}; \node[pol] at (2.45,0.35) {$-$}; \node[font=\small, text=cvolt] at (2.4,1.1) {$v_L$};}
+%  switch example: 12 V source, switch opening at t = 0, R1, L || R2
+\newcommand{\swRL}{%
+  \draw (0,0) to[american voltage source, l=$12\V$, invert] (0,2.4) -- (0.3,2.4) to[ospst, l={$t = 0$}] (1.6,2.4) to[R, l=$2\ohm$] (3.4,2.4) -- (5.4,2.4);
+  \draw (3.4,2.4) to[L, l=$3\Hy$, i>^=$\iL$] (3.4,0);
+  \draw (5.4,2.4) to[R, l=$6\ohm$, i>^=$\Icol{i_R}$] (5.4,0) -- (0,0);
+  \fill (3.4,2.4) circle (1.6pt); \fill (3.4,0) circle (1.6pt);
+  \node[pol] at (2.85,2.0) {$+$}; \node[pol] at (2.85,0.4) {$-$}; \node[font=\small, text=cvolt] at (2.8,1.2) {$v_L$};}
+%  inductor discharging through a resistor (zero input)
+\newcommand{\rlDis}{%
+  \draw (0,0) to[american current source, l=$\Io$] (0,2.2) to[ospst, l={$t = 0$}] (1.6,2.2) -- (4.0,2.2);
+  \draw (2.4,2.2) to[L, l_=$L$, i>^=$\iL$] (2.4,0);
+  \draw (4.0,2.2) to[R, l=$R$, i>^=$\Icol{i_R}$] (4.0,0) -- (0,0);
+  \fill (2.4,2.2) circle (1.6pt); \fill (2.4,0) circle (1.6pt);}
+%  i_L / I_0 = e^{-t/tau}
+\newcommand{\tauPlotL}{%
+  \tax{-0.3}{5.6}{-0.25}{1.35}{$t$}{$\iL/\Io$}
+  \draw[crv, domain=0:5.3, samples=60] plot (\x, {exp(-\x)});
+  \draw[gdash, thick, densely dashed, cvolt] (0,1) -- (1,0);
+  \foreach \k/\v in {1/0.368, 3/0.050}{\draw[gdash] (\k,0) -- (\k,{\v});}
+  \xt{1}{$\tau$} \xt{3}{$3\tau$} \xt{5}{$5\tau$} \yt{1}{$1$}
+  \node[font=\scriptsize, anchor=south west] at (1.02,0.37) {$0.37$};}
+%  zero-state: i_L = (V_s/R)(1 - e^{-t/tau})
+\newcommand{\zsrPlotL}{%
+  \tax{-0.3}{5.6}{-0.25}{1.35}{$t$}{$\iL$}
+  \draw[gdash] (0,1) -- (5.3,1);
+  \draw[crv, domain=0:5.3, samples=60] plot (\x, {1-exp(-\x)});
+  \draw[gdash] (1,0) -- (1,0.632); \xt{1}{$\tau$} \yt{1}{$V_s/R$}
+  \node[font=\scriptsize, anchor=north west] at (1.02,0.6) {$0.63\,V_s/R$};}
+%  two inductors and a switch that opens at t = 0
+\newcommand{\twoInd}{%
+  \draw (0,0) to[L, l=$3\Hy$] (0,2.2) -- (4.4,2.2) to[L, l=$6\Hy$] (4.4,0) -- (0,0);
+  \draw (2.0,2.2) to[ospst] (2.0,0); \node[font=\small] at (2.0,-0.35) {$t = 0$};
+  \fill (2.0,2.2) circle (1.6pt); \fill (2.0,0) circle (1.6pt);
+  \draw[iar] (0.45,0.8) -- (0.45,1.5); \node[font=\small, text=ccur, right] at (0.45,1.15) {$i_1$};
+  \draw[iar] (3.95,1.5) -- (3.95,0.8); \node[font=\small, text=ccur, left] at (3.95,1.15) {$i_2$};}
+%-------------------- Lecture 19 macros: first-order examples ---------------
+\providecommand{\kohm}{\,\mathrm{k}\Omega}
+\providecommand{\uF}{\,\mu\mathrm{F}}
+\providecommand{\vin}{\Vcol{v_{\mathrm{in}}}}
+\providecommand{\vo}{\Vcol{v_o}}
+\tikzset{oa/.style={op amp, fill=metulight, thick}}
+%  RC: a source is connected by a switch (Example 19.1)
+\newcommand{\rcOn}{%
+  \draw (0,2.4) to[american voltage source, l_=$12\V$] (0,0);
+  \draw (0,2.4) to[cspst, l={$t = 0$}] (1.3,2.4) to[R, l=$6\ohm$, i>^=$\Icol{i}$] (3.3,2.4) -- (5.0,2.4);
+  \draw (3.3,2.4) to[R, l_=$3\ohm$] (3.3,0);
+  \draw (5.0,2.4) to[C, l=$\tfrac12\F$] (5.0,0) -- (0,0);
+  \fill (3.3,2.4) circle (1.6pt); \fill (3.3,0) circle (1.6pt);
+  \node[pol] at (4.45,2.0) {$+$}; \node[pol] at (4.45,0.4) {$-$}; \node[font=\small, text=cvolt] at (4.45,1.2) {$v_C$};}
+%  RC: a resistor is switched in parallel (Example 19.2)
+\newcommand{\rcPlus}{%
+  \draw (0,0) to[american current source, l=$3\A$] (0,2.4) -- (5.2,2.4);
+  \draw (1.7,2.4) to[R, l_=$2\ohm$] (1.7,0);
+  \draw (3.4,2.4) to[C, l=$1\F$] (3.4,0);
+  \draw (5.2,2.4) to[cspst, l={$t = 0$}] (5.2,1.3) to[R, l=$2\ohm$, i>^=$\Icol{i_x}$] (5.2,0) -- (0,0);
+  \foreach \x in {1.7,3.4}{\fill (\x,2.4) circle (1.6pt); \fill (\x,0) circle (1.6pt);}
+  \node[pol] at (2.85,2.0) {$+$}; \node[pol] at (2.85,0.4) {$-$}; \node[font=\small, text=cvolt] at (2.85,1.2) {$v_C$};}
+%  RL: a source is connected by a switch (Example 19.3)
+\newcommand{\rlOn}{%
+  \draw (0,2.4) to[american voltage source, l_=$12\V$] (0,0);
+  \draw (0,2.4) to[cspst, l={$t = 0$}] (1.3,2.4) to[R, l=$6\ohm$] (3.3,2.4) -- (5.0,2.4);
+  \draw (3.3,2.4) to[R, l_=$3\ohm$, i>^=$\Icol{i_2}$] (3.3,0);
+  \draw (5.0,2.4) to[L, l=$1\Hy$, i>^=$\iL$] (5.0,0) -- (0,0);
+  \fill (3.3,2.4) circle (1.6pt); \fill (3.3,0) circle (1.6pt);
+  \node[pol] at (4.45,2.0) {$+$}; \node[pol] at (4.45,0.4) {$-$}; \node[font=\small, text=cvolt] at (4.45,1.2) {$v_L$};}
+%  op-amp integrator: #1 = with (1) or without (0) a feedback resistor
+\newcommand{\oaInt}[1]{%
+  \node[oa] (A) at (0,0) {};
+  \draw (A.-) -- ++(-0.5,0) coordinate (n) to[R, l_=$R_1$] ++(-2.2,0) coordinate (s);
+  \draw (s) to[american voltage source, l_=$\vin$] ($(s)+(0,-2.0)$) node[ground] {};
+  \draw (n) -- ++(0,1.2) coordinate (f) to[C, l=$C$] (f -| A.out) -- (A.out);
+  \ifnum#1=1
+    \draw (f) -- ++(0,1.3) coordinate (g) to[R, l=$R_f$] (g -| A.out) -- (f -| A.out);
+    \fill (f) circle (1.6pt); \fill (f -| A.out) circle (1.6pt);
+  \fi
+  \node[pol] at ($(f)+(0.35,0.35)$) {$+$}; \node[pol] at ($(f -| A.out)+(-0.35,0.35)$) {$-$};
+  \node[font=\small, text=cvolt] at ($(f)!0.5!(f -| A.out)+(0,-0.62)$) {$v_C$};
+  \draw (A.+) -- ++(-0.4,0) node[ground] {};
+  \draw (A.out) -- ++(0.8,0) node[ocirc] {} node[right, font=\small, text=cvolt] {$v_o$};
+  \fill (n) circle (1.6pt); \fill (A.out) circle (1.6pt);}
+%  diode charging a capacitor (Example 19.7)
+\newcommand{\dRC}{%
+  \draw (0,2.4) to[american voltage source, l_=$\Vcol{v_s}$] (0,0);
+  \draw (0,2.4) to[R, l=$1\ohm$] (1.9,2.4) to[D, l=$D$, i>^=$\Icol{i_D}$] (3.6,2.4) -- (5.2,2.4);
+  \draw (3.6,2.4) to[C, l_=$1\F$] (3.6,0);
+  \draw (5.2,2.4) to[R, l=$4\ohm$] (5.2,0) -- (0,0);
+  \fill (3.6,2.4) circle (1.6pt); \fill (3.6,0) circle (1.6pt);
+  \node[pol] at (4.3,2.0) {$+$}; \node[pol] at (4.3,0.4) {$-$}; \node[font=\small, text=cvolt] at (4.35,1.2) {$v_C$};}
+%  free-wheeling diode across a coil (Example 19.8)
+\newcommand{\flyback}{%
+  \draw (0,2.6) to[american voltage source, l_=$12\V$] (0,0);
+  \draw (0,2.6) to[ospst, l={$t = 0$}] (1.6,2.6) -- (4.4,2.6);
+  \draw (2.6,0) to[D, l=$D$, i>_=$\Icol{i_D}$] (2.6,2.6);
+  \draw (4.4,2.6) to[R, l=$4\ohm$] (4.4,1.3) to[L, l=$2\Hy$, i>^=$\iL$] (4.4,0) -- (0,0);
+  \fill (2.6,2.6) circle (1.6pt); \fill (2.6,0) circle (1.6pt);}
+%  ---------- plots ----------
+%  pulse response of an RL circuit (Example 19.4)
+\newcommand{\pulseRL}{%
+  \tax{-0.6}{5.4}{-0.25}{2.5}{$t$}{$\iL$}
+  \draw[gdash] (0,2) -- (1.6,2);
+  \draw[crv] (-0.5,0) -- (0,0); \draw[crv, domain=0:1, samples=40] plot (\x, {2*(1-exp(-\x))});
+  \draw[crv, domain=1:5.1, samples=60] plot (\x, {1.264*exp(-(\x-1))});
+  \draw[gdash] (1,0) -- (1,1.264); \xt{1}{$1$} \xt{2}{$2$} \xt{3}{$3$}
+  \yt{2}{$2$} \yt{1.264}{$1.26$}}
+%  integrator output: ramp into saturation (Example 19.5)
+\newcommand{\intPlot}{%
+  \tax{-0.6}{3.2}{-2.6}{0.5}{$t$ (s)}{$\vo$ (V)}
+  \draw[crv] (-0.5,0) -- (0,0) -- (1.0,-2.0) -- (2.9,-2.0);
+  \draw[gdash] (1,0) -- (1,-2); \xtu{1}{$1$} \yt{-2}{$-10$}
+  \node[font=\scriptsize, anchor=north west] at (1.1,-2.05) {$-$sat};}
+%  diode RC: fast charge, slow discharge (Example 19.7)
+\newcommand{\dRCPlot}{%
+  \tax{-0.6}{6.4}{-0.25}{2.3}{$t$}{$\vC$}
+  \draw[gdash] (0,1.6) -- (2.2,1.6);
+  \draw[crv] (-0.5,0) -- (0,0); \draw[crv, domain=0:1, samples=40] plot (\x, {1.6*(1-exp(-\x*2/0.8))});
+  \draw[crv, domain=1:6.1, samples=60] plot (\x, {1.468*exp(-(\x-1)*2/4)});
+  \draw[gdash] (1,0) -- (1,1.468); \xt{1}{$2$} \xt{3}{$6$} \xt{5}{$10$}
+  \yt{1.6}{$8$} \node[font=\scriptsize, anchor=south west] at (1.05,1.47) {$7.34$};}
+\title{Lecture 20: First-Order Circuits --- Examples}
+\subtitle{EE201 -- Circuit Theory I}
+\author{M. Mert Ankaral{\i}}
+\institute{\small Department of Electrical and Electronics Engineering\\
+           Middle East Technical University}
+\date{}
+
+%  Roadmap icons (1-5)
+\newcommand{\rmicon}[1]{%
+  \ifcase#1\or
+    \draw[-{Stealth[length=2mm]}] (-1.4,0) -- (1.8,0); \draw[-{Stealth[length=2mm]}] (-1.2,-0.3) -- (-1.2,1.7);
+    \draw[metured, very thick, domain=0:2.8, samples=40] plot ({-1.2+\x}, {1.3*exp(-1.3*\x)});
+  \or
+    \draw (-1.2,-1.1) to[R] (-1.2,1.1) -- (1.2,1.1) to[C] (1.2,-1.1) -- (-1.2,-1.1);
+  \or
+    \draw (-1.2,-1.1) to[R] (-1.2,1.1) -- (1.2,1.1) to[L] (1.2,-1.1) -- (-1.2,-1.1);
+  \or
+    \node[op amp, fill=metulight, thick, scale=0.9] (A) at (0,-0.2) {};
+    \draw (A.-) -- ++(-0.3,0) -- ++(0,1.1) to[C] ++(2.0,0) -- ++(0,-1.4) -- (A.out);
+  \or
+    \draw (-1.6,0.6) to[D] (0.2,0.6) -- (1.2,0.6) to[C] (1.2,-1.1);
+  \fi}
+%  Stops 1-5: one stop per station
+\newcommand{\rmst}[1]{#1}
+\newcommand{\rmstation}[4]{%
+  \ifnum#1<\rmS\relax
+    \node[circle, fill=cpow, text=white, inner sep=0pt, minimum size=5.4mm, font=\scriptsize\bfseries] at (#2,0) {\checkmark};
+    \node[text=black!40, font=\footnotesize\bfseries, align=center, anchor=south, inner sep=1pt] at (#2,0.36) {#3};
+  \else\ifnum#1=\rmS\relax
+    \node[circle, fill=metured, text=white, inner sep=0pt, minimum size=6.2mm, font=\small\bfseries] at (#2,0) {#1};
+    \node[text=metured, font=\footnotesize\bfseries, align=center, anchor=south, inner sep=1pt] at (#2,0.36) {#3};
+  \else
+    \node[circle, draw=metugray, fill=white, text=metugray, inner sep=0pt, minimum size=5.4mm, font=\scriptsize\bfseries] at (#2,0) {#1};
+    \node[font=\footnotesize\bfseries, align=center, anchor=south, inner sep=1pt] at (#2,0.36) {#3};
+  \fi\fi
+  \begin{scope}[shift={(#2,1.75)}, scale=0.34, transform shape]
+    \ifnum#1>\rmS\relax\begin{scope}[opacity=0.5]\rmicon{#4}\end{scope}\else\rmicon{#4}\fi
+  \end{scope}}
+%  #1 first stop, #2 last stop covered by this item, #3 x, #4 y, #5 text
+\newcommand{\rmsub}[5]{%
+  \ifnum#2<\rmcur\relax
+    \node[text width=2.6cm, align=center, font=\scriptsize, text=black!40] at (#3,#4) {#5\ \textcolor{cpow}{\checkmark}};
+  \else\ifnum#1>\rmcur\relax
+    \node[text width=2.6cm, align=center, font=\scriptsize] at (#3,#4) {#5};
+  \else
+    \node[text width=2.6cm, align=center, font=\scriptsize\bfseries, text=metured,
+          draw=metured, rounded corners=2pt, inner sep=2pt] at (#3,#4) {#5};
+  \fi\fi}
+\newcommand{\roadmapframe}[1]{%
+  \begin{frame}{Roadmap}
+    \def\rmcur{#1}\edef\rmS{\rmst{#1}}%
+    \vfill
+    \centering
+    \begin{tikzpicture}
+      \draw[metugray!45, line width=3pt, -{Stealth[length=2.6mm, width=3.2mm]}] (0,0) -- (13.4,0);
+      \rmstation{1}{1.20}{The\\ method}{1}
+      \rmstation{2}{4.00}{RC\\ circuits}{2}
+      \rmstation{3}{6.80}{RL\\ circuits}{3}
+      \rmstation{4}{9.60}{Op-amp\\ circuits}{4}
+      \rmstation{5}{12.40}{Diode\\ circuits}{5}
+      \rmsub{1}{1}{1.20}{-0.8}{$0^-$, $0^+$, $\infty$, $\tau$}
+      \rmsub{2}{2}{4.00}{-0.8}{source switched on}
+      \rmsub{2}{2}{4.00}{-1.6}{resistor switched in}
+      \rmsub{3}{3}{6.80}{-0.8}{source switched on}
+      \rmsub{3}{3}{6.80}{-1.6}{pulse input}
+      \rmsub{4}{4}{9.60}{-0.8}{integrator}
+      \rmsub{4}{4}{9.60}{-1.6}{leaky integrator}
+      \rmsub{5}{5}{12.40}{-0.8}{charge and hold}
+      \rmsub{5}{5}{12.40}{-1.6}{free-wheeling diode}
+    \end{tikzpicture}
+    \vfill
+    \mbox{}
+    \vfill
+  \end{frame}}
+\newcommand{\qbox}[1]{\begin{tikzpicture}\node[draw=metured, thick, fill=metured!5, rounded corners=3pt, inner sep=5pt] {#1};\end{tikzpicture}}
+\begin{document}
+
+%--------------------------------------------------------------
+\begin{frame}[plain]
+  \titlepage
+  \vspace{-1.2em}
+  \begin{center}\scriptsize\color{metugray}
+    \Icol{$\blacksquare$}~current \quad \Vcol{$\blacksquare$}~voltage \quad
+    \Pcol{$\blacksquare$}~energy \quad \textcolor{metured}{$\blacksquare$}~waveform
+  \end{center}
+\end{frame}
+
+%--------------------------------------------------------------
+\begin{frame}{Motivation: one method, many circuits}
+  \vfill
+  \begin{itemize}\itemsep8pt
+    \item RC and RL circuits: solved step by step earlier
+    \item Today: worked examples with \textbf{one method}
+    \item RC, RL, op-amp and diode circuits
+  \end{itemize}
+  \vfill
+  \centering
+  \begin{tikzpicture}[scale=0.62, transform shape]
+    \begin{scope}[xshift=0cm]\rmicon{2}\end{scope}
+    \begin{scope}[xshift=5.5cm]\rmicon{3}\end{scope}
+    \begin{scope}[xshift=11cm]\rmicon{4}\end{scope}
+    \begin{scope}[xshift=16.5cm]\rmicon{5}\end{scope}
+  \end{tikzpicture}
+  \vfill
+\end{frame}
+
+%==============================================================
+\roadmapframe{1}
+
+%--------------------------------------------------------------
+\begin{frame}{The method}
+  One capacitor (or inductor), resistors, constant sources: \emph{every} variable $x(t)$ has the
+  same form\\[8pt]
+  \centering
+  \qbox{$x(t) = x(\infty) + \big[x(0^+) - x(\infty)\big]\,e^{-t/\tau}$ \quad $(t > 0)$}\\[10pt]
+  \raggedright
+  \begin{enumerate}\itemsep5pt
+    \item<2-> \textbf{$0^-$}: DC (C open, L short) $\Rightarrow$ $v_C(0^-)$, $i_L(0^-)$
+    \item<3-> \textbf{$0^+$}: $v_C$, $i_L$ continuous; C $\to$ voltage source, L $\to$ current source $\Rightarrow$ $x(0^+)$
+    \item<4-> \textbf{$\infty$}: DC again $\Rightarrow$ $x(\infty)$
+    \item<5-> \textbf{$\tau$} $= R_{eq}C$ or $L/R_{eq}$: $R_{eq}$ seen by the element, sources off
+  \end{enumerate}
+  \vfill
+  \onslide<6->{\small Other variables may jump at $t = 0$: \ $x(0^+) \neq x(0^-)$ in general.\\
+    A second switching at $t_1$: restart with $t - t_1$.}
+\end{frame}
+
+%==============================================================
+\roadmapframe{2}
+
+%--------------------------------------------------------------
+\begin{frame}{Example 20.1: a source is switched on}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.85]\rcOn\end{tikzpicture}\\[6pt]
+      \small $\vC(0^-) = 0$; \ $\vC(t)$, $\Icol{i}(t)$?
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \onslide<2->{\textbf{$0^+$}: $C$ = short, shorts $3\ohm$\\
+        $\vC(0^+) = 0$, \ $\Icol{i}(0^+) = 12/6 = 2\A$\\[6pt]}
+      \onslide<3->{\textbf{$\infty$}: $C$ open\\
+        $\Icol{i}(\infty) = 12/9 = \tfrac43\A$, \ $\vC(\infty) = 4\V$\\[6pt]}
+      \onslide<4->{\textbf{$\tau$}: $R_{eq} = 6 \parallel 3 = 2\ohm$, \ $\tau = 1\,\mathrm{s}$\\[8pt]}
+      \onslide<5->{\qbox{$\vC(t) = 4\big(1 - e^{-t}\big)\V$}\\[4pt]
+        \qbox{$\Icol{i}(t) = \tfrac43 + \tfrac23\,e^{-t}\A$}}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%--------------------------------------------------------------
+\begin{frame}{Example 20.2: a resistor is switched in}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.85]\rcPlus\end{tikzpicture}\\[6pt]
+      \small open for a long time, closes at $t = 0$\\
+      $\vC(t)$, $\Icol{i_x}(t)$?
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \onslide<2->{\textbf{$0^-$}: $C$ open: \ $\vC(0^-) = 3 \cdot 2 = 6\V$, \ $\Icol{i_x} = 0$\\[6pt]}
+      \onslide<3->{\textbf{$0^+$}: $\vC(0^+) = 6\V$\\
+        $\Icol{i_x}(0^+) = 6/2 = 3\A$ \ \alert{(jumps)}\\[6pt]}
+      \onslide<4->{\textbf{$\infty$}: $2 \parallel 2 = 1\ohm$: \ $\vC(\infty) = 3\V$, \ $\Icol{i_x}(\infty) = 1.5\A$\\[6pt]}
+      \onslide<5->{\textbf{$\tau$} $= 1 \cdot 1 = 1\,\mathrm{s}$\\[8pt]}
+      \onslide<6->{\qbox{$\vC(t) = 3 + 3e^{-t}\V$}\\[4pt]
+        \qbox{$\Icol{i_x}(t) = 1.5 + 1.5\,e^{-t}\A$}}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%==============================================================
+\roadmapframe{3}
+
+%--------------------------------------------------------------
+\begin{frame}{Example 20.3: a source is switched on}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.85]\rlOn\end{tikzpicture}\\[6pt]
+      \small $\iL(0^-) = 0$; \ $\iL(t)$, $\vL(t)$, $\Icol{i_2}(t)$?
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \onslide<2->{\textbf{$0^+$}: $L$ open, $\iL(0^+) = 0$\\
+        $\vL(0^+) = 12 \cdot \tfrac{3}{9} = 4\V$, \ $\Icol{i_2}(0^+) = \tfrac43\A$\\[6pt]}
+      \onslide<3->{\textbf{$\infty$}: $L$ short, shorts $3\ohm$\\
+        $\iL(\infty) = 12/6 = 2\A$, \ $\vL = \Icol{i_2} = 0$\\[6pt]}
+      \onslide<4->{\textbf{$\tau$}: $R_{eq} = 6 \parallel 3 = 2\ohm$, \ $\tau = \tfrac12\,\mathrm{s}$\\[8pt]}
+      \onslide<5->{\qbox{$\iL(t) = 2\big(1 - e^{-2t}\big)\A$}\\[4pt]
+        $\vL(t) = 4e^{-2t}\V$, \ $\Icol{i_2}(t) = \tfrac43 e^{-2t}\A$}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%--------------------------------------------------------------
+\begin{frame}{Example 20.4: a pulse input}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.44\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.8]\rlSer{$\Vcol{v_s}$}{$5\ohm$}{$5\Hy$}\end{tikzpicture}\\[4pt]
+      \small $v_s = 10\big[u(t) - u(t - 1)\big]$ V, \ $\iL(0^-) = 0$\\[6pt]
+      \onslide<4->{\begin{tikzpicture}[x=0.65cm,y=0.65cm]\pulseRL\end{tikzpicture}}
+    \end{column}
+    \begin{column}{0.54\textwidth}
+      \onslide<2->{$\tau = L/R = 1\,\mathrm{s}$ in both intervals\\[8pt]}
+      \onslide<3->{\textbf{$0 < t < 1$}: $\iL(0^+) = 0$, final value $2\A$\\[2pt]
+        $\iL(t) = 2\big(1 - e^{-t}\big)\A$, \ $\iL(1) \approx 1.26\A$\\[8pt]}
+      \onslide<4->{\textbf{$t > 1$}: restart at $t_1 = 1$, final value $0$\\[2pt]
+        \qbox{$\iL(t) = 1.26\,e^{-(t - 1)}\A$}\\[8pt]
+        \small The pulse is shorter than $5\tau$: $\iL$ never reaches $2\A$.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%==============================================================
+\roadmapframe{4}
+
+%--------------------------------------------------------------
+\begin{frame}{Example 20.5: the integrator}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.5\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.75]\oaInt{0}\end{tikzpicture}\\[4pt]
+      \small $\vC(0^-) = 0$; \ find $\vo(t)$
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \onslide<2->{Linear region: $v_- = v_+ = 0$\\[4pt]
+        current $\vin/R_1$ flows into $C$\\[6pt]}
+      \onslide<3->{$C\dfrac{d\vC}{dt} = \dfrac{\vin}{R_1}$, \quad $\vC = -\vo$\\[8pt]}
+      \onslide<4->{\qbox{$\vo(t) = \vo(0) - \dfrac{1}{R_1C}\displaystyle\int_0^t \vin\,d\lambda$}\\[6pt]
+        \small The output integrates the input.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%--------------------------------------------------------------
+\begin{frame}{Example 20.5: a step input}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.5\textwidth}
+      $R_1 = 10\kohm$, $C = 10\uF$, $\vin = u(t)$ V\\
+      supplies $\pm 10\V$\\[10pt]
+      \onslide<2->{$R_1C = 0.1\,\mathrm{s}$, \ $\vo(0) = 0$\\[4pt]
+        $\vo(t) = -\dfrac{1}{0.1}\displaystyle\int_0^t 1\,d\lambda = -10\,t\V$\\[8pt]}
+      \onslide<3->{$t = 1\,\mathrm{s}$: $\vo = -10\V$, \ \textbf{$-$sat} afterwards\\[8pt]}
+      \onslide<4->{\small No resistor in the feedback: no $\tau$, no final value.\\
+        A constant input always saturates the ideal integrator.}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \centering
+      \onslide<2->{\begin{tikzpicture}[x=1.1cm,y=0.9cm]\intPlot\end{tikzpicture}}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%--------------------------------------------------------------
+\begin{frame}{Example 20.6: a leaky integrator}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.7]\oaInt{1}\end{tikzpicture}\\[4pt]
+      \small $R_1 = 10\kohm$, $R_f = 20\kohm$, $C = 50\uF$\\
+      $\vC(0^-) = 0$, \ $\vin = u(t)$ V
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \onslide<2->{KCL at $v_- = 0$:\\[2pt]
+        $\dfrac{\vin}{R_1} + \dfrac{\vo}{R_f} + C\dfrac{d\vo}{dt} = 0$\\[6pt]}
+      \onslide<3->{$R_fC\dfrac{d\vo}{dt} + \vo = -\dfrac{R_f}{R_1}\vin$, \ $\tau = R_fC = 1\,\mathrm{s}$\\[6pt]}
+      \onslide<4->{$\vo(0^+) = 0$, \ $\vo(\infty) = -\dfrac{R_f}{R_1} = -2\V$\\[6pt]
+        \qbox{$\vo(t) = -2\big(1 - e^{-t}\big)\V$}\\[6pt]}
+      \onslide<5->{\small $t \ll \tau$: integrator ramp $-2t$; \ $t \gg \tau$: amplifier gain $-2$}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%==============================================================
+\roadmapframe{5}
+
+%--------------------------------------------------------------
+\begin{frame}{Example 20.7: fast charge, slow discharge}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.85]\dRC\end{tikzpicture}\\[4pt]
+      \small ideal diode, \ $\vC(0^-) = 0$\\
+      $v_s = 10\big[u(t) - u(t - 2)\big]$ V\\[6pt]
+      \onslide<4->{\begin{tikzpicture}[x=0.55cm,y=0.75cm]\dRCPlot\end{tikzpicture}}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \onslide<2->{\textbf{$0 < t < 2$}: assume ON (short)\\[2pt]
+        $\vC(\infty) = 10 \cdot \tfrac45 = 8\V$, \ $\tau_1 = (1 \parallel 4) \cdot 1 = 0.8\,\mathrm{s}$\\[2pt]
+        $\vC = 8\big(1 - e^{-t/0.8}\big)$, \ $\vC(2) \approx 7.34\V$\\[2pt]
+        check: $\Icol{i_D} = 10 - \vC > 0$ \ \checkmark\\[8pt]}
+      \onslide<3->{\textbf{$t > 2$}: $v_s = 0$, \ $v_D = -\vC < 0$: OFF\\[2pt]
+        discharge through $4\ohm$ only: $\tau_2 = 4\,\mathrm{s}$\\[2pt]
+        \qbox{$\vC(t) = 7.34\,e^{-(t - 2)/4}\V$}\\[6pt]}
+      \onslide<4->{\small Charges fast, holds the voltage: rectifier filter, peak detector.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%--------------------------------------------------------------
+\begin{frame}{Example 20.8: a free-wheeling diode}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.85]\flyback\end{tikzpicture}\\[4pt]
+      \small coil: $2\Hy$, $4\ohm$; ideal diode\\
+      closed for a long time, opens at $t = 0$
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \onslide<2->{\textbf{$0^-$}: $L$ short, $\iL(0^-) = 12/4 = 3\A$\\
+        diode: cathode at $12\V$, OFF \checkmark\\[8pt]}
+      \onslide<3->{\textbf{$t > 0$}: $\iL$ is continuous, $3\A$ must flow\\
+        only path: up through the diode, ON\\[4pt]
+        $\tau = L/R = 0.5\,\mathrm{s}$: \ \qbox{$\iL = \Icol{i_D} = 3e^{-2t}\A$}\\[8pt]}
+      \onslide<4->{Without the diode: $\iL$ forced to $0$, an impulse of voltage, a \alert{spark}.\\[2pt]
+        \small With the diode the switch sees only $12\V$ (relays, motors).}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%--------------------------------------------------------------
+\begin{frame}{Summary}
+  \small
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabular}{@{}p{0.24\textwidth}p{0.7\textwidth}@{}}
+    \toprule
+    method & $x(t) = x(\infty) + [x(0^+) - x(\infty)]\,e^{-t/\tau}$; find $0^-$, $0^+$, $\infty$, $\tau$\\
+    time constant & $\tau = R_{eq}C$ or $L/R_{eq}$, sources off\\
+    other variables & may jump at $t = 0$: use the $0^+$ circuit\\
+    several switchings & restart at $t_1$ with $t - t_1$\\
+    integrator & $\vo = -\frac{1}{R_1C}\int \vin$; saturates for a step\\
+    leaky integrator & $\tau = R_fC$, final value $-\frac{R_f}{R_1}\vin$\\
+    diode circuits & one first-order circuit per diode state; check the state\\
+    free-wheeling diode & a path for $\iL$: no spark\\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+\end{document}

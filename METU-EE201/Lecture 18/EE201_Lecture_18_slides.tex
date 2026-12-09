@@ -350,6 +350,50 @@
   \node[pol] at (0.45,1.55) {$+$}; \node[pol] at (1.35,1.55) {$-$}; \node[font=\small, text=cvolt] at (0.9,1.55) {$v_1$};
   \node[pol] at (2.25,1.55) {$+$}; \node[pol] at (3.15,1.55) {$-$}; \node[font=\small, text=cvolt] at (2.7,1.55) {$v_2$};
   \node[pol] at (-0.3,1.7) {$+$}; \node[pol] at (-0.3,0.3) {$-$}; \node[font=\small, text=cvolt] at (-0.35,1) {$v$};}
+%  a switch opens in series with an inductor
+\newcommand{\swSerL}{%
+  \draw (0,2.2) to[american voltage source, l_=$V_s$] (0,0);
+  \draw (0,2.2) to[R, l=$R$] (1.7,2.2) to[ospst, l={$t = 0$}] (3.2,2.2) to[L, l=$L$, i>^=$\iL$] (3.2,0) -- (0,0);}
+%  ---------- the 0+ test: colours, styles, flowchart ----------
+\definecolor{tok}{RGB}{0,114,178}
+\definecolor{tbad}{RGB}{213,94,0}
+\tikzset{
+  lok/.style={draw=tok, line width=1.6pt, rounded corners=5pt, -{Stealth[length=2.6mm]}},
+  lbad/.style={draw=tbad, line width=1.6pt, dashed, rounded corners=5pt},
+  nbad/.style={circle, draw=tbad, line width=1.4pt, dashed, minimum size=8mm},
+  fbox/.style={draw=metugray, thick, rounded corners=3pt, fill=metulight, align=center, inner sep=5pt, font=\small},
+  fq/.style={draw=metured, thick, fill=metured!6, align=center, inner sep=5pt, font=\small},
+  fok/.style={draw=tok, thick, rounded corners=3pt, fill=tok!8, align=center, inner sep=5pt, font=\small},
+  fbad/.style={draw=tbad, thick, dashed, rounded corners=3pt, fill=tbad!8, align=center, inner sep=5pt, font=\small},
+  farr/.style={-{Stealth[length=2.4mm]}, thick, metugray}}
+\newcommand{\okm}{\textcolor{tok}{\ \checkmark}}
+\newcommand{\badm}{\textcolor{tbad}{\ $\boldsymbol{\times}$}}
+%  #1 element word, #2 source word, #3 law, #4 yes text, #5 no text, #6 box width
+\newcommand{\testFlow}[6]{%
+  \node[fbox, text width=#6] (s1) at (0,0) {At $t = 0^+$: replace each #1\\ by a #2 source of its $0^-$ value};
+  \node[fq, text width=#6] (s2) at (0,-2.0) {Can #3 be satisfied\\ in the new circuit?};
+  \node[fok, text width=#6] (y) at (-3.9,-3.9) {#4};
+  \node[fbad, text width=#6] (n) at (3.9,-3.9) {#5};
+  \draw[farr] (s1) -- (s2);
+  \draw[farr] (s2.west) -| node[pos=0.25, above, font=\small\bfseries, text=tok] {yes} (y.north);
+  \draw[farr] (s2.east) -| node[pos=0.25, above, font=\small\bfseries, text=tbad] {no} (n.north);}
+%  0+ circuits for the inductor cases: L replaced by a source i_L(0-)
+\newcommand{\zpLa}{%
+  \draw (0,2.2) to[american current source, l_=$\Io$] (0,0);
+  \draw (0,2.2) -- (2.2,2.2) to[R, l=$R$] (2.2,0) -- (0,0);
+  \draw[lok] (0.6,1.8) -- (1.8,1.8) -- (1.8,0.4) -- (0.6,0.4) -- (0.6,1.5);
+  \node[font=\footnotesize, text=tok, align=center] at (1.2,1.1) {$\Io$\\ in $R$\\ \checkmark};}
+\newcommand{\zpLb}{%
+  \draw (0,2.2) to[american voltage source, l_=$V_s$] (0,0);
+  \draw (0,2.2) to[R, l=$R$] (1.6,2.2) -- (1.9,2.2) node[ocirc] {};
+  \draw (2.5,2.2) node[ocirc] {} -- (3.2,2.2) to[american current source, l=$\frac{V_s}{R}$] (3.2,0) -- (0,0);
+  \node[nbad] at (2.8,2.2) {};
+  \node[font=\footnotesize, text=tbad, anchor=south] at (2.8,2.6) {$\tfrac{V_s}{R}$ into an open? $\boldsymbol{\times}$};}
+\newcommand{\zpLc}{%
+  \draw (0,0) to[american current source, l=$3\A$] (0,2.2) -- (3.0,2.2);
+  \draw (3.0,2.2) to[american current source, l=$0\A$] (3.0,0) -- (0,0);
+  \node[nbad] at (1.5,2.2) {};
+  \node[font=\footnotesize, text=tbad, anchor=south] at (1.5,2.6) {in $3$, out $0$ ? $\boldsymbol{\times}$};}
 \title{Lecture 18: Inductors}
 \subtitle{EE201 -- Circuit Theory I}
 \author{M. Mert Ankaral{\i}}
@@ -410,24 +454,21 @@
     \centering
     \begin{tikzpicture}
       \draw[metugray!45, line width=3pt, -{Stealth[length=2.6mm, width=3.2mm]}] (0,0) -- (13.4,0);
-      \rmstation{1}{1.20}{The\\ inductor}{1}
-      \rmstation{2}{4.00}{Series,\\ parallel}{4}
-      \rmstation{3}{6.80}{RL\\ circuits}{5}
-      \rmstation{4}{9.60}{From $0^-$\\ to $0^+$}{2}
-      \rmstation{5}{12.40}{Forced\\ jumps}{6}
-      \rmsub{1}{1}{1.20}{-0.8}{$v = L\,di/dt$}
-      \rmsub{1}{1}{1.20}{-1.6}{energy}
-      \rmsub{1}{1}{1.20}{-2.4}{duality}
-      \rmsub{2}{2}{4.00}{-0.8}{$L_{eq}$}
-      \rmsub{2}{2}{4.00}{-1.6}{voltage division}
-      \rmsub{3}{3}{6.80}{-0.8}{zero-input, $\tau = L/R$}
-      \rmsub{3}{3}{6.80}{-1.6}{zero-state}
-      \rmsub{3}{3}{6.80}{-2.4}{complete response}
-      \rmsub{4}{4}{9.60}{-0.8}{continuity of $\iL$}
-      \rmsub{4}{4}{9.60}{-1.6}{impulse sources}
-      \rmsub{4}{4}{9.60}{-2.4}{initial conditions}
-      \rmsub{5}{5}{12.40}{-0.8}{current division}
-      \rmsub{5}{5}{12.40}{-1.6}{two inductors}
+      \rmstation{1}{1.50}{The\\ inductor}{1}
+      \rmstation{2}{5.10}{Series,\\ parallel}{4}
+      \rmstation{3}{8.70}{From $0^-$\\ to $0^+$}{2}
+      \rmstation{4}{12.30}{Forced\\ jumps}{6}
+      \rmsub{1}{1}{1.50}{-0.8}{$v = L\,di/dt$}
+      \rmsub{1}{1}{1.50}{-1.6}{energy}
+      \rmsub{1}{1}{1.50}{-2.4}{duality}
+      \rmsub{2}{2}{5.10}{-0.8}{$L_{eq}$}
+      \rmsub{2}{2}{5.10}{-1.6}{voltage division}
+      \rmsub{3}{3}{8.70}{-0.8}{continuity of $\iL$}
+      \rmsub{3}{3}{8.70}{-1.6}{impulse sources}
+      \rmsub{3}{3}{8.70}{-2.4}{$0^-$, $0^+$, $\infty$}
+      \rmsub{3}{3}{8.70}{-3.2}{initial conditions}
+      \rmsub{4}{4}{12.30}{-0.8}{current division}
+      \rmsub{4}{4}{12.30}{-1.6}{two inductors}
     \end{tikzpicture}
     \vfill
     \mbox{}
@@ -465,7 +506,7 @@
   \vfill
   \pause
   \centering
-  \qbox{Same path as for the capacitor, with $v$ and $i$ exchanged. \ Goal: $\iL(t)$ in RL circuits}
+  \qbox{Same path as for the capacitor, with $v$ and $i$ exchanged}
   \vfill
 \end{frame}
 
@@ -513,33 +554,6 @@
 \end{frame}
 
 %--------------------------------------------------------------
-\begin{frame}{Example 18.1: voltage and energy}
-  \begin{columns}[c,onlytextwidth]
-    \begin{column}{0.55\textwidth}
-      $L = 2\Hy$, \ $\Icol{i} = r(t) - r(t - 1)\A$.\\
-      Find $\Vcol{v(t)}$ and $\Pcol{w}$ for $t \geq 1$.\\
-      What if $\Icol{i} = u(t)\A$?\\[10pt]
-      \onslide<2->{$\Vcol{v} = 2\dfrac{d}{dt}\big[r(t) - r(t - 1)\big] = 2\big[u(t) - u(t - 1)\big]\V$\\[8pt]}
-      \onslide<3->{$\Pcol{w} = \tfrac12 \cdot 2 \cdot 1^2 = 1\Jl$, \ no voltage for $t > 1$\\[8pt]}
-      \onslide<4->{\qbox{$\Icol{i} = u(t) \ \Rightarrow\ \Vcol{v} = 2\,\delta(t)\V$}\\[4pt]
-        \small A jump in $i$ needs an impulse of voltage.}
-    \end{column}
-    \begin{column}{0.43\textwidth}
-      \centering
-      \begin{tikzpicture}[x=0.9cm,y=0.75cm]
-        \tax{-0.5}{3.0}{-0.3}{1.6}{$t$}{$\Icol{i}$}
-        \draw[crv] (-0.4,0) -- (0,0) -- (1,1) -- (2.7,1); \xt{1}{$1$} \yt{1}{$1$}
-      \end{tikzpicture}\\[4pt]
-      \onslide<2->{%
-      \begin{tikzpicture}[x=0.9cm,y=0.75cm]
-        \tax{-0.5}{3.0}{-0.3}{2.6}{$t$}{$\Vcol{v}$}
-        \draw[crv] (-0.4,0) -- (0,0) -- (0,2) -- (1,2) -- (1,0) -- (2.7,0); \xt{1}{$1$} \yt{2}{$2$}
-      \end{tikzpicture}}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-%--------------------------------------------------------------
 \begin{frame}{Capacitor and inductor}
   \vfill
   \centering
@@ -552,7 +566,8 @@
     integral form & $v(t) = v(0) + \frac1C\int_0^t i\,d\lambda$ & $i(t) = i(0) + \frac1L\int_0^t v\,d\lambda$\\
     stored energy & $\tfrac12 C v^2$ & $\tfrac12 L i^2$\\
     DC steady state & open circuit & short circuit\\
-    continuous & voltage $v_C$ & current $i_L$\\
+    without an impulse & $v_C(0^+) = v_C(0^-)$ & $i_L(0^+) = i_L(0^-)$\\
+    a jump needs & an impulse of current & an impulse of voltage\\
     \bottomrule
   \end{tabular}\\[14pt]
   \pause
@@ -645,149 +660,6 @@
 \roadmapframe{3}
 
 %--------------------------------------------------------------
-\begin{frame}{Zero-input response: the RL circuit}
-  \begin{columns}[c,onlytextwidth]
-    \begin{column}{0.44\textwidth}
-      \centering
-      \begin{tikzpicture}[scale=0.8]\rlDis\end{tikzpicture}\\[4pt]
-      \small closed for a long time, opens at $t = 0$
-    \end{column}
-    \begin{column}{0.54\textwidth}
-      \onslide<2->{$0^-$: DC, $L$ = short: \ $\iL(0^-) = \Io$\\
-        $v$ bounded $\Rightarrow$ $\iL(0^+) = \Io$\\[8pt]}
-      \onslide<3->{$t > 0$: same voltage, KCL $\iL + \dfrac{\vL}{R} = 0$\\[4pt]
-        $\dfrac{L}{R}\dfrac{d\iL}{dt} + \iL = 0$\\[8pt]}
-      \onslide<4->{\qbox{$\iL(t) = \Io\,e^{-t/\tau}$, \quad $\tau = \dfrac{L}{R}$}\\[8pt]}
-      \onslide<5->{\small $\vL = -R\Io e^{-t/\tau}$ jumps; $\iL$ is continuous.\\
-        Larger $L$ or \emph{smaller} $R$: slower.}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-%--------------------------------------------------------------
-\begin{frame}{Example 18.3: zero-input response}
-  \begin{columns}[c,onlytextwidth]
-    \begin{column}{0.44\textwidth}
-      \centering
-      \begin{tikzpicture}[scale=0.8]\rlDis\end{tikzpicture}\\[6pt]
-      $L = 2\Hy$, \ $R = 4\ohm$, \ $\Io = 3\A$\\
-      $\iL(t)$, $\vL(t)$, energy in $R$?
-    \end{column}
-    \begin{column}{0.54\textwidth}
-      \onslide<2->{$\tau = L/R = 0.5\,\mathrm{s}$, \ $\iL(0^+) = 3\A$\\[8pt]}
-      \onslide<3->{\qbox{$\iL(t) = 3e^{-2t}\A$}\\[6pt]
-        $\vL(t) = -4 \cdot 3e^{-2t} = -12e^{-2t}\V$\\[10pt]}
-      \onslide<4->{$\displaystyle\int_0^\infty 4\,(3e^{-2t})^2\,dt = 9\Jl = \tfrac12 \cdot 2 \cdot 3^2$\\[4pt]
-        \small all of the stored energy}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-%--------------------------------------------------------------
-\begin{frame}{Zero-state response: constant input}
-  \begin{columns}[c,onlytextwidth]
-    \begin{column}{0.44\textwidth}
-      \centering
-      \begin{tikzpicture}[scale=0.85]\rlSer{$\Vcol{V_s\,u(t)}$}{$R$}{$L$}\end{tikzpicture}\\[4pt]
-      \small $\iL(0^-) = 0$\\[8pt]
-      \onslide<5->{\begin{tikzpicture}[x=0.75cm,y=1.5cm]\zsrPlotL\end{tikzpicture}}
-    \end{column}
-    \begin{column}{0.54\textwidth}
-      \onslide<2->{$v$ bounded $\Rightarrow$ $\iL(0^+) = 0$\\[8pt]}
-      \onslide<3->{KVL: \ $L\dfrac{d\iL}{dt} + R\,\iL = V_s$\\[8pt]}
-      \onslide<4->{$i_p = V_s/R$, \ $i_h = Ke^{-t/\tau}$, \ $K = -V_s/R$\\[8pt]}
-      \onslide<5->{\qbox{$\iL(t) = \dfrac{V_s}{R}\big(1 - e^{-t/\tau}\big)$}\\[6pt]
-        $\vL(t) = V_s\,e^{-t/\tau}$\\[6pt]
-        \small $0^+$: $L$ open, \ $\infty$: $L$ short}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-%--------------------------------------------------------------
-\begin{frame}{Example 18.4: building up the current}
-  \begin{columns}[c,onlytextwidth]
-    \begin{column}{0.44\textwidth}
-      \centering
-      \begin{tikzpicture}[scale=0.85]\rlSer{$\Vcol{6u(t)\V}$}{$2\ohm$}{$1\Hy$}\end{tikzpicture}\\[4pt]
-      \small $\iL(0^-) = 0$; \ $\iL(t)$, $\vL(t)$?
-    \end{column}
-    \begin{column}{0.54\textwidth}
-      \onslide<2->{$\tau = L/R = 0.5\,\mathrm{s}$, \ final value $6/2 = 3\A$\\[8pt]}
-      \onslide<3->{\qbox{$\iL(t) = 3\big(1 - e^{-2t}\big)\A$}\\[6pt]
-        \qbox{$\vL(t) = 6\,e^{-2t}\V$}\\[8pt]}
-      \onslide<4->{\small Check: $\vL(0^+) = 6\V$ ($L$ open), \ $\iL(\infty) = 3\A$ ($L$ short)}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-%--------------------------------------------------------------
-\begin{frame}{The complete response}
-  \vfill
-  \centering
-  \qbox{$\iL(t) = \iL(\infty) + \big[\iL(0^+) - \iL(\infty)\big]\,e^{-t/\tau}$ \quad $(t > 0)$}\\[12pt]
-  \raggedright
-  \pause
-  Three numbers:
-  \begin{enumerate}\itemsep4pt
-    \item initial value $\iL(0^+)$
-    \item final value $\iL(\infty)$: DC, inductor \textbf{short}
-    \item $\tau = L/R_{eq}$: $R_{eq}$ seen by $L$ with the sources set to zero
-  \end{enumerate}
-  \vfill
-  \pause
-  \centering
-  \small The dual of the RC result. Often the circuit is in DC before $t = 0$: $L$ is a short at $0^-$ too.
-  \vfill
-\end{frame}
-
-%--------------------------------------------------------------
-\begin{frame}{Example 18.5: a switch opens}
-  \begin{columns}[c,onlytextwidth]
-    \begin{column}{0.5\textwidth}
-      \centering
-      \begin{tikzpicture}[scale=0.75]\swRL\end{tikzpicture}\\[4pt]
-      \small closed for a long time, opens at $t = 0$\\
-      $\iL$, $\Icol{i_R}$, $\vL$ at $0^-$, $0^+$, $\infty$?
-    \end{column}
-    \begin{column}{0.48\textwidth}
-      \onslide<2->{\textbf{$0^-$}: DC, $L$ = short circuit\\[2pt]
-        $\iL = 12/2 = 6\A$, \ $\Icol{i_R} = 0$, \ $\vL = 0$\\[8pt]}
-      \onslide<3->{\textbf{$0^+$}: $\iL$ continuous, $\iL = 6\A$\\[2pt]
-        KCL: $\Icol{i_R} = -\iL = -6\A$\\[2pt]
-        $\vL = 6\,\Icol{i_R} = -36\V$ \ (jumps)\\[8pt]}
-      \onslide<4->{\textbf{$\infty$}: no source, all zero\\[2pt]
-        $54\Jl$ dissipated in the $6\ohm$}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-%--------------------------------------------------------------
-\begin{frame}{Example 18.5: for $t > 0$}
-  \begin{columns}[c,onlytextwidth]
-    \begin{column}{0.42\textwidth}
-      $\iL(0^+) = 6\A$, \ $\iL(\infty) = 0$\\[4pt]
-      $R_{eq} = 6\ohm$: \ $\tau = \dfrac{3}{6} = 0.5\,\mathrm{s}$\\[10pt]
-      \qbox{$\iL(t) = 6\,e^{-2t}\A$}\\[6pt]
-      \qbox{$\vL(t) = -36\,e^{-2t}\V$}
-    \end{column}
-    \begin{column}{0.56\textwidth}
-      \centering
-      \begin{tikzpicture}[x=0.8cm,y=0.25cm]
-        \tax{-1.6}{4.6}{-0.6}{8.2}{$t$}{$\iL$ (A)}
-        \draw[crv] (-1.4,6) -- (0,6); \draw[crv, domain=0:4.2, samples=50] plot (\x, {6*exp(-2*\x)});
-        \yt{6}{$6$} \xt{0.5}{$0.5$}
-      \end{tikzpicture}\\[6pt]
-      \begin{tikzpicture}[x=0.8cm,y=0.05cm]
-        \tax{-1.6}{4.6}{-42}{8}{$t$}{$\vL$ (V)}
-        \draw[crv] (-1.4,0) -- (0,0); \draw[crv, domain=0:4.2, samples=50] plot (\x, {-36*exp(-2*\x)});
-        \ytr{-36}{$-36$} \xtu{0.5}{$0.5$}
-      \end{tikzpicture}
-    \end{column}
-  \end{columns}
-\end{frame}
-\roadmapframe{4}
-
-%--------------------------------------------------------------
 \begin{frame}{From $0^-$ to $0^+$: is $\iL$ continuous?}
   \vfill
   \begin{itemize}\itemsep10pt
@@ -806,57 +678,111 @@
 \end{frame}
 
 %--------------------------------------------------------------
-\begin{frame}{Example 18.6: a step voltage source}
+%--------------------------------------------------------------
+\begin{frame}{Switches: when can $\iL$ jump?}
+  \begin{columns}[t,onlytextwidth]
+    \begin{column}{0.32\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.55]\rlDis\end{tikzpicture}\\[2pt]
+      \small (a) $\iL(0^-) = \Io$\\[6pt]
+      \onslide<2->{\textcolor{metugray}{\footnotesize at $t = 0^+$:}\\[2pt]
+      \begin{tikzpicture}[scale=0.68, transform shape]\zpLa\end{tikzpicture}\\[2pt]
+      \small $\Io$ flows in $R$\okm\\ \alert{no jump}}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.55]\swSerL\end{tikzpicture}\\[2pt]
+      \small (b) $\iL(0^-) = V_s/R$\\[6pt]
+      \onslide<2->{\textcolor{metugray}{\footnotesize at $t = 0^+$:}\\[2pt]
+      \begin{tikzpicture}[scale=0.68, transform shape]\zpLb\end{tikzpicture}\\[2pt]
+      \small nowhere to go\badm\\ \alert{jump} to $0$ (spark)}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.55]\twoInd\end{tikzpicture}\\[2pt]
+      \small (c) $i_1(0^-) = 3\A$, $i_2(0^-) = 0$\\[6pt]
+      \onslide<2->{\textcolor{metugray}{\footnotesize at $t = 0^+$:}\\[2pt]
+      \begin{tikzpicture}[scale=0.68, transform shape]\zpLc\end{tikzpicture}\\[2pt]
+      \small in $3\A$, out $0\A$\badm\\ \alert{jump}: flux balance}
+    \end{column}
+  \end{columns}
+  \vfill
+  \onslide<2->{\centering\footnotesize $0^+$ test: each $L$ $\to$ a current source $\iL(0^-)$, then check KCL}
+\end{frame}
+
+%--------------------------------------------------------------
+\begin{frame}{The $0^+$ test}
+  \centering
+  \begin{tikzpicture}
+    {\testFlow{inductor}{current}{KCL}{$i_L(0^+) = i_L(0^-)$\\ voltages finite\\ (bounded $v_L$)}{$i_L$ must jump\\ impulse of voltage\\ use KCL + flux}{5.2cm}}
+  \end{tikzpicture}
+  \vfill
+  {\small A node of only inductors and current sources has no path for a current difference.}
+\end{frame}
+
+
+%--------------------------------------------------------------
+\begin{frame}{Example 18.3: a step voltage source}
   \begin{columns}[c,onlytextwidth]
     \begin{column}{0.45\textwidth}
       \centering
       \begin{tikzpicture}[scale=0.9]\rlSer{$\Vcol{3u(t)\V}$}{$1\ohm$}{$\tfrac12\Hy$}\end{tikzpicture}\\[6pt]
       $\iL(0^-) = 4\A$.\\
-      Find $\iL(0^+)$ and $\iL(t)$, $t > 0$.\\[6pt]
-      \onslide<4->{%
-      \begin{tikzpicture}[x=0.7cm,y=0.5cm]
-        \tax{-1.2}{4.6}{-0.4}{4.9}{$t$}{$\iL$}
-        \draw[gdash] (0,3) -- (4.2,3);
-        \draw[crv] (-1.0,4) -- (0,4); \draw[crv, domain=0:4.2, samples=50] plot (\x, {3+exp(-2*\x)});
-        \yt{3}{$3$} \yt{4}{$4$}
-      \end{tikzpicture}}
+      Find $\iL(0^+)$ and $\vL(0^+)$.
     \end{column}
     \begin{column}{0.53\textwidth}
       \onslide<2->{$v_R = 1 \cdot \iL$ bounded $\Rightarrow$ $\vL = 3u - v_R$ bounded\\[4pt]
         \qbox{$\iL(0^+) = \iL(0^-) = 4\A$}\\[10pt]}
-      \onslide<3->{$t > 0$: \ $L$ short: $\iL(\infty) = 3\A$\\[4pt]
-        $\tau = L/R = \tfrac12\,\mathrm{s}$\\[10pt]}
-      \onslide<4->{\qbox{$\iL(t) = 3 + (4 - 3)e^{-2t} = 3 + e^{-2t}\A$}}
+      \onslide<3->{$t = 0^+$: $L$ acts like a $4\A$ source\\[4pt]
+        $v_R(0^+) = 4\V$\\[4pt]
+        \qbox{$\vL(0^+) = 3 - 4 = -1\V$}\\[8pt]
+        \small The voltage jumps; $\iL$ does not.}
     \end{column}
   \end{columns}
 \end{frame}
 
 %--------------------------------------------------------------
-\begin{frame}{Example 18.7: an impulse voltage source}
+\begin{frame}{Example 18.4: an impulse voltage source}
   \begin{columns}[c,onlytextwidth]
     \begin{column}{0.45\textwidth}
       \centering
       \begin{tikzpicture}[scale=0.9]\rlSer{$\Vcol{\delta(t)\V}$}{$1\ohm$}{$2\Hy$}\end{tikzpicture}\\[6pt]
       $\iL(0^-) = 1\A$.\\
-      Find $\iL(0^+)$ and $\iL(t)$, $t > 0$.\\[6pt]
-      \onslide<4->{%
-      \begin{tikzpicture}[x=0.55cm,y=1.05cm]
-        \tax{-1.4}{6.0}{-0.2}{1.9}{$t$}{$\iL$}
-        \draw[crv] (-1.2,1) -- (0,1); \draw[crv, dashed] (0,1) -- (0,1.5);
-        \draw[crv, domain=0:5.6, samples=50] plot (\x, {1.5*exp(-\x/2)});
-        \yt{1.5}{$1.5$} \yt{1}{$1$} \xt{2}{$2$}
-      \end{tikzpicture}}
+      Find $\iL(0^+)$ and $\vL(0^+)$.
     \end{column}
     \begin{column}{0.53\textwidth}
       \onslide<2->{$v_R = 1 \cdot \iL$ bounded, \ $\vL = \delta(t) - v_R$\\[8pt]}
       \onslide<3->{$\iL(0^+) = 1 + \dfrac12\displaystyle\int_{0^-}^{0^+} \big[\delta - v_R\big]\,d\lambda$\\[4pt]
         \qquad\ \ $= 1 + \dfrac12 - 0 = 1.5\A$\\[10pt]}
-      \onslide<4->{$t > 0$: source zero, zero-input, $\tau = 2\,\mathrm{s}$\\[4pt]
-        \qbox{$\iL(t) = 1.5\,e^{-t/2}\A$}\\[10pt]}
+      \onslide<4->{$t = 0^+$: source zero\\[4pt]
+        \qbox{$\vL(0^+) = -v_R(0^+) = -1.5\V$}\\[10pt]}
       \onslide<5->{\small Shortcut: replace $L$ by an open circuit; the impulse of voltage appears across the opening.}
     \end{column}
   \end{columns}
 \end{frame}
+
+%--------------------------------------------------------------
+\begin{frame}{Example 18.5: a switch opens}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.5\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.75]\swRL\end{tikzpicture}\\[4pt]
+      \small closed for a long time, opens at $t = 0$\\
+      $\iL$, $\vL$ at $0^-$, $0^+$, $\infty$?
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \onslide<2->{\textbf{$0^-$}: DC, $L$ = short circuit\\[2pt]
+        $\iL = 12/2 = 6\A$, \ $\vL = 0$\\[8pt]}
+      \onslide<3->{\textbf{$0^+$}: $\iL$ continuous, $\iL = 6\A$\\[2pt]
+        KCL: $\Icol{i_R} = -\iL = -6\A$\\[2pt]
+        $\vL = 6\,\Icol{i_R} = -36\V$ \ (jumps)\\[8pt]}
+      \onslide<4->{\textbf{$\infty$}: no source, all zero\\[2pt]
+        $54\Jl$ dissipated in the $6\ohm$}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%--------------------------------------------------------------
 
 %--------------------------------------------------------------
 \begin{frame}{Three equivalent initial-condition models}
@@ -865,8 +791,8 @@
     \begin{scope}\icModelL{1}\end{scope}
     \node at (1.4,1.2) {$\equiv$};
     \begin{scope}[xshift=2.9cm]\icModelL{2}\end{scope}
-    \node at (6.7,1.2) {$\equiv$};
-    \begin{scope}[xshift=8.4cm]\icModelL{3}\end{scope}
+    \node at (8.0,1.2) {$\equiv$};
+    \begin{scope}[xshift=9.3cm]\icModelL{3}\end{scope}
   \end{tikzpicture}\\[4pt]
   \raggedright\small
   Equivalent: for $t > 0$ the same $v$ gives the same $i$ at the terminals.\\[4pt]
@@ -877,7 +803,8 @@
     Model 2: parallel connections. \ Model 3: series connections.}
 \end{frame}
 
-\roadmapframe{5}
+
+\roadmapframe{4}
 
 %--------------------------------------------------------------
 \begin{frame}{Current division with a current step}
@@ -900,7 +827,7 @@
 \end{frame}
 
 %--------------------------------------------------------------
-\begin{frame}{Example 18.8: two inductors and a switch}
+\begin{frame}{Example 18.6: two inductors and a switch}
   \begin{columns}[c,onlytextwidth]
     \begin{column}{0.44\textwidth}
       \centering
@@ -923,37 +850,35 @@
 \end{frame}
 
 %--------------------------------------------------------------
+%--------------------------------------------------------------
 \begin{frame}{The missing energy: the spark}
   \vfill
   \begin{itemize}\itemsep8pt
     \item An open switch: a large resistance $R$ across it
-    \item $L_1$, $L_2$, $R$ in parallel; sum of the inductor currents $s$, \ $v = -Rs$
+    \item $L_1$, $L_2$, $R$ in parallel: currents do not jump
+    \item $t = 0^+$: the $3\A$ of $L_1$ flows through $R$, \ $v = 3R$: the \alert{spark}
     \pause
-    \item $\dfrac{ds}{dt} = \Big(\dfrac13 + \dfrac16\Big)v = -\dfrac{R}{2}\,s$, \quad $s = -3e^{-Rt/2}$
-    \[
-      \Pcol{w_R} = \int_0^{\infty} R\,s^2\,dt = 9R\cdot\frac{1}{R} = 9\Jl
-    \]
+    \item Current flows until $v = 0$: \ $i_1 = i_2 = 1\A$, energy $4.5\Jl$
+    \item Nothing else stores energy: $9\Jl$ heats $R$
   \end{itemize}
   \pause
   \centering
   \qbox{$9\Jl$ is lost in the switch, \emph{whatever} $R$ is}\\[6pt]
-  \small $v(0^+) = 3R$ is huge: the spark. \ $R \to \infty$: an impulse of voltage.
+  \small $R \to \infty$: an impulse of voltage, the loss stays $9\Jl$.
   \vfill
 \end{frame}
 
 %--------------------------------------------------------------
 \begin{frame}{Summary}
   \small
-  \renewcommand{\arraystretch}{1.3}
+  \renewcommand{\arraystretch}{1.35}
   \begin{tabular}{@{}p{0.22\textwidth}p{0.72\textwidth}@{}}
     \toprule
     inductor & $v = L\,di/dt$; short circuit in DC; memory; $w = \tfrac12 L i^2$\\
     duality & $v \leftrightarrow i$, $C \leftrightarrow L$, series $\leftrightarrow$ parallel\\
     connections & series $\sum L_k$; parallel $1/L_{eq} = \sum 1/L_k$; $v_1 = \frac{L_1}{L_1 + L_2}v_s$\\
-    zero-input & $\iL = \Io e^{-t/\tau}$, $\tau = L/R$; energy ends in $R$\\
-    zero-state & constant input: $\iL = \frac{V_s}{R}(1 - e^{-t/\tau})$\\
-    complete & $\iL(t) = \iL(\infty) + [\iL(0^+) - \iL(\infty)]\,e^{-t/\tau}$\\
     $0^-$ to $0^+$ & bounded $\vL$ $\Rightarrow$ $\iL$ continuous; only an impulse of voltage makes it jump\\
+    $0^-$, $0^+$, $\infty$ & DC: inductor = short; $\iL$ continuous at the switching instant\\
     initial condition & $L$ with $\Io$ $\equiv$ $L$ $\|$ current step $\equiv$ $L$ + voltage impulse in series\\
     forced jumps & no resistor: an impulse of voltage; energy lost in the switch (spark)\\
     \bottomrule

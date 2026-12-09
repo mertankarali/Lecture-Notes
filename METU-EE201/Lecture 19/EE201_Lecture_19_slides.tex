@@ -1,6 +1,6 @@
 %==============================================================
 %  EE201 -- Circuit Theory I
-%  Lecture 19 : First-order circuits -- examples -- slides
+%  Lecture 19 : First-order RC and RL circuits -- slides
 %  M. Mert Ankaralı, METU EEE
 %
 %  Compile:  ./build.sh      (or: pdflatex EE201_Lecture_16_slides.tex, twice)
@@ -57,7 +57,7 @@
 
 \setbeamertemplate{footline}{%
   \hbox{\begin{beamercolorbox}[wd=\paperwidth,ht=2.4ex,dp=1.4ex,leftskip=1.2em,rightskip=1.2em]{}%
-  \tiny\color{metugray}\coursecode\ \textbar\ Lecture 19: First-Order Circuits
+  \tiny\color{metugray}\coursecode\ \textbar\ Lecture 19: First-Order RC and RL Circuits
   \hfill \insertframenumber/\inserttotalframenumber
   \end{beamercolorbox}}}
 
@@ -336,90 +336,7 @@
   \fill (2.0,2.2) circle (1.6pt); \fill (2.0,0) circle (1.6pt);
   \draw[iar] (0.45,0.8) -- (0.45,1.5); \node[font=\small, text=ccur, right] at (0.45,1.15) {$i_1$};
   \draw[iar] (3.95,1.5) -- (3.95,0.8); \node[font=\small, text=ccur, left] at (3.95,1.15) {$i_2$};}
-%-------------------- Lecture 19 macros: first-order examples ---------------
-\providecommand{\kohm}{\,\mathrm{k}\Omega}
-\providecommand{\uF}{\,\mu\mathrm{F}}
-\providecommand{\vin}{\Vcol{v_{\mathrm{in}}}}
-\providecommand{\vo}{\Vcol{v_o}}
-\tikzset{oa/.style={op amp, fill=metulight, thick}}
-%  RC: a source is connected by a switch (Example 19.1)
-\newcommand{\rcOn}{%
-  \draw (0,2.4) to[american voltage source, l_=$12\V$] (0,0);
-  \draw (0,2.4) to[cspst, l={$t = 0$}] (1.3,2.4) to[R, l=$6\ohm$, i>^=$\Icol{i}$] (3.3,2.4) -- (5.0,2.4);
-  \draw (3.3,2.4) to[R, l_=$3\ohm$] (3.3,0);
-  \draw (5.0,2.4) to[C, l=$\tfrac12\F$] (5.0,0) -- (0,0);
-  \fill (3.3,2.4) circle (1.6pt); \fill (3.3,0) circle (1.6pt);
-  \node[pol] at (4.45,2.0) {$+$}; \node[pol] at (4.45,0.4) {$-$}; \node[font=\small, text=cvolt] at (4.45,1.2) {$v_C$};}
-%  RC: a resistor is switched in parallel (Example 19.2)
-\newcommand{\rcPlus}{%
-  \draw (0,0) to[american current source, l=$3\A$] (0,2.4) -- (5.2,2.4);
-  \draw (1.7,2.4) to[R, l_=$2\ohm$] (1.7,0);
-  \draw (3.4,2.4) to[C, l=$1\F$] (3.4,0);
-  \draw (5.2,2.4) to[cspst, l={$t = 0$}] (5.2,1.3) to[R, l=$2\ohm$, i>^=$\Icol{i_x}$] (5.2,0) -- (0,0);
-  \foreach \x in {1.7,3.4}{\fill (\x,2.4) circle (1.6pt); \fill (\x,0) circle (1.6pt);}
-  \node[pol] at (2.85,2.0) {$+$}; \node[pol] at (2.85,0.4) {$-$}; \node[font=\small, text=cvolt] at (2.85,1.2) {$v_C$};}
-%  RL: a source is connected by a switch (Example 19.3)
-\newcommand{\rlOn}{%
-  \draw (0,2.4) to[american voltage source, l_=$12\V$] (0,0);
-  \draw (0,2.4) to[cspst, l={$t = 0$}] (1.3,2.4) to[R, l=$6\ohm$] (3.3,2.4) -- (5.0,2.4);
-  \draw (3.3,2.4) to[R, l_=$3\ohm$, i>^=$\Icol{i_2}$] (3.3,0);
-  \draw (5.0,2.4) to[L, l=$1\Hy$, i>^=$\iL$] (5.0,0) -- (0,0);
-  \fill (3.3,2.4) circle (1.6pt); \fill (3.3,0) circle (1.6pt);
-  \node[pol] at (4.45,2.0) {$+$}; \node[pol] at (4.45,0.4) {$-$}; \node[font=\small, text=cvolt] at (4.45,1.2) {$v_L$};}
-%  op-amp integrator: #1 = with (1) or without (0) a feedback resistor
-\newcommand{\oaInt}[1]{%
-  \node[oa] (A) at (0,0) {};
-  \draw (A.-) -- ++(-0.5,0) coordinate (n) to[R, l_=$R_1$] ++(-2.2,0) coordinate (s);
-  \draw (s) to[american voltage source, l_=$\vin$] ($(s)+(0,-2.0)$) node[ground] {};
-  \draw (n) -- ++(0,1.2) coordinate (f) to[C, l=$C$] (f -| A.out) -- (A.out);
-  \ifnum#1=1
-    \draw (f) -- ++(0,1.3) coordinate (g) to[R, l=$R_f$] (g -| A.out) -- (f -| A.out);
-    \fill (f) circle (1.6pt); \fill (f -| A.out) circle (1.6pt);
-  \fi
-  \node[pol] at ($(f)+(0.35,0.35)$) {$+$}; \node[pol] at ($(f -| A.out)+(-0.35,0.35)$) {$-$};
-  \node[font=\small, text=cvolt] at ($(f)!0.5!(f -| A.out)+(0,-0.62)$) {$v_C$};
-  \draw (A.+) -- ++(-0.4,0) node[ground] {};
-  \draw (A.out) -- ++(0.8,0) node[ocirc] {} node[right, font=\small, text=cvolt] {$v_o$};
-  \fill (n) circle (1.6pt); \fill (A.out) circle (1.6pt);}
-%  diode charging a capacitor (Example 19.7)
-\newcommand{\dRC}{%
-  \draw (0,2.4) to[american voltage source, l_=$\Vcol{v_s}$] (0,0);
-  \draw (0,2.4) to[R, l=$1\ohm$] (1.9,2.4) to[D, l=$D$, i>^=$\Icol{i_D}$] (3.6,2.4) -- (5.2,2.4);
-  \draw (3.6,2.4) to[C, l_=$1\F$] (3.6,0);
-  \draw (5.2,2.4) to[R, l=$4\ohm$] (5.2,0) -- (0,0);
-  \fill (3.6,2.4) circle (1.6pt); \fill (3.6,0) circle (1.6pt);
-  \node[pol] at (4.3,2.0) {$+$}; \node[pol] at (4.3,0.4) {$-$}; \node[font=\small, text=cvolt] at (4.35,1.2) {$v_C$};}
-%  free-wheeling diode across a coil (Example 19.8)
-\newcommand{\flyback}{%
-  \draw (0,2.6) to[american voltage source, l_=$12\V$] (0,0);
-  \draw (0,2.6) to[ospst, l={$t = 0$}] (1.6,2.6) -- (4.4,2.6);
-  \draw (2.6,0) to[D, l=$D$, i>_=$\Icol{i_D}$] (2.6,2.6);
-  \draw (4.4,2.6) to[R, l=$4\ohm$] (4.4,1.3) to[L, l=$2\Hy$, i>^=$\iL$] (4.4,0) -- (0,0);
-  \fill (2.6,2.6) circle (1.6pt); \fill (2.6,0) circle (1.6pt);}
-%  ---------- plots ----------
-%  pulse response of an RL circuit (Example 19.4)
-\newcommand{\pulseRL}{%
-  \tax{-0.6}{5.4}{-0.25}{2.5}{$t$}{$\iL$}
-  \draw[gdash] (0,2) -- (1.6,2);
-  \draw[crv] (-0.5,0) -- (0,0); \draw[crv, domain=0:1, samples=40] plot (\x, {2*(1-exp(-\x))});
-  \draw[crv, domain=1:5.1, samples=60] plot (\x, {1.264*exp(-(\x-1))});
-  \draw[gdash] (1,0) -- (1,1.264); \xt{1}{$1$} \xt{2}{$2$} \xt{3}{$3$}
-  \yt{2}{$2$} \yt{1.264}{$1.26$}}
-%  integrator output: ramp into saturation (Example 19.5)
-\newcommand{\intPlot}{%
-  \tax{-0.6}{3.2}{-2.6}{0.5}{$t$ (s)}{$\vo$ (V)}
-  \draw[crv] (-0.5,0) -- (0,0) -- (1.0,-2.0) -- (2.9,-2.0);
-  \draw[gdash] (1,0) -- (1,-2); \xtu{1}{$1$} \yt{-2}{$-10$}
-  \node[font=\scriptsize, anchor=north west] at (1.1,-2.05) {$-$sat};}
-%  diode RC: fast charge, slow discharge (Example 19.7)
-\newcommand{\dRCPlot}{%
-  \tax{-0.6}{6.4}{-0.25}{2.3}{$t$}{$\vC$}
-  \draw[gdash] (0,1.6) -- (2.2,1.6);
-  \draw[crv] (-0.5,0) -- (0,0); \draw[crv, domain=0:1, samples=40] plot (\x, {1.6*(1-exp(-\x*2/0.8))});
-  \draw[crv, domain=1:6.1, samples=60] plot (\x, {1.468*exp(-(\x-1)*2/4)});
-  \draw[gdash] (1,0) -- (1,1.468); \xt{1}{$2$} \xt{3}{$6$} \xt{5}{$10$}
-  \yt{1.6}{$8$} \node[font=\scriptsize, anchor=south west] at (1.05,1.47) {$7.34$};}
-\title{Lecture 19: First-Order Circuits --- Examples}
+\title{Lecture 19: First-Order RC and RL Circuits}
 \subtitle{EE201 -- Circuit Theory I}
 \author{M. Mert Ankaral{\i}}
 \institute{\small Department of Electrical and Electronics Engineering\\
@@ -436,10 +353,9 @@
   \or
     \draw (-1.2,-1.1) to[R] (-1.2,1.1) -- (1.2,1.1) to[L] (1.2,-1.1) -- (-1.2,-1.1);
   \or
-    \node[op amp, fill=metulight, thick, scale=0.9] (A) at (0,-0.2) {};
-    \draw (A.-) -- ++(-0.3,0) -- ++(0,1.1) to[C] ++(2.0,0) -- ++(0,-1.4) -- (A.out);
-  \or
-    \draw (-1.6,0.6) to[D] (0.2,0.6) -- (1.2,0.6) to[C] (1.2,-1.1);
+    \draw[-{Stealth[length=2mm]}] (-1.4,0) -- (1.8,0); \draw[-{Stealth[length=2mm]}] (-1.2,-0.3) -- (-1.2,1.7);
+    \draw[metured, very thick, -{Stealth[length=2.4mm]}] (-0.6,0) -- (-0.6,1.5);
+    \draw[metured, very thick, domain=0:2.2, samples=40] plot ({-0.6+\x}, {0.9*exp(-1.3*\x)});
   \fi}
 %  Stops 1-5: one stop per station
 \newcommand{\rmst}[1]{#1}
@@ -474,20 +390,17 @@
     \centering
     \begin{tikzpicture}
       \draw[metugray!45, line width=3pt, -{Stealth[length=2.6mm, width=3.2mm]}] (0,0) -- (13.4,0);
-      \rmstation{1}{1.20}{The\\ method}{1}
-      \rmstation{2}{4.00}{RC\\ circuits}{2}
-      \rmstation{3}{6.80}{RL\\ circuits}{3}
-      \rmstation{4}{9.60}{Op-amp\\ circuits}{4}
-      \rmstation{5}{12.40}{Diode\\ circuits}{5}
-      \rmsub{1}{1}{1.20}{-0.8}{$0^-$, $0^+$, $\infty$, $\tau$}
-      \rmsub{2}{2}{4.00}{-0.8}{source switched on}
-      \rmsub{2}{2}{4.00}{-1.6}{resistor switched in}
-      \rmsub{3}{3}{6.80}{-0.8}{source switched on}
-      \rmsub{3}{3}{6.80}{-1.6}{pulse input}
-      \rmsub{4}{4}{9.60}{-0.8}{integrator}
-      \rmsub{4}{4}{9.60}{-1.6}{leaky integrator}
-      \rmsub{5}{5}{12.40}{-0.8}{charge and hold}
-      \rmsub{5}{5}{12.40}{-1.6}{free-wheeling diode}
+      \rmstation{1}{2.20}{RC\\ circuits}{2}
+      \rmstation{2}{6.70}{RL\\ circuits}{3}
+      \rmstation{3}{11.20}{Steps and\\ impulses}{4}
+      \rmsub{1}{1}{2.20}{-0.8}{zero-input, $\tau = RC$}
+      \rmsub{1}{1}{2.20}{-1.6}{zero-state}
+      \rmsub{1}{1}{2.20}{-2.4}{complete response}
+      \rmsub{2}{2}{6.70}{-0.8}{zero-input, $\tau = L/R$}
+      \rmsub{2}{2}{6.70}{-1.6}{zero-state}
+      \rmsub{2}{2}{6.70}{-2.4}{complete response}
+      \rmsub{3}{3}{11.20}{-0.8}{step sources}
+      \rmsub{3}{3}{11.20}{-1.6}{impulse sources}
     \end{tikzpicture}
     \vfill
     \mbox{}
@@ -507,235 +420,415 @@
 \end{frame}
 
 %--------------------------------------------------------------
-\begin{frame}{Motivation: one method, many circuits}
-  \vfill
-  \begin{itemize}\itemsep8pt
-    \item RC and RL circuits: one element at a time (previous lectures)
-    \item Today: worked examples with \textbf{one method}
-    \item RC, RL, op-amp and diode circuits
-  \end{itemize}
-  \vfill
+\begin{frame}{Review: the two dynamic elements}
   \centering
-  \begin{tikzpicture}[scale=0.62, transform shape]
-    \begin{scope}[xshift=0cm]\rmicon{2}\end{scope}
-    \begin{scope}[xshift=5.5cm]\rmicon{3}\end{scope}
-    \begin{scope}[xshift=11cm]\rmicon{4}\end{scope}
-    \begin{scope}[xshift=16.5cm]\rmicon{5}\end{scope}
-  \end{tikzpicture}
-  \vfill
+  \renewcommand{\arraystretch}{1.5}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    & capacitor & inductor\\
+    \midrule
+    element law & $i_C = C\,dv_C/dt$ & $v_L = L\,di_L/dt$\\
+    DC steady state & open circuit & short circuit\\
+    continuous & $v_C(0^+) = v_C(0^-)$ & $i_L(0^+) = i_L(0^-)$\\
+    jumps only with & an impulse of current & an impulse of voltage\\
+    \bottomrule
+  \end{tabular}\\[14pt]
+  \qbox{We know the values at $0^+$. \ Now: $v_C(t)$ and $i_L(t)$ for $t > 0$}
 \end{frame}
 
-%==============================================================
 \roadmapframe{1}
 
 %--------------------------------------------------------------
-\begin{frame}{The method}
-  One capacitor (or inductor), resistors, constant sources: \emph{every} variable $x(t)$ has the
-  same form\\[8pt]
-  \centering
-  \qbox{$x(t) = x(\infty) + \big[x(0^+) - x(\infty)\big]\,e^{-t/\tau}$ \quad $(t > 0)$}\\[10pt]
-  \raggedright
-  \begin{enumerate}\itemsep5pt
-    \item<2-> \textbf{$0^-$}: DC (C open, L short) $\Rightarrow$ $v_C(0^-)$, $i_L(0^-)$
-    \item<3-> \textbf{$0^+$}: $v_C$, $i_L$ continuous; C $\to$ voltage source, L $\to$ current source $\Rightarrow$ $x(0^+)$
-    \item<4-> \textbf{$\infty$}: DC again $\Rightarrow$ $x(\infty)$
-    \item<5-> \textbf{$\tau$} $= R_{eq}C$ or $L/R_{eq}$: $R_{eq}$ seen by the element, sources off
-  \end{enumerate}
+\begin{frame}{First-order circuits: what happens for $t > 0$?}
   \vfill
-  \onslide<6->{\small Other variables may jump at $t = 0$: \ $x(0^+) \neq x(0^-)$ in general.\\
-    A second switching at $t_1$: restart with $t - t_1$.}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.42\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.85]\rcDis\end{tikzpicture}
+    \end{column}
+    \begin{column}{0.56\textwidth}
+      \begin{itemize}\itemsep8pt
+        \item Resistors and one capacitor
+        \item A first-order differential equation
+        \item \textbf{Zero-input}: no source, only the initial energy
+        \item \textbf{Zero-state}: zero initial energy, a source drives it
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \vfill
 \end{frame}
 
-%==============================================================
+%--------------------------------------------------------------
+\begin{frame}{Zero-input response: the RC circuit}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.4\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.85]\rcDis\end{tikzpicture}\\[4pt]
+      \small $\vC(0^-) = \Vo$
+    \end{column}
+    \begin{column}{0.58\textwidth}
+      \onslide<2->{$\iR$ bounded $\Rightarrow$ $\vC(0^+) = \Vo$\\[8pt]}
+      \onslide<3->{KCL, $t > 0$: \ $C\dfrac{d\vC}{dt} + \dfrac{\vC}{R} = 0$\\[8pt]
+        $\dfrac{d\vC}{dt} = -\dfrac{1}{\tau}\,\vC$, \quad $\tau = RC$ \ {\small (homogeneous)}\\[10pt]}
+      \onslide<4->{Try $\vC = K e^{st}$: \ $s = -\dfrac{1}{\tau}$, \ $K = \Vo$\\[8pt]
+        \qbox{$\vC(t) = \Vo\,e^{-t/\tau}$ \quad $(t > 0)$}}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%--------------------------------------------------------------
+\begin{frame}{The time constant $\tau = RC$}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.56\textwidth}
+      \centering
+      \begin{tikzpicture}[x=1.05cm,y=2.6cm]\tauPlot\end{tikzpicture}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \begin{itemize}\itemsep6pt
+        \item $t = \tau$: \ $e^{-1} \approx 37\%$ left
+        \item $t = 5\tau$: \ below $1\%$, transient over
+        \item Tangent at $0$ hits zero at $\tau$
+        \item Larger $R$ or $C$: slower
+        \item Unit: $\Omega \cdot \mathrm{F} = \mathrm{s}$
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%--------------------------------------------------------------
+\begin{frame}{Zero-input response: currents and energy}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      $\iR = \dfrac{\vC}{R} = \dfrac{\Vo}{R}e^{-t/\tau}$, \quad $\iC = -\iR$\\[6pt]
+      \centering
+      \begin{tikzpicture}[x=0.75cm,y=0.7cm]
+        \tax{-1.2}{4.6}{-0.3}{2.2}{$t$}{$\iR$}
+        \draw[crv] (-1.0,0) -- (0,0); \draw[crv, domain=0:4.2, samples=50] plot (\x, {1.6*exp(-\x)});
+        \yt{1.6}{$\Vo/R$} \xt{1}{$\tau$}
+      \end{tikzpicture}\\[2pt]
+      \raggedright\small Currents jump at $t = 0$; only $\vC$ is continuous.
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \onslide<2->{%
+      $\Pcol{w_C(0,t)} = \tfrac12 C\Vo^2\big[e^{-2t/\tau} - 1\big] < 0$\\[6pt]
+      $\Pcol{w_R(0,t)} = \tfrac12 C\Vo^2\big[1 - e^{-2t/\tau}\big]$\\[10pt]
+      \qbox{$\Pcol{w_C + w_R} = 0$}\\[6pt]
+      \small All the stored energy $\tfrac12 C\Vo^2$ ends up as heat in $R$.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%--------------------------------------------------------------
+\begin{frame}{Zero-state response: constant input}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.42\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.85]\rcSer{$V_s\,u(t)$}{$R$}{$C$}\end{tikzpicture}\\[4pt]
+      \small $\vC(0^-) = 0$
+    \end{column}
+    \begin{column}{0.56\textwidth}
+      \onslide<2->{$\Icol{i}$ bounded $\Rightarrow$ $\vC(0^+) = 0$\\[8pt]}
+      \onslide<3->{KVL, $t > 0$: \ $RC\dfrac{d\vC}{dt} + \vC = V_s$ \ {\small (non-homogeneous)}\\[10pt]}
+      \onslide<4->{$\vC = v_p + v_h$\\[4pt]
+        particular: $v_p = V_s$ \ (constant, $dv_p/dt = 0$)\\[4pt]
+        homogeneous: $v_h = K e^{-t/\tau}$\\[8pt]}
+      \onslide<5->{$\vC(0^+) = 0$ $\Rightarrow$ $K = -V_s$}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%--------------------------------------------------------------
+\begin{frame}{Zero-state response: the solution}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.52\textwidth}
+      \centering
+      \begin{tikzpicture}[x=1.0cm,y=2.4cm]\zsrPlot\end{tikzpicture}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \qbox{$\vC(t) = V_s\big(1 - e^{-t/\tau}\big)$}\\[6pt]
+      \qbox{$\Icol{i}(t) = \dfrac{V_s}{R}\,e^{-t/\tau}$}\\[10pt]
+      $t = 0^+$: capacitor as a short, $\Icol{i} = V_s/R$\\[4pt]
+      $t \to \infty$: open circuit, $\vC \to V_s$
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%--------------------------------------------------------------
+\begin{frame}{Example 19.1: charging a capacitor}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.42\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.85]\rcSer{$6u(t)\V$}{$2\ohm$}{$\tfrac12\F$}\end{tikzpicture}\\[4pt]
+      \small $\vC(0^-) = 0$; \ $\vC(t)$, $\Icol{i}(t)$?
+    \end{column}
+    \begin{column}{0.56\textwidth}
+      \onslide<2->{$\tau = RC = 1\,\mathrm{s}$, \quad $v_p = 6\V$, \quad $\vC(0^+) = 0$\\[8pt]}
+      \onslide<3->{\qbox{$\vC(t) = 6\big(1 - e^{-t}\big)\V$}\\[6pt]
+        \qbox{$\Icol{i}(t) = \tfrac12 \cdot 6e^{-t} = 3e^{-t}\A$}\\[8pt]}
+      \onslide<4->{\small Check: $\Icol{i}(0^+) = 6/2 = 3\A$; \ $\vC(5) \approx 5.96\V$}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%--------------------------------------------------------------
+\begin{frame}{The complete response}
+  \vfill
+  Initial voltage \emph{and} a constant source: same equation, only $\vC(0^+)$ changes\\[10pt]
+  \centering
+  \qbox{$\vC(t) = \vC(\infty) + \big[\vC(0^+) - \vC(\infty)\big]\,e^{-t/\tau}$ \quad $(t > 0)$}\\[12pt]
+  \raggedright
+  \pause
+  Three numbers:
+  \begin{enumerate}\itemsep4pt
+    \item initial value $\vC(0^+)$
+    \item final value $\vC(\infty)$: DC, capacitor \textbf{open}
+    \item $\tau = R_{eq}C$: $R_{eq}$ seen by $C$ with the sources set to zero
+  \end{enumerate}
+  \pause
+  \[
+    \vC(t) = \underbrace{\vC(0^+)\,e^{-t/\tau}}_{\text{zero-input}}
+    + \underbrace{\vC(\infty)\big(1 - e^{-t/\tau}\big)}_{\text{zero-state}}
+  \]
+  \vfill
+\end{frame}
+
+%--------------------------------------------------------------
+\begin{frame}{Example 19.2: a series RC circuit with an initial voltage}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.45\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.9]\rcSer{$3u(t)\V$}{$1\ohm$}{$\tfrac12\F$}\end{tikzpicture}\\[6pt]
+      $\vC(0^-) = 1\V$. \ $\vC(t)$, $\Icol{i}(t)$?\\[10pt]
+      \onslide<5->{%
+      \begin{tikzpicture}[x=0.75cm,y=0.42cm]
+        \tax{-1.2}{4.6}{-0.4}{3.8}{$t$}{$\vC$}
+        \draw[crv] (-1.0,1) -- (0,1); \draw[crv, domain=0:4.2, samples=50] plot (\x, {3-2*exp(-2*\x)});
+        \draw[gdash] (0,3) -- (4.2,3); \yt{3}{$3$} \yt{1}{$1$}
+      \end{tikzpicture}}
+    \end{column}
+    \begin{column}{0.53\textwidth}
+      \onslide<2->{\textbf{1.} $\Icol{i} = (3u - \vC)/1$ bounded\\
+        $\Rightarrow$ $\vC(0^+) = 1\V$, \ $\Icol{i}(0^+) = 2\A$\\[8pt]}
+      \onslide<3->{\textbf{2.} $C$ open: $\vC(\infty) = 3\V$\\[8pt]}
+      \onslide<4->{\textbf{3.} $\tau = RC = \tfrac12\,\mathrm{s}$\\[10pt]}
+      \onslide<5->{\qbox{$\vC(t) = 3 + (1 - 3)e^{-2t} = 3 - 2e^{-2t}\V$}\\[6pt]
+        $\Icol{i}(t) = 3 - \vC = 2e^{-2t}\A$\\[6pt]}
+      \onslide<6->{\small zero-input $e^{-2t}$ \ $+$ \ zero-state $3(1 - e^{-2t})$}
+    \end{column}
+  \end{columns}
+\end{frame}
+
 \roadmapframe{2}
 
 %--------------------------------------------------------------
-\begin{frame}{Example 19.1: a source is switched on}
-  \begin{columns}[c,onlytextwidth]
-    \begin{column}{0.48\textwidth}
-      \centering
-      \begin{tikzpicture}[scale=0.85]\rcOn\end{tikzpicture}\\[6pt]
-      \small $\vC(0^-) = 0$; \ $\vC(t)$, $\Icol{i}(t)$?
-    \end{column}
-    \begin{column}{0.5\textwidth}
-      \onslide<2->{\textbf{$0^+$}: $C$ = short, shorts $3\ohm$\\
-        $\vC(0^+) = 0$, \ $\Icol{i}(0^+) = 12/6 = 2\A$\\[6pt]}
-      \onslide<3->{\textbf{$\infty$}: $C$ open\\
-        $\Icol{i}(\infty) = 12/9 = \tfrac43\A$, \ $\vC(\infty) = 4\V$\\[6pt]}
-      \onslide<4->{\textbf{$\tau$}: $R_{eq} = 6 \parallel 3 = 2\ohm$, \ $\tau = 1\,\mathrm{s}$\\[8pt]}
-      \onslide<5->{\qbox{$\vC(t) = 4\big(1 - e^{-t}\big)\V$}\\[4pt]
-        \qbox{$\Icol{i}(t) = \tfrac43 + \tfrac23\,e^{-t}\A$}}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-%--------------------------------------------------------------
-\begin{frame}{Example 19.2: a resistor is switched in}
-  \begin{columns}[c,onlytextwidth]
-    \begin{column}{0.48\textwidth}
-      \centering
-      \begin{tikzpicture}[scale=0.85]\rcPlus\end{tikzpicture}\\[6pt]
-      \small open for a long time, closes at $t = 0$\\
-      $\vC(t)$, $\Icol{i_x}(t)$?
-    \end{column}
-    \begin{column}{0.5\textwidth}
-      \onslide<2->{\textbf{$0^-$}: $C$ open: \ $\vC(0^-) = 3 \cdot 2 = 6\V$, \ $\Icol{i_x} = 0$\\[6pt]}
-      \onslide<3->{\textbf{$0^+$}: $\vC(0^+) = 6\V$\\
-        $\Icol{i_x}(0^+) = 6/2 = 3\A$ \ \alert{(jumps)}\\[6pt]}
-      \onslide<4->{\textbf{$\infty$}: $2 \parallel 2 = 1\ohm$: \ $\vC(\infty) = 3\V$, \ $\Icol{i_x}(\infty) = 1.5\A$\\[6pt]}
-      \onslide<5->{\textbf{$\tau$} $= 1 \cdot 1 = 1\,\mathrm{s}$\\[8pt]}
-      \onslide<6->{\qbox{$\vC(t) = 3 + 3e^{-t}\V$}\\[4pt]
-        \qbox{$\Icol{i_x}(t) = 1.5 + 1.5\,e^{-t}\A$}}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-%==============================================================
-\roadmapframe{3}
-
-%--------------------------------------------------------------
-\begin{frame}{Example 19.3: a source is switched on}
-  \begin{columns}[c,onlytextwidth]
-    \begin{column}{0.48\textwidth}
-      \centering
-      \begin{tikzpicture}[scale=0.85]\rlOn\end{tikzpicture}\\[6pt]
-      \small $\iL(0^-) = 0$; \ $\iL(t)$, $\vL(t)$, $\Icol{i_2}(t)$?
-    \end{column}
-    \begin{column}{0.5\textwidth}
-      \onslide<2->{\textbf{$0^+$}: $L$ open, $\iL(0^+) = 0$\\
-        $\vL(0^+) = 12 \cdot \tfrac{3}{9} = 4\V$, \ $\Icol{i_2}(0^+) = \tfrac43\A$\\[6pt]}
-      \onslide<3->{\textbf{$\infty$}: $L$ short, shorts $3\ohm$\\
-        $\iL(\infty) = 12/6 = 2\A$, \ $\vL = \Icol{i_2} = 0$\\[6pt]}
-      \onslide<4->{\textbf{$\tau$}: $R_{eq} = 6 \parallel 3 = 2\ohm$, \ $\tau = \tfrac12\,\mathrm{s}$\\[8pt]}
-      \onslide<5->{\qbox{$\iL(t) = 2\big(1 - e^{-2t}\big)\A$}\\[4pt]
-        $\vL(t) = 4e^{-2t}\V$, \ $\Icol{i_2}(t) = \tfrac43 e^{-2t}\A$}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-%--------------------------------------------------------------
-\begin{frame}{Example 19.4: a pulse input}
+\begin{frame}{Zero-input response: the RL circuit}
   \begin{columns}[c,onlytextwidth]
     \begin{column}{0.44\textwidth}
       \centering
-      \begin{tikzpicture}[scale=0.8]\rlSer{$\Vcol{v_s}$}{$5\ohm$}{$5\Hy$}\end{tikzpicture}\\[4pt]
-      \small $v_s = 10\big[u(t) - u(t - 1)\big]$ V, \ $\iL(0^-) = 0$\\[6pt]
-      \onslide<4->{\begin{tikzpicture}[x=0.65cm,y=0.65cm]\pulseRL\end{tikzpicture}}
+      \begin{tikzpicture}[scale=0.8]\rlDis\end{tikzpicture}\\[4pt]
+      \small closed for a long time, opens at $t = 0$
     \end{column}
     \begin{column}{0.54\textwidth}
-      \onslide<2->{$\tau = L/R = 1\,\mathrm{s}$ in both intervals\\[8pt]}
-      \onslide<3->{\textbf{$0 < t < 1$}: $\iL(0^+) = 0$, final value $2\A$\\[2pt]
-        $\iL(t) = 2\big(1 - e^{-t}\big)\A$, \ $\iL(1) \approx 1.26\A$\\[8pt]}
-      \onslide<4->{\textbf{$t > 1$}: restart at $t_1 = 1$, final value $0$\\[2pt]
-        \qbox{$\iL(t) = 1.26\,e^{-(t - 1)}\A$}\\[8pt]
-        \small The pulse is shorter than $5\tau$: $\iL$ never reaches $2\A$.}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-%==============================================================
-\roadmapframe{4}
-
-%--------------------------------------------------------------
-\begin{frame}{Example 19.5: the integrator}
-  \begin{columns}[c,onlytextwidth]
-    \begin{column}{0.5\textwidth}
-      \centering
-      \begin{tikzpicture}[scale=0.75]\oaInt{0}\end{tikzpicture}\\[4pt]
-      \small $\vC(0^-) = 0$; \ find $\vo(t)$
-    \end{column}
-    \begin{column}{0.48\textwidth}
-      \onslide<2->{Linear region: $v_- = v_+ = 0$\\[4pt]
-        current $\vin/R_1$ flows into $C$\\[6pt]}
-      \onslide<3->{$C\dfrac{d\vC}{dt} = \dfrac{\vin}{R_1}$, \quad $\vC = -\vo$\\[8pt]}
-      \onslide<4->{\qbox{$\vo(t) = \vo(0) - \dfrac{1}{R_1C}\displaystyle\int_0^t \vin\,d\lambda$}\\[6pt]
-        \small The output integrates the input.}
+      \onslide<2->{$0^-$: DC, $L$ = short: \ $\iL(0^-) = \Io$\\
+        $v$ bounded $\Rightarrow$ $\iL(0^+) = \Io$\\[8pt]}
+      \onslide<3->{$t > 0$: same voltage, KCL $\iL + \dfrac{\vL}{R} = 0$\\[4pt]
+        $\dfrac{L}{R}\dfrac{d\iL}{dt} + \iL = 0$\\[8pt]}
+      \onslide<4->{\qbox{$\iL(t) = \Io\,e^{-t/\tau}$, \quad $\tau = \dfrac{L}{R}$}\\[8pt]}
+      \onslide<5->{\small $\vL = -R\Io e^{-t/\tau}$ jumps; $\iL$ is continuous.\\
+        Larger $L$ or \emph{smaller} $R$: slower.}
     \end{column}
   \end{columns}
 \end{frame}
 
 %--------------------------------------------------------------
-\begin{frame}{Example 19.5: a step input}
+\begin{frame}{Example 19.3: zero-input response}
   \begin{columns}[c,onlytextwidth]
-    \begin{column}{0.5\textwidth}
-      $R_1 = 10\kohm$, $C = 10\uF$, $\vin = u(t)$ V\\
-      supplies $\pm 10\V$\\[10pt]
-      \onslide<2->{$R_1C = 0.1\,\mathrm{s}$, \ $\vo(0) = 0$\\[4pt]
-        $\vo(t) = -\dfrac{1}{0.1}\displaystyle\int_0^t 1\,d\lambda = -10\,t\V$\\[8pt]}
-      \onslide<3->{$t = 1\,\mathrm{s}$: $\vo = -10\V$, \ \textbf{$-$sat} afterwards\\[8pt]}
-      \onslide<4->{\small No resistor in the feedback: no $\tau$, no final value.\\
-        A constant input always saturates the ideal integrator.}
-    \end{column}
-    \begin{column}{0.48\textwidth}
+    \begin{column}{0.44\textwidth}
       \centering
-      \onslide<2->{\begin{tikzpicture}[x=1.1cm,y=0.9cm]\intPlot\end{tikzpicture}}
+      \begin{tikzpicture}[scale=0.8]\rlDis\end{tikzpicture}\\[6pt]
+      $L = 2\Hy$, \ $R = 4\ohm$, \ $\Io = 3\A$\\
+      $\iL(t)$, $\vL(t)$, energy in $R$?
+    \end{column}
+    \begin{column}{0.54\textwidth}
+      \onslide<2->{$\tau = L/R = 0.5\,\mathrm{s}$, \ $\iL(0^+) = 3\A$\\[8pt]}
+      \onslide<3->{\qbox{$\iL(t) = 3e^{-2t}\A$}\\[6pt]
+        $\vL(t) = -4 \cdot 3e^{-2t} = -12e^{-2t}\V$\\[10pt]}
+      \onslide<4->{$\displaystyle\int_0^\infty 4\,(3e^{-2t})^2\,dt = 9\Jl = \tfrac12 \cdot 2 \cdot 3^2$\\[4pt]
+        \small all of the stored energy}
     \end{column}
   \end{columns}
 \end{frame}
 
 %--------------------------------------------------------------
-\begin{frame}{Example 19.6: a leaky integrator}
+\begin{frame}{Zero-state response: constant input}
   \begin{columns}[c,onlytextwidth]
-    \begin{column}{0.48\textwidth}
+    \begin{column}{0.44\textwidth}
       \centering
-      \begin{tikzpicture}[scale=0.7]\oaInt{1}\end{tikzpicture}\\[4pt]
-      \small $R_1 = 10\kohm$, $R_f = 20\kohm$, $C = 50\uF$\\
-      $\vC(0^-) = 0$, \ $\vin = u(t)$ V
+      \begin{tikzpicture}[scale=0.85]\rlSer{$\Vcol{V_s\,u(t)}$}{$R$}{$L$}\end{tikzpicture}\\[4pt]
+      \small $\iL(0^-) = 0$\\[8pt]
+      \onslide<5->{\begin{tikzpicture}[x=0.75cm,y=1.5cm]\zsrPlotL\end{tikzpicture}}
     \end{column}
-    \begin{column}{0.5\textwidth}
-      \onslide<2->{KCL at $v_- = 0$:\\[2pt]
-        $\dfrac{\vin}{R_1} + \dfrac{\vo}{R_f} + C\dfrac{d\vo}{dt} = 0$\\[6pt]}
-      \onslide<3->{$R_fC\dfrac{d\vo}{dt} + \vo = -\dfrac{R_f}{R_1}\vin$, \ $\tau = R_fC = 1\,\mathrm{s}$\\[6pt]}
-      \onslide<4->{$\vo(0^+) = 0$, \ $\vo(\infty) = -\dfrac{R_f}{R_1} = -2\V$\\[6pt]
-        \qbox{$\vo(t) = -2\big(1 - e^{-t}\big)\V$}\\[6pt]}
-      \onslide<5->{\small $t \ll \tau$: integrator ramp $-2t$; \ $t \gg \tau$: amplifier gain $-2$}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-%==============================================================
-\roadmapframe{5}
-
-%--------------------------------------------------------------
-\begin{frame}{Example 19.7: fast charge, slow discharge}
-  \begin{columns}[c,onlytextwidth]
-    \begin{column}{0.48\textwidth}
-      \centering
-      \begin{tikzpicture}[scale=0.85]\dRC\end{tikzpicture}\\[4pt]
-      \small ideal diode, \ $\vC(0^-) = 0$\\
-      $v_s = 10\big[u(t) - u(t - 2)\big]$ V\\[6pt]
-      \onslide<4->{\begin{tikzpicture}[x=0.55cm,y=0.75cm]\dRCPlot\end{tikzpicture}}
-    \end{column}
-    \begin{column}{0.5\textwidth}
-      \onslide<2->{\textbf{$0 < t < 2$}: assume ON (short)\\[2pt]
-        $\vC(\infty) = 10 \cdot \tfrac45 = 8\V$, \ $\tau_1 = (1 \parallel 4) \cdot 1 = 0.8\,\mathrm{s}$\\[2pt]
-        $\vC = 8\big(1 - e^{-t/0.8}\big)$, \ $\vC(2) \approx 7.34\V$\\[2pt]
-        check: $\Icol{i_D} = 10 - \vC > 0$ \ \checkmark\\[8pt]}
-      \onslide<3->{\textbf{$t > 2$}: $v_s = 0$, \ $v_D = -\vC < 0$: OFF\\[2pt]
-        discharge through $4\ohm$ only: $\tau_2 = 4\,\mathrm{s}$\\[2pt]
-        \qbox{$\vC(t) = 7.34\,e^{-(t - 2)/4}\V$}\\[6pt]}
-      \onslide<4->{\small Charges fast, holds the voltage: rectifier filter, peak detector.}
+    \begin{column}{0.54\textwidth}
+      \onslide<2->{$v$ bounded $\Rightarrow$ $\iL(0^+) = 0$\\[8pt]}
+      \onslide<3->{KVL: \ $L\dfrac{d\iL}{dt} + R\,\iL = V_s$\\[8pt]}
+      \onslide<4->{$i_p = V_s/R$, \ $i_h = Ke^{-t/\tau}$, \ $K = -V_s/R$\\[8pt]}
+      \onslide<5->{\qbox{$\iL(t) = \dfrac{V_s}{R}\big(1 - e^{-t/\tau}\big)$}\\[6pt]
+        $\vL(t) = V_s\,e^{-t/\tau}$\\[6pt]
+        \small $0^+$: $L$ open, \ $\infty$: $L$ short}
     \end{column}
   \end{columns}
 \end{frame}
 
 %--------------------------------------------------------------
-\begin{frame}{Example 19.8: a free-wheeling diode}
+\begin{frame}{Example 19.4: building up the current}
   \begin{columns}[c,onlytextwidth]
-    \begin{column}{0.48\textwidth}
+    \begin{column}{0.44\textwidth}
       \centering
-      \begin{tikzpicture}[scale=0.85]\flyback\end{tikzpicture}\\[4pt]
-      \small coil: $2\Hy$, $4\ohm$; ideal diode\\
-      closed for a long time, opens at $t = 0$
+      \begin{tikzpicture}[scale=0.85]\rlSer{$\Vcol{6u(t)\V}$}{$2\ohm$}{$1\Hy$}\end{tikzpicture}\\[4pt]
+      \small $\iL(0^-) = 0$; \ $\iL(t)$, $\vL(t)$?
     \end{column}
+    \begin{column}{0.54\textwidth}
+      \onslide<2->{$\tau = L/R = 0.5\,\mathrm{s}$, \ final value $6/2 = 3\A$\\[8pt]}
+      \onslide<3->{\qbox{$\iL(t) = 3\big(1 - e^{-2t}\big)\A$}\\[6pt]
+        \qbox{$\vL(t) = 6\,e^{-2t}\V$}\\[8pt]}
+      \onslide<4->{\small Check: $\vL(0^+) = 6\V$ ($L$ open), \ $\iL(\infty) = 3\A$ ($L$ short)}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%--------------------------------------------------------------
+\begin{frame}{The complete response}
+  \vfill
+  \centering
+  \qbox{$\iL(t) = \iL(\infty) + \big[\iL(0^+) - \iL(\infty)\big]\,e^{-t/\tau}$ \quad $(t > 0)$}\\[12pt]
+  \raggedright
+  \pause
+  Three numbers:
+  \begin{enumerate}\itemsep4pt
+    \item initial value $\iL(0^+)$
+    \item final value $\iL(\infty)$: DC, inductor \textbf{short}
+    \item $\tau = L/R_{eq}$: $R_{eq}$ seen by $L$ with the sources set to zero
+  \end{enumerate}
+  \vfill
+  \pause
+  \centering
+  \small The dual of the RC result. Often the circuit is in DC before $t = 0$: $L$ is a short at $0^-$ too.
+  \vfill
+\end{frame}
+
+%--------------------------------------------------------------
+\begin{frame}{Example 19.5: a switch opens}
+  \begin{columns}[c,onlytextwidth]
     \begin{column}{0.5\textwidth}
-      \onslide<2->{\textbf{$0^-$}: $L$ short, $\iL(0^-) = 12/4 = 3\A$\\
-        diode: cathode at $12\V$, OFF \checkmark\\[8pt]}
-      \onslide<3->{\textbf{$t > 0$}: $\iL$ is continuous, $3\A$ must flow\\
-        only path: up through the diode, ON\\[4pt]
-        $\tau = L/R = 0.5\,\mathrm{s}$: \ \qbox{$\iL = \Icol{i_D} = 3e^{-2t}\A$}\\[8pt]}
-      \onslide<4->{Without the diode: $\iL$ forced to $0$, an impulse of voltage, a \alert{spark}.\\[2pt]
-        \small With the diode the switch sees only $12\V$ (relays, motors).}
+      \centering
+      \begin{tikzpicture}[scale=0.75]\swRL\end{tikzpicture}\\[4pt]
+      \small closed for a long time, opens at $t = 0$\\
+      $\iL$, $\vL$ at $0^-$, $0^+$, $\infty$?
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \onslide<2->{\textbf{$0^-$}: DC, $L$ = short circuit\\[2pt]
+        $\iL = 12/2 = 6\A$, \ $\vL = 0$\\[8pt]}
+      \onslide<3->{\textbf{$0^+$}: $\iL$ continuous, $\iL = 6\A$\\[2pt]
+        KCL: $\Icol{i_R} = -\iL = -6\A$\\[2pt]
+        $\vL = 6\,\Icol{i_R} = -36\V$ \ (jumps)\\[8pt]}
+      \onslide<4->{\textbf{$\infty$}: no source, all zero\\[2pt]
+        $54\Jl$ dissipated in the $6\ohm$}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%--------------------------------------------------------------
+\begin{frame}{Example 19.5: for $t > 0$}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.42\textwidth}
+      $\iL(0^+) = 6\A$, \ $\iL(\infty) = 0$\\[4pt]
+      $R_{eq} = 6\ohm$: \ $\tau = \dfrac{3}{6} = 0.5\,\mathrm{s}$\\[10pt]
+      \qbox{$\iL(t) = 6\,e^{-2t}\A$}\\[6pt]
+      \qbox{$\vL(t) = -36\,e^{-2t}\V$}
+    \end{column}
+    \begin{column}{0.56\textwidth}
+      \centering
+      \begin{tikzpicture}[x=0.8cm,y=0.25cm]
+        \tax{-1.6}{4.6}{-0.6}{8.2}{$t$}{$\iL$ (A)}
+        \draw[crv] (-1.4,6) -- (0,6); \draw[crv, domain=0:4.2, samples=50] plot (\x, {6*exp(-2*\x)});
+        \yt{6}{$6$} \xt{0.5}{$0.5$}
+      \end{tikzpicture}\\[6pt]
+      \begin{tikzpicture}[x=0.8cm,y=0.05cm]
+        \tax{-1.6}{4.6}{-42}{8}{$t$}{$\vL$ (V)}
+        \draw[crv] (-1.4,0) -- (0,0); \draw[crv, domain=0:4.2, samples=50] plot (\x, {-36*exp(-2*\x)});
+        \ytr{-36}{$-36$} \xtu{0.5}{$0.5$}
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\roadmapframe{3}
+
+%--------------------------------------------------------------
+\begin{frame}{Example 19.6: RC, a step current source}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.45\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.9]\rcPar{$3u(t)\,\mathrm{A}$}{$1\ohm$}{$\tfrac12\F$}\end{tikzpicture}\\[6pt]
+      $\vC(0^-) = 4\V$. \ $\vC(t)$, $t > 0$?\\[6pt]
+      \onslide<4->{%
+      \begin{tikzpicture}[x=0.7cm,y=0.5cm]
+        \tax{-1.2}{4.6}{-0.4}{4.9}{$t$}{$\vC$}
+        \draw[gdash] (0,3) -- (4.2,3);
+        \draw[crv] (-1.0,4) -- (0,4); \draw[crv, domain=0:4.2, samples=50] plot (\x, {3+exp(-2*\x)});
+        \yt{3}{$3$} \yt{4}{$4$}
+      \end{tikzpicture}}
+    \end{column}
+    \begin{column}{0.53\textwidth}
+      \onslide<2->{Bounded current: \ $\vC(0^+) = 4\V$\\[8pt]}
+      \onslide<3->{$C$ open: $\vC(\infty) = 3\V$\\[4pt]
+        $\tau = RC = \tfrac12\,\mathrm{s}$\\[10pt]}
+      \onslide<4->{\qbox{$\vC(t) = 3 + (4 - 3)e^{-2t} = 3 + e^{-2t}\V$}}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%--------------------------------------------------------------
+\begin{frame}{Example 19.7: RC, impulse sources}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.5\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.72]\rcPar{$\delta(t)\,\mathrm{A}$}{$1\ohm$}{$2\F$}\end{tikzpicture}\\
+      \small (a) $\vC(0^-) = 1\V$\\[6pt]
+      \begin{tikzpicture}[scale=0.72]\rcSer{$2\delta(t)\V$}{$1\ohm$}{$\tfrac12\F$}\end{tikzpicture}\\
+      \small (b) $\vC(0^-) = 1\V$
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      $\vC(t)$ for $t > 0$?\\[8pt]
+      \onslide<2->{Found earlier:\\[2pt]
+        (a) $\vC(0^+) = 1.5\V$, \quad (b) $\vC(0^+) = 5\V$\\[10pt]}
+      \onslide<3->{$t > 0$: the source is zero, zero-input\\[6pt]
+        \qbox{(a) \ $\tau = 2\,\mathrm{s}$: \ $\vC = 1.5\,e^{-t/2}\V$}\\[6pt]
+        \qbox{(b) \ $\tau = \tfrac12\,\mathrm{s}$: \ $\vC = 5\,e^{-2t}\V$}\\[8pt]}
+
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%--------------------------------------------------------------
+\begin{frame}{Example 19.8: RL, a step and an impulse voltage source}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.5\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.72]\rlSer{$\Vcol{3u(t)\V}$}{$1\ohm$}{$\tfrac12\Hy$}\end{tikzpicture}\\
+      \small (a) $\iL(0^-) = 4\A$\\[6pt]
+      \begin{tikzpicture}[scale=0.72]\rlSer{$\Vcol{\delta(t)\V}$}{$1\ohm$}{$2\Hy$}\end{tikzpicture}\\
+      \small (b) $\iL(0^-) = 1\A$
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      $\iL(t)$ for $t > 0$?\\[10pt]
+      \onslide<2->{\textbf{(a)} $\iL(0^+) = 4\A$, \ $L$ short: $\iL(\infty) = 3\A$\\[2pt]
+        $\tau = L/R = \tfrac12\,\mathrm{s}$\\[4pt]
+        \qbox{$\iL(t) = 3 + e^{-2t}\A$}\\[12pt]}
+      \onslide<3->{\textbf{(b)} impulse: $\iL(0^+) = 1 + \tfrac12 = 1.5\A$\\[2pt]
+        $t > 0$: zero-input, $\tau = L/R = 2\,\mathrm{s}$\\[4pt]
+        \qbox{$\iL(t) = 1.5\,e^{-t/2}\A$}\\[10pt]}
+      \onslide<4->{\small The duals of Examples 19.6 and 19.7(a).}
     \end{column}
   \end{columns}
 \end{frame}
@@ -743,17 +836,18 @@
 %--------------------------------------------------------------
 \begin{frame}{Summary}
   \small
-  \renewcommand{\arraystretch}{1.3}
-  \begin{tabular}{@{}p{0.24\textwidth}p{0.7\textwidth}@{}}
+  \renewcommand{\arraystretch}{1.45}
+  \begin{tabular}{@{}p{0.2\textwidth}p{0.36\textwidth}p{0.36\textwidth}@{}}
     \toprule
-    method & $x(t) = x(\infty) + [x(0^+) - x(\infty)]\,e^{-t/\tau}$; find $0^-$, $0^+$, $\infty$, $\tau$\\
-    time constant & $\tau = R_{eq}C$ or $L/R_{eq}$, sources off\\
-    other variables & may jump at $t = 0$: use the $0^+$ circuit\\
-    several switchings & restart at $t_1$ with $t - t_1$\\
-    integrator & $\vo = -\frac{1}{R_1C}\int \vin$; saturates for a step\\
-    leaky integrator & $\tau = R_fC$, final value $-\frac{R_f}{R_1}\vin$\\
-    diode circuits & one first-order circuit per diode state; check the state\\
-    free-wheeling diode & a path for $\iL$: no spark\\
+    & RC circuit & RL circuit\\
+    \midrule
+    time constant & $\tau = R_{eq}C$ & $\tau = L/R_{eq}$\\
+    zero-input & $\vC = \Vo e^{-t/\tau}$ & $\iL = \Io e^{-t/\tau}$\\
+    zero-state & $\vC = V_s(1 - e^{-t/\tau})$ & $\iL = \frac{V_s}{R}(1 - e^{-t/\tau})$\\
+    final value & C open & L short\\
+    \midrule
+    complete & \multicolumn{2}{l}{$x(t) = x(\infty) + [x(0^+) - x(\infty)]\,e^{-t/\tau}$}\\
+    impulse & \multicolumn{2}{l}{$\vC$ or $\iL$ jumps; then a zero-input response}\\
     \bottomrule
   \end{tabular}
 \end{frame}
