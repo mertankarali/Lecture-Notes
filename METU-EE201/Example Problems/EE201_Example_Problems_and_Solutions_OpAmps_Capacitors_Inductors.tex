@@ -139,7 +139,6 @@
   \draw (s) to[american voltage source, l_=$\Vcol{v_{\mathrm{in}}}$] ++(0,-2.2) node[ground] {};
   \draw (p) -- ++(0,1.3) coordinate (f) to[R, l=$R_2$] (f -| A.out) -- (A.out);
   \draw (pl) to[R, l_=$R_L$] ++(0,-2.4) node[ground] {};
-  \draw[iar] ($(pl)+(0.25,-0.15)$) -- ++(0,-0.55); \node[font=\small, text=ccur, right] at ($(pl)+(0.25,-0.42)$) {$i_L$};
   \draw (A.-) -- ++(-0.4,0) coordinate (n) -- ++(0,-1.0) coordinate (g) to[R, l_=$R_4$] (g -| A.out) -- (A.out);
   \draw (g) to[R, l=$R_3$] ++(0,-1.5) node[ground] {};
   \draw (A.out) -- ++(0.7,0) node[ocirc] {} node[right, font=\small, text=cvolt] {$v_o$};
@@ -292,21 +291,23 @@ For which values of $R_L$ is the op-amp linear? In this region, find $\vo$ as a 
 \ifsol
 \solution
 
-\solstep{a}{Load current}
-Linear region: $v_p = v_- = \dfrac{\vo}{2}$ (divider $R_3$, $R_4$), so $\vo = 2v_p$. KCL at $p$ (k$\Omega$, mA):
+\solstep{a}{Linear region}
+Let $R_L = \gamma R$. Linear region: $v_p = v_- = \dfrac{\vo}{2}$ (divider $R_3$, $R_4$), so
+$\vo = 2v_p$. KCL at $p$:
 \[
-  \frac{v_p - 1}{10} + \frac{v_p - 2v_p}{10} + \Icol{i_L} = 0
+  \frac{v_p - 1}{R} + \frac{v_p - 2v_p}{R} + \frac{v_p}{\gamma R} = 0
   \quad\Rightarrow\quad
-  \Icol{i_L} = 0.1\mA .
+  v_p = \gamma\V, \qquad \vo = 2\gamma\V .
 \]
-$R_L$ does not appear: a current source.
+
+In terms of $R_L$: $\vo = 2R_L/R = 0.2\,R_L$ ($R_L$ in k$\Omega$, $\vo$ in V).
 
 \solstep{b}{Linear range}
-With $v_p = R_L\,\Icol{i_L}$:
+The op-amp is linear while $\vo \le 10\V$:
 \[
-  \vo = 2v_p = 2R_L\,\Icol{i_L} = 0.2\,R_L \le 10
+  \vo = 2\gamma \le 10
   \quad\Rightarrow\quad
-  R_L \le 50\kohm .
+  \gamma \le 5, \qquad R_L \le 50\kohm .
 \]
 \solend
 \fi

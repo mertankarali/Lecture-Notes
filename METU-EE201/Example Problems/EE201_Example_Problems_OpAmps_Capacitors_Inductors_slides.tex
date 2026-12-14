@@ -107,7 +107,6 @@
   \draw (s) to[american voltage source, l_=$\Vcol{v_{\mathrm{in}}}$] ++(0,-2.2) node[ground] {};
   \draw (p) -- ++(0,1.3) coordinate (f) to[R, l=$R_2$] (f -| A.out) -- (A.out);
   \draw (pl) to[R, l_=$R_L$] ++(0,-2.4) node[ground] {};
-  \draw[iar] ($(pl)+(0.25,-0.15)$) -- ++(0,-0.55); \node[font=\small, text=ccur, right] at ($(pl)+(0.25,-0.42)$) {$i_L$};
   \draw (A.-) -- ++(-0.4,0) coordinate (n) -- ++(0,-1.0) coordinate (g) to[R, l_=$R_4$] (g -| A.out) -- (A.out);
   \draw (g) to[R, l=$R_3$] ++(0,-1.5) node[ground] {};
   \draw (A.out) -- ++(0.7,0) node[ocirc] {} node[right, font=\small, text=cvolt] {$v_o$};
@@ -275,10 +274,10 @@
 \begin{tikzpicture}[scale=0.7, transform shape]\qTwo\end{tikzpicture}
 \end{column}
 \begin{column}{0.42\textwidth}
+\uncover<1->{$R_L = \gamma R$\par\medskip}
 \uncover<1->{\[ \ans{\vo = 2v_p} \]}
-\uncover<2->{\[ \ans{\Icol{i_L} = 0.1\mA \ \ (\text{independent of } R_L)} \]}
-\uncover<3->{\[ \ans{\vo = 0.2\,R_L} \]}
-\uncover<4->{\[ \ans{R_L \le 50\kohm} \]}
+\uncover<2->{\[ \ans{v_p = \gamma\V, \quad \vo = 2\gamma\V} \]}
+\uncover<3->{\[ \ans{\gamma \le 5, \quad R_L \le 50\kohm} \]}
 \end{column}
 \end{columns}
 \end{frame}
