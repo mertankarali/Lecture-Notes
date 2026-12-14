@@ -1,0 +1,469 @@
+\newif\ifsol
+\soltrue
+%==============================================================
+%  EE201 -- Circuit Theory I
+%  Example problems and solutions: op-amps, capacitors and inductors
+%  M. Mert Ankaralı, METU EEE
+%
+%  Compile:  ./build.sh      (or: pdflatex, twice)
+%==============================================================
+\documentclass[11pt,a4paper]{article}
+
+%-------------------- packages --------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2.3cm,top=2.0cm,bottom=1.9cm,headheight=14pt,headsep=9pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{array,booktabs}
+\usepackage{enumitem}
+\usepackage[table]{xcolor}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usepackage[american,siunitx]{circuitikz}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage[colorlinks=true,allcolors=metured,breaklinks=true]{hyperref}
+
+%-------------------- colour system ---------------------------
+% One colour per physical quantity, used identically in the slides.
+\definecolor{metured}{RGB}{155,27,48}    % headings, structure
+\definecolor{metugray}{RGB}{88,89,91}
+\definecolor{ccur}{RGB}{0,102,170}       % CURRENT  -- blue
+\definecolor{cvolt}{RGB}{214,120,0}      % VOLTAGE  -- orange
+\definecolor{cpow}{RGB}{23,128,74}       % POWER / ENERGY -- green
+
+\newcommand{\Icol}[1]{\textcolor{ccur}{#1}}
+\newcommand{\Vcol}[1]{\textcolor{cvolt}{#1}}
+\newcommand{\Pcol}[1]{\textcolor{cpow}{#1}}
+
+%-------------------- units (no siunitx dependency) -----------
+\newcommand{\uni}[1]{\,\mathrm{#1}}
+\newcommand{\A}{\uni{A}}   \newcommand{\V}{\uni{V}}
+
+%-------------------- layout ----------------------------------
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small\textcolor{metugray}{EE201 -- Circuit Theory I}}
+\rhead{\small\textcolor{metugray}{Example problems and solutions}}
+\cfoot{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\titleformat{\section}{\large\bfseries\color{metured}}{\thesection.}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{metugray}}{\thesubsection.}{0.6em}{}
+\titlespacing*{\section}{0pt}{1.4ex plus .3ex}{0.7ex}
+\titlespacing*{\subsection}{0pt}{1.1ex plus .2ex}{0.5ex}
+
+\setlist[itemize]{itemsep=2pt,topsep=3pt,parsep=0pt,leftmargin=1.5em}
+\setlist[enumerate]{itemsep=2pt,topsep=3pt,parsep=0pt,leftmargin=1.7em}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.7ex plus .1ex}
+\raggedbottom
+\widowpenalty=10000
+\clubpenalty=10000
+\brokenpenalty=10000
+
+%  Solutions: more line spacing, more room between steps, and a wide right margin for notes
+\newif\ifsolfirst
+\newenvironment{solenv}{\list{}{\leftmargin=0pt\rightmargin=3cm\itemindent=0pt
+    \listparindent=0pt\parsep=1.8ex plus .2ex\topsep=0pt}\item\relax
+  \linespread{1.3}\selectfont
+  \setlength{\abovedisplayskip}{14pt plus 3pt}\setlength{\belowdisplayskip}{14pt plus 3pt}
+  \setlength{\abovedisplayshortskip}{10pt plus 3pt}\setlength{\belowdisplayshortskip}{12pt plus 3pt}}
+  {\endlist}
+\newcommand{\solution}{\par\medskip\noindent{\color{cpow}\bfseries Solution}\par\nobreak\medskip
+  \global\solfirsttrue\begin{solenv}}
+\newcommand{\solend}{\end{solenv}}
+\newcommand{\solstep}[2]{\par\ifsolfirst\global\solfirstfalse\else\vspace{5ex}\fi
+  \noindent{\color{cpow}\bfseries Step #1.}\ {\bfseries #2}\par\nobreak\medskip}
+
+%-------------------- circuitikz defaults ---------------------
+%  voltage sources: smaller + and - inside the circle, further apart
+\ctikzset{bipoles/vsourceam/inner plus={\tiny$+$},
+          bipoles/vsourceam/inner minus={\tiny$\vphantom{+}-$},
+          bipoles/vsourceam/margin=0.85,
+          bipoles/cvsourceam/inner plus={\tiny$+$},
+          bipoles/cvsourceam/inner minus={\tiny$\vphantom{+}-$},
+          bipoles/cvsourceam/margin=0.85}
+\ctikzset{bipoles/length=0.9cm, color=black,
+          label/align=straight,
+          bipoles/generic/height=0.28, bipoles/generic/width=0.62}
+\tikzset{
+  iar/.style={-{Stealth[length=2.2mm]}, ccur, thick},
+  pol/.style={font=\small, text=cvolt},
+}
+\definecolor{metulight}{RGB}{243,240,241}
+
+%-------------------- small macros ----------------------------
+\newcommand{\ohm}{\,\Omega}
+\newcommand{\yes}{\textcolor{cpow}{\checkmark}}
+%-------------------- units and symbols ----------------------
+\newcommand{\kohm}{\,\mathrm{k}\Omega}
+\newcommand{\mA}{\,\mathrm{mA}}
+\newcommand{\F}{\,\mathrm{F}}
+\newcommand{\Hy}{\,\mathrm{H}}
+\newcommand{\Jl}{\,\mathrm{J}}
+\newcommand{\iL}{\Icol{i_L}}
+\newcommand{\vo}{\Vcol{v_o}}
+\tikzset{oa/.style={op amp, fill=metulight, thick},
+         vax/.style={-{Stealth[length=2mm]}, gray!70},
+         crv/.style={metured, very thick, line join=round},
+         gdash/.style={black!45, densely dashed, thin}}
+\newcommand{\tax}[6]{\draw[vax] (#1,0) -- (#2,0) node[right, font=\small] {#5};
+  \draw[vax] (0,#3) -- (0,#4) node[above, font=\small] {#6};}
+\newcommand{\xt}[2]{\draw ([yshift=2pt]#1,0) -- ([yshift=-2pt]#1,0) node[below, font=\scriptsize] {#2};}
+\newcommand{\yt}[2]{\draw ([xshift=2pt]0,#1) -- ([xshift=-2pt]0,#1) node[left, font=\scriptsize] {#2};}
+\newcommand{\ytr}[2]{\draw ([xshift=2pt]0,#1) -- ([xshift=-2pt]0,#1); \node[right, font=\scriptsize] at (0,#1) {#2};}
+
+%-------------------- Question 1: one op-amp, inputs on both sides --
+\newcommand{\qOne}{%
+  \node[oa] (A) at (0,0) {};
+  \draw (A.-) -- ++(-0.6,0) coordinate (n) to[R, l_=$10\kohm$] ++(-3.4,0) coordinate (s1);
+  \draw (s1) to[american voltage source, l_=$\Vcol{v_1}$] ++(0,-3.5) node[ground] {};
+  \draw (n) -- ++(0,1.3) coordinate (f) to[R, l=$20\kohm$] (f -| A.out) -- (A.out);
+  \draw (A.+) -- ++(-0.4,0) coordinate (p) -- ++(0,-1.2) coordinate (pp);
+  \draw (pp) to[R, l_=$20\kohm$] ++(-2.2,0) coordinate (s2);
+  \draw (s2) to[american voltage source, l_=$\Vcol{v_2}$] ++(0,-1.8) node[ground] {};
+  \draw (pp) to[R, l=$20\kohm$] ++(0,-1.8) node[ground] {};
+  \draw (A.out) -- ++(1.0,0) coordinate (o) to[R, l={$R_L = 2\kohm$}] ++(0,-2.2) node[ground] {};
+  \foreach \c in {n,f,pp,o} \fill (\c) circle (1.6pt); \fill (A.out) circle (1.6pt);
+  \node[font=\small, text=cvolt, above] at (o) {$v_o$};\node[font=\small, text=cvolt, below right] at (pp) {$v_p$};}
+
+%-------------------- Question 2: Howland current source ------
+\newcommand{\qTwo}{%
+  \node[oa, noinv input up] (A) at (0,0) {};
+  \draw (A.+) -- ++(-0.5,0) coordinate (p) -- ++(-0.9,0) coordinate (pl);
+  \draw (pl) to[R, l_=$R_1$] ++(-2.4,0) coordinate (s);
+  \draw (s) to[american voltage source, l_=$\Vcol{v_{\mathrm{in}}}$] ++(0,-2.2) node[ground] {};
+  \draw (p) -- ++(0,1.3) coordinate (f) to[R, l=$R_2$] (f -| A.out) -- (A.out);
+  \draw (pl) to[R, l_=$R_L$] ++(0,-2.4) node[ground] {};
+  \draw[iar] ($(pl)+(0.25,-0.15)$) -- ++(0,-0.55); \node[font=\small, text=ccur, right] at ($(pl)+(0.25,-0.42)$) {$i_L$};
+  \draw (A.-) -- ++(-0.4,0) coordinate (n) -- ++(0,-1.0) coordinate (g) to[R, l_=$R_4$] (g -| A.out) -- (A.out);
+  \draw (g) to[R, l=$R_3$] ++(0,-1.5) node[ground] {};
+  \draw (A.out) -- ++(0.7,0) node[ocirc] {} node[right, font=\small, text=cvolt] {$v_o$};
+  \foreach \c in {p,pl,f,n,g} \fill (\c) circle (1.6pt); \fill (A.out) circle (1.6pt);
+  \node[font=\small, text=cvolt, above left] at (pl) {$v_p$};}
+
+%-------------------- Question 3: capacitors that become series after switching ---
+%  #1 = 0: the problem; 1: t < 0 (S1 open, S2 closed); 2: t > 0 (S1 closed, S2 open)
+\newcommand{\qThree}[1]{%
+  \draw (0,0) to[american voltage source, l=$\Vcol{12\V}$, invert] (0,3.0) -- (0.5,3.0)
+        to[R, l_=$3\ohm$] (1.9,3.0) -- (5.4,3.0);
+  \ifcase#1
+    \draw (0.5,3.0) -- (0.5,3.8) to[cspst, l={$S_1$, $t = 0$}] (1.9,3.8) -- (1.9,3.0);
+    \draw (5.4,1.5) -- (6.9,1.5) to[ospst] (6.9,0) -- (5.4,0);
+    \node[font=\small, right, align=left] at (7.1,0.75) {$S_2$\\$t = 0$};
+  \or
+    \draw (0.5,3.0) -- (0.5,3.8) -- (0.9,3.8) node[ocirc] {}; \draw (1.5,3.8) node[ocirc] {} -- (1.9,3.8) -- (1.9,3.0);
+    \draw (5.4,1.5) -- (6.9,1.5) -- (6.9,0) -- (5.4,0);
+  \or
+    \draw (0.5,3.0) -- (0.5,3.8) -- (1.9,3.8) -- (1.9,3.0);
+    \draw (5.4,1.5) -- (6.9,1.5) -- (6.9,1.0) node[ocirc] {}; \draw (6.9,0) -- (6.9,0.5) node[ocirc] {};
+    \draw (6.9,0) -- (5.4,0);
+  \fi
+  \draw (2.6,3.0) to[L, l=$1\Hy$] (2.6,1.5) to[R, l=$3\ohm$] (2.6,0);
+  \draw (5.4,3.0) to[C, l=$1\F$] (5.4,1.5) to[C, l=$\tfrac12\F$] (5.4,0) -- (0,0);
+  \foreach \p in {(0.5,3.0),(1.9,3.0),(2.6,3.0),(2.6,0),(5.4,1.5),(5.4,0)} \fill \p circle (1.6pt);
+  \draw[iar] (2.35,2.85) -- (2.35,2.35); \node[font=\small, text=ccur, left] at (2.35,2.6) {$i_L$};
+  \node[pol] at (4.95,2.75) {$+$}; \node[pol] at (4.95,1.75) {$-$};
+  \node[font=\small, text=cvolt] at (4.9,2.25) {$v_1$};
+  \node[pol] at (4.95,1.25) {$+$}; \node[pol] at (4.95,0.25) {$-$};
+  \node[font=\small, text=cvolt] at (4.9,0.75) {$v_2$};
+  \ifnum#1>0
+    \node[font=\small, text=cvolt, above] at (2.6,3.05) {$v_a$};
+  \fi
+  \ifnum#1=2
+    \draw[iar] (4.3,3.25) -- (5.0,3.25); \node[font=\small, text=ccur, above] at (4.65,3.25) {$i_C$};
+  \fi}
+
+%-------------------- Question 4: two inductors that become series after switching ---
+%  #1 = 0: the problem; 1: t < 0 (switch closed); 2: t > 0 (switch open)
+\newcommand{\qFour}[1]{%
+  \draw (0,0) to[american voltage source, l=$\Vcol{12\V}$, invert] (0,2.6) to[R, l=$2\ohm$] (2.0,2.6)
+        to[L, l=$2\Hy$] (4.0,2.6) to[L, l=$1\Hy$] (6.4,2.6) -- (9.0,2.6) to[R, l=$2\ohm$] (9.0,1.3)
+        to[american voltage source, l=$\Vcol{6\V}$] (9.0,0) -- (0,0);
+  \draw (7.4,2.6) to[C, l_=$\tfrac12\F$] (7.4,0);
+  \ifcase#1
+    \draw (4.0,2.6) to[ospst] (4.0,0); \node[font=\small, right] at (4.3,1.3) {$t = 0$};
+  \or
+    \draw (4.0,2.6) -- (4.0,0);
+  \or
+    \draw (4.0,2.6) -- (4.0,2.1) node[ocirc] {}; \draw (4.0,0) -- (4.0,0.5) node[ocirc] {};
+  \fi
+  \foreach \x in {4.0,7.4} {\fill (\x,2.6) circle (1.6pt); \fill (\x,0) circle (1.6pt);}
+  \node[font=\small, text=black!70, above] at (4.0,2.65) {b};
+  \node[font=\small, text=black!70, above] at (7.4,2.65) {c};
+  \draw[iar] (2.55,2.3) -- (3.35,2.3); \node[font=\small, text=ccur, below] at (2.95,2.3) {$i_1$};
+  \draw[iar] (4.75,2.3) -- (5.55,2.3); \node[font=\small, text=ccur, below] at (5.15,2.3) {$i_2$};
+  \node[pol] at (7.95,1.75) {$+$}; \node[pol] at (7.95,0.55) {$-$};
+  \node[font=\small, text=cvolt] at (8.1,1.15) {$v_C$};
+  \ifnum#1=1\else
+    \node[pol] at (3.6,1.75) {$+$}; \node[pol] at (3.6,0.55) {$-$};
+    \node[font=\small, text=cvolt] at (3.55,1.15) {$v_S$};
+  \fi
+  \draw[iar] (7.15,2.45) -- (7.15,1.95); \node[font=\small, text=ccur, left] at (7.15,2.2) {$i_C$};
+  \ifnum#1=2
+    \draw[iar] (8.0,2.85) -- (8.6,2.85); \node[font=\small, text=ccur, above] at (8.3,2.85) {$i_R$};
+  \fi}
+\begin{document}
+
+%-------------------- title block -----------------------------
+\begin{center}
+\begin{tcolorbox}[enhanced, colback=metured!5, colframe=metured, boxrule=1pt,
+                  arc=3pt, left=10pt,right=10pt,top=7pt,bottom=7pt, width=\textwidth]
+\begin{center}
+  {\small\scshape Middle East Technical University}\\[2pt]
+  {\small\scshape Department of Electrical and Electronics Engineering}\\[7pt]
+  {\Large\bfseries\color{metured} EE201 -- Circuit Theory I}\\[4pt]
+  {\large\bfseries Example problems and solutions}\\[4pt]
+  {\small Operational amplifiers \quad$\cdot$\quad capacitors and inductors: $0^-$, $0^+$ and DC steady state}
+\end{center}
+\end{tcolorbox}
+\end{center}
+
+Ideal op-amps: no input currents; in the linear region $v_+ = v_-$; the output saturates at the
+supply voltages. Each question may also use earlier tools (node analysis, voltage division,
+Th\'evenin and Norton equivalents).
+
+%==============================================================
+\section*{Question 1}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.85, transform shape]
+  \qOne
+\end{tikzpicture}
+\end{center}
+
+The op-amp is ideal and supplied with $\pm 12\V$.
+\begin{enumerate}[label=(\alph*)]
+  \item Assume the linear region. Find $\vo$ in terms of $v_1$ and $v_2$.
+  \item Let $v_2 = 4\V$. Find the range of $v_1$ for which the op-amp operates in the linear
+        region. Then sketch $\vo$ versus $v_1$ for $-6\V \le v_1 \le 12\V$.
+\end{enumerate}
+
+\ifsol
+\solution
+
+\solstep{a}{Linear region}
+\emph{Non-inverting input.} No current enters the op-amp, so the two $20\kohm$ resistors form a
+voltage divider: $v_+ = v_p = \dfrac{20}{20 + 20}\,v_2 = \dfrac{v_2}{2}$.
+
+\emph{Inverting input.} Linear region: $v_- = v_+ = v_2/2$. KCL at the inverting node (currents
+leaving):
+\[
+  \frac{v_- - v_1}{10} + \frac{v_- - \vo}{20} = 0
+  \quad\Rightarrow\quad
+  \vo = 3\,v_- - 2\,v_1 = \frac32\,v_2 - 2\,v_1 .
+\]
+Each input has its own gain: $-2$ for $v_1$ (inverting) and $+\frac32$ for $v_2$ (a divider
+followed by a non-inverting gain of $3$).
+
+\solstep{b}{Linear range and characteristic}
+With $v_2 = 4\V$: $v_+ = 2\V$ and $\vo = 6 - 2v_1$. Linear while $-12 \le 6 - 2v_1 \le 12$:
+\[
+  -3\V \le v_1 \le 9\V .
+\]
+
+\begin{itemize}
+  \item $-3 \le v_1 \le 9$: linear, $\vo = 6 - 2v_1$.
+  \item $v_1 > 9$: $-$sat, $\vo = -12\V$. Check: $v_+ = 2$ and, by the divider of $v_1$ and $\vo$,
+        $v_- = \frac{2v_1 + \vo}{3} = \frac{2v_1 - 12}{3} > 2$. So $v_+ < v_-$. \yes
+  \item $v_1 < -3$: $+$sat, $\vo = 12\V$. Check: $v_- = \frac{2v_1 + 12}{3} < 2 = v_+$. \yes
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[x=0.32cm,y=0.16cm]
+  \tax{-6.6}{13}{-14.5}{14.5}{$v_1$}{$\vo$}
+  \draw[gdash] (-3,0) -- (-3,12); \draw[gdash] (9,0) -- (9,-12);
+  \draw[crv] (-6,12) -- (-3,12) -- (9,-12) -- (12,-12);
+  \xt{-3}{$-3$} \node[font=\scriptsize, above] at (9,0) {$9$};
+  \ytr{12}{$12$} \yt{-12}{$-12$} \ytr{6}{$6$}
+\end{tikzpicture}
+\end{center}
+\solend
+\fi
+
+%==============================================================
+\clearpage
+\section*{Question 2}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.85, transform shape]
+  \qTwo
+\end{tikzpicture}
+\end{center}
+
+The op-amp is ideal and supplied with $\pm 10\V$. $R_1 = R_2 = R_3 = R_4 = R = 10\kohm$ and
+$v_{\mathrm{in}} = 1\V$. $R_L$ is a load.
+For which values of $R_L$ is the op-amp linear? In this region, find $\vo$ as a function of $R_L$.
+
+\ifsol
+\solution
+
+\solstep{a}{Load current}
+Linear region: $v_p = v_- = \dfrac{\vo}{2}$ (divider $R_3$, $R_4$), so $\vo = 2v_p$. KCL at $p$ (k$\Omega$, mA):
+\[
+  \frac{v_p - 1}{10} + \frac{v_p - 2v_p}{10} + \Icol{i_L} = 0
+  \quad\Rightarrow\quad
+  \Icol{i_L} = 0.1\mA .
+\]
+$R_L$ does not appear: a current source.
+
+\solstep{b}{Linear range}
+With $v_p = R_L\,\Icol{i_L}$:
+\[
+  \vo = 2v_p = 2R_L\,\Icol{i_L} = 0.2\,R_L \le 10
+  \quad\Rightarrow\quad
+  R_L \le 50\kohm .
+\]
+\solend
+\fi
+
+%==============================================================
+\clearpage
+\section*{Question 3}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.85]
+  \qThree{0}
+\end{tikzpicture}
+\end{center}
+
+For a long time $S_1$ has been open and $S_2$ closed. At $t = 0$ \textbf{$S_1$ closes and $S_2$
+opens}; both stay in their new positions.
+\begin{enumerate}[label=(\alph*)]
+  \item Find $\Vcol{v_1}$, $\Vcol{v_2}$ and $\iL$ at $t = 0^-$.
+  \item Find $\Vcol{v_1}$, $\Vcol{v_2}$ and $\iL$ at $t = 0^+$.
+  \item Find the total stored energy at $t = 0^-$ and at $t = 0^+$.
+  \item Find $\Vcol{v_1}$, $\Vcol{v_2}$ and $\iL$ as $t \to \infty$.
+\end{enumerate}
+
+\ifsol
+\solution
+
+\begin{center}
+\begin{tikzpicture}[scale=0.8, transform shape]\qThree{1}\end{tikzpicture}\\[2pt]
+$t < 0$: $S_1$ open, $S_2$ closed\\[8pt]
+\begin{tikzpicture}[scale=0.8, transform shape]\qThree{2}\end{tikzpicture}\\[2pt]
+$t > 0$: $S_1$ closed, $S_2$ open
+\end{center}
+
+\solstep{a}{$t = 0^-$}
+DC: $C$ open, $L$ short. $S_2$ shorts the $\tfrac12\F$, so $\Vcol{v_2} = 0$:
+\[
+  \iL(0^-) = \frac{12}{3 + 3} = 2\A, \qquad \Vcol{v_1}(0^-) = 3 \cdot 2 = 6\V, \qquad \Vcol{v_2}(0^-) = 0 .
+\]
+
+\solstep{b}{$t = 0^+$}
+$S_1$ shorts the left $3\ohm$; $S_2$ open leaves the capacitors \textbf{in series} across the source:
+$\Vcol{v_1} + \Vcol{v_2} = 12$. It was $6$, so the capacitor voltages \textbf{jump}.
+
+KCL at the middle node (only the capacitors): $1\,\dfrac{d\Vcol{v_1}}{dt} = \tfrac12\,\dfrac{d\Vcol{v_2}}{dt}$.
+Integrate from $0^-$ to $0^+$:
+\[
+  \Delta\Vcol{v_1} = \tfrac12\,\Delta\Vcol{v_2}, \qquad \Delta\Vcol{v_1} + \Delta\Vcol{v_2} = 6
+  \ \Rightarrow\ \Delta\Vcol{v_1} = 2\V, \quad \Delta\Vcol{v_2} = 4\V .
+\]
+\[
+  \Vcol{v_1}(0^+) = 8\V, \qquad \Vcol{v_2}(0^+) = 4\V, \qquad \iL(0^+) = 2\A .
+\]
+$v_a$ stays finite, so $\iL$ does not jump.
+
+\solstep{c}{Stored energy}
+\[
+  \Pcol{w(0^-)} = \tfrac12 \cdot 1 \cdot 6^2 + \tfrac12 \cdot \tfrac12 \cdot 0^2 + \tfrac12 \cdot 1 \cdot 2^2
+  = 18 + 0 + 2 = 20\Jl ,
+\]
+\[
+  \Pcol{w(0^+)} = \tfrac12 \cdot 1 \cdot 8^2 + \tfrac12 \cdot \tfrac12 \cdot 4^2 + \tfrac12 \cdot 1 \cdot 2^2
+  = 32 + 4 + 2 = 38\Jl .
+\]
+The stored energy jumps by $18\Jl$, all in the capacitors; the inductor energy does not change.
+
+\solstep{d}{$t \to \infty$}
+\[
+  \iL(\infty) = \frac{12}{3} = 4\A, \qquad \Vcol{v_1}(\infty) = 8\V, \qquad \Vcol{v_2}(\infty) = 4\V .
+\]
+The capacitors carry no current after the jump: their voltages stay at $8\V$ and $4\V$.
+\solend
+\fi
+
+%==============================================================
+\clearpage
+\section*{Question 4}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.85]
+  \qFour{0}
+\end{tikzpicture}
+\end{center}
+
+The switch has been closed for a long time. At $t = 0$ \textbf{the switch opens} and stays open.
+\begin{enumerate}[label=(\alph*)]
+  \item Find $\Icol{i_1}$, $\Icol{i_2}$ and $\Vcol{v_C}$ at $t = 0^-$.
+  \item Find $\Icol{i_1}$, $\Icol{i_2}$, $\Vcol{v_C}$ and $\Icol{i_C}$ at $t = 0^+$.
+  \item How much energy is lost at the switching instant, and where?
+  \item Find $\Icol{i_1}$, $\Icol{i_2}$ and $\Vcol{v_C}$ as $t \to \infty$.
+\end{enumerate}
+
+\ifsol
+\solution
+
+\begin{center}
+\begin{tikzpicture}[scale=0.8, transform shape]\qFour{1}\end{tikzpicture}\\[2pt]
+$t < 0$: switch closed\\[8pt]
+\begin{tikzpicture}[scale=0.8, transform shape]\qFour{2}\end{tikzpicture}\\[2pt]
+$t > 0$: switch open
+\end{center}
+
+\solstep{a}{$t = 0^-$}
+DC: $L$ short, $C$ open. The closed switch grounds b, and the $1\Hy$ shorts c to b, so
+$\Vcol{v_C}(0^-) = 0$. The right branch carries $(0 - 6)/2 = -3\A$ upwards, which flows through the $1\Hy$:
+\[
+  \Icol{i_1}(0^-) = \frac{12}{2} = 6\A, \qquad \Icol{i_2}(0^-) = -3\A, \qquad \Vcol{v_C}(0^-) = 0 .
+\]
+
+\solstep{b}{$t = 0^+$}
+With the switch open, KCL at b gives $\Icol{i_1} = \Icol{i_2}$: the inductors are \textbf{in series}.
+Before, $6 \ne -3$, so the inductor currents \textbf{jump}.
+
+KVL around the two loops (the right loop through the capacitor), with the switch voltage $\Vcol{v_S}$:
+\[
+  12 = 2\Icol{i_1} + 2\,\frac{d\Icol{i_1}}{dt} + \Vcol{v_S}, \qquad
+  \Vcol{v_S} = 1\,\frac{d\Icol{i_2}}{dt} + \Vcol{v_C} .
+\]
+Eliminate $\Vcol{v_S}$ and integrate from $0^-$ to $0^+$; the finite terms give nothing. With
+$\Icol{i_1}(0^+) = \Icol{i_2}(0^+) = i$:
+\[
+  2\,(i - 6) + 1\,(i + 3) = 0
+  \quad\Rightarrow\quad \Icol{i_1}(0^+) = \Icol{i_2}(0^+) = 3\A .
+\]
+\emph{Capacitor.} KCL at c: $\tfrac12\,\dfrac{d\Vcol{v_C}}{dt} = \Icol{i_2} - \Icol{i_R}$. Both currents are
+finite, so integrating gives $\Delta\Vcol{v_C} = 0$: $\Vcol{v_C}(0^+) = 0$. Then
+$\Icol{i_R}(0^+) = (0 - 6)/2 = -3\A$ and
+\[
+  \Icol{i_C}(0^+) = \Icol{i_2} - \Icol{i_R} = 3 + 3 = 6\A .
+\]
+
+\solstep{c}{Energy at $t = 0$}
+Only the inductor currents jump:
+\[
+  \Pcol{w_L(0^-)} = \tfrac12 \cdot 2 \cdot 6^2 + \tfrac12 \cdot 1 \cdot 3^2 = 36 + 4.5 = 40.5\Jl ,
+\]
+\[
+  \Pcol{w_L(0^+)} = \tfrac12 \cdot (2 + 1) \cdot 3^2 = 13.5\Jl .
+\]
+$40.5 - 13.5 = 27\Jl$ is lost at $t = 0$, at the switch: $\Vcol{v_S}$ contains an impulse. In a real
+circuit this is a spark across the opening contacts.
+
+\solstep{d}{$t \to \infty$}
+DC: $C$ open, so one loop through both sources and both resistors:
+\[
+  \Icol{i_1}(\infty) = \Icol{i_2}(\infty) = \frac{12 - 6}{2 + 2} = 1.5\A, \qquad
+  \Vcol{v_C}(\infty) = 6 + 2 \cdot 1.5 = 9\V .
+\]
+\solend
+\fi
+
+\end{document}
