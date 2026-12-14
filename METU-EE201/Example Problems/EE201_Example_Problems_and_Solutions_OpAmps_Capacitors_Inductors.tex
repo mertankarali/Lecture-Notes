@@ -174,9 +174,7 @@
   \ifnum#1>0
     \node[font=\small, text=cvolt, above] at (2.6,3.05) {$v_a$};
   \fi
-  \ifnum#1=2
-    \draw[iar] (4.3,3.25) -- (5.0,3.25); \node[font=\small, text=ccur, above] at (4.65,3.25) {$i_C$};
-  \fi}
+  }
 
 %-------------------- Question 4: two inductors that become series after switching ---
 %  #1 = 0: the problem; 1: t < 0 (switch closed); 2: t > 0 (switch open)
@@ -199,14 +197,7 @@
   \draw[iar] (4.75,2.3) -- (5.55,2.3); \node[font=\small, text=ccur, below] at (5.15,2.3) {$i_2$};
   \node[pol] at (7.95,1.75) {$+$}; \node[pol] at (7.95,0.55) {$-$};
   \node[font=\small, text=cvolt] at (8.1,1.15) {$v_C$};
-  \ifnum#1=1\else
-    \node[pol] at (3.6,1.75) {$+$}; \node[pol] at (3.6,0.55) {$-$};
-    \node[font=\small, text=cvolt] at (3.55,1.15) {$v_S$};
-  \fi
-  \draw[iar] (7.15,2.45) -- (7.15,1.95); \node[font=\small, text=ccur, left] at (7.15,2.2) {$i_C$};
-  \ifnum#1=2
-    \draw[iar] (8.0,2.85) -- (8.6,2.85); \node[font=\small, text=ccur, above] at (8.3,2.85) {$i_R$};
-  \fi}
+  }
 \begin{document}
 
 %-------------------- title block -----------------------------
@@ -402,7 +393,7 @@ The capacitors carry no current after the jump: their voltages stay at $8\V$ and
 The switch has been closed for a long time. At $t = 0$ \textbf{the switch opens} and stays open.
 \begin{enumerate}[label=(\alph*)]
   \item Find $\Icol{i_1}$, $\Icol{i_2}$ and $\Vcol{v_C}$ at $t = 0^-$.
-  \item Find $\Icol{i_1}$, $\Icol{i_2}$, $\Vcol{v_C}$ and $\Icol{i_C}$ at $t = 0^+$.
+  \item Find $\Icol{i_1}$, $\Icol{i_2}$ and $\Vcol{v_C}$ at $t = 0^+$.
   \item How much energy is lost at the switching instant, and where?
   \item Find $\Icol{i_1}$, $\Icol{i_2}$ and $\Vcol{v_C}$ as $t \to \infty$.
 \end{enumerate}
@@ -428,22 +419,20 @@ $\Vcol{v_C}(0^-) = 0$. The right branch carries $(0 - 6)/2 = -3\A$ upwards, whic
 With the switch open, KCL at b gives $\Icol{i_1} = \Icol{i_2}$: the inductors are \textbf{in series}.
 Before, $6 \ne -3$, so the inductor currents \textbf{jump}.
 
-KVL around the two loops (the right loop through the capacitor), with the switch voltage $\Vcol{v_S}$:
+KVL around the loop through the source, both inductors and the capacitor:
 \[
-  12 = 2\Icol{i_1} + 2\,\frac{d\Icol{i_1}}{dt} + \Vcol{v_S}, \qquad
-  \Vcol{v_S} = 1\,\frac{d\Icol{i_2}}{dt} + \Vcol{v_C} .
+  12 = 2\Icol{i_1} + 2\,\frac{d\Icol{i_1}}{dt} + 1\,\frac{d\Icol{i_2}}{dt} + \Vcol{v_C} .
 \]
-Eliminate $\Vcol{v_S}$ and integrate from $0^-$ to $0^+$; the finite terms give nothing. With
-$\Icol{i_1}(0^+) = \Icol{i_2}(0^+) = i$:
+Integrate from $0^-$ to $0^+$: the $12\V$, the resistor voltage and $\Vcol{v_C}$ are finite and give
+nothing, so $2\,\Delta\Icol{i_1} + 1\,\Delta\Icol{i_2} = 0$. With $\Icol{i_1}(0^+) = \Icol{i_2}(0^+) = i$:
 \[
   2\,(i - 6) + 1\,(i + 3) = 0
   \quad\Rightarrow\quad \Icol{i_1}(0^+) = \Icol{i_2}(0^+) = 3\A .
 \]
-\emph{Capacitor.} KCL at c: $\tfrac12\,\dfrac{d\Vcol{v_C}}{dt} = \Icol{i_2} - \Icol{i_R}$. Both currents are
-finite, so integrating gives $\Delta\Vcol{v_C} = 0$: $\Vcol{v_C}(0^+) = 0$. Then
-$\Icol{i_R}(0^+) = (0 - 6)/2 = -3\A$ and
+\emph{Capacitor.} KCL at c: $\tfrac12\,\dfrac{d\Vcol{v_C}}{dt} = \Icol{i_2} - \dfrac{\Vcol{v_C} - 6}{2}$.
+The right side is finite, so integrating gives $\Delta\Vcol{v_C} = 0$:
 \[
-  \Icol{i_C}(0^+) = \Icol{i_2} - \Icol{i_R} = 3 + 3 = 6\A .
+  \Vcol{v_C}(0^+) = 0 .
 \]
 
 \solstep{c}{Energy at $t = 0$}
@@ -454,7 +443,7 @@ Only the inductor currents jump:
 \[
   \Pcol{w_L(0^+)} = \tfrac12 \cdot (2 + 1) \cdot 3^2 = 13.5\Jl .
 \]
-$40.5 - 13.5 = 27\Jl$ is lost at $t = 0$, at the switch: $\Vcol{v_S}$ contains an impulse. In a real
+$40.5 - 13.5 = 27\Jl$ is lost at $t = 0$, at the switch: an impulse of voltage appears across it. In a real
 circuit this is a spark across the opening contacts.
 
 \solstep{d}{$t \to \infty$}

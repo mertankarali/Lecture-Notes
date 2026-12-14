@@ -142,9 +142,7 @@
   \ifnum#1>0
     \node[font=\small, text=cvolt, above] at (2.6,3.05) {$v_a$};
   \fi
-  \ifnum#1=2
-    \draw[iar] (4.3,3.25) -- (5.0,3.25); \node[font=\small, text=ccur, above] at (4.65,3.25) {$i_C$};
-  \fi}
+  }
 
 %-------------------- Question 4: two inductors that become series after switching ---
 %  #1 = 0: the problem; 1: t < 0 (switch closed); 2: t > 0 (switch open)
@@ -167,14 +165,7 @@
   \draw[iar] (4.75,2.3) -- (5.55,2.3); \node[font=\small, text=ccur, below] at (5.15,2.3) {$i_2$};
   \node[pol] at (7.95,1.75) {$+$}; \node[pol] at (7.95,0.55) {$-$};
   \node[font=\small, text=cvolt] at (8.1,1.15) {$v_C$};
-  \ifnum#1=1\else
-    \node[pol] at (3.6,1.75) {$+$}; \node[pol] at (3.6,0.55) {$-$};
-    \node[font=\small, text=cvolt] at (3.55,1.15) {$v_S$};
-  \fi
-  \draw[iar] (7.15,2.45) -- (7.15,1.95); \node[font=\small, text=ccur, left] at (7.15,2.2) {$i_C$};
-  \ifnum#1=2
-    \draw[iar] (8.0,2.85) -- (8.6,2.85); \node[font=\small, text=ccur, above] at (8.3,2.85) {$i_R$};
-  \fi}
+  }
 \begin{document}
 
 %==============================================================
@@ -390,7 +381,7 @@ Switch closed for a long time; at $t = 0$ it \textbf{opens} and stays open.
 \begin{column}{0.48\textwidth}
 \begin{itemize}
   \item[(a)] $\Icol{i_1}$, $\Icol{i_2}$, $\Vcol{v_C}$ at $0^-$.
-  \item[(b)] $\Icol{i_1}$, $\Icol{i_2}$, $\Vcol{v_C}$, $\Icol{i_C}$ at $0^+$.
+  \item[(b)] $\Icol{i_1}$, $\Icol{i_2}$, $\Vcol{v_C}$ at $0^+$.
 \end{itemize}
 \end{column}
 \begin{column}{0.5\textwidth}
@@ -411,7 +402,7 @@ Switch closed for a long time; at $t = 0$ it \textbf{opens} and stays open.
 \begin{itemize}\setlength{\itemsep}{0pt}
   \item[] Switch: closed for $t < 0$, open for $t > 0$.
   \item[(a)] $i_1, i_2, v_C$ at $0^-$.
-  \item[(b)] $i_1, i_2, v_C, i_C$ at $0^+$.
+  \item[(b)] $i_1, i_2, v_C$ at $0^+$.
   \item[(c)] Energy lost at $t = 0$.
   \item[(d)] $i_1, i_2, v_C$ at $\infty$.
 \end{itemize}}
@@ -444,7 +435,7 @@ Switch closed for a long time; at $t = 0$ it \textbf{opens} and stays open.
 \begin{column}{0.42\textwidth}
 \uncover<1->{KCL at b: $\Icol{i_1} = \Icol{i_2}$ (was $6$ and $-3$) $\Rightarrow$ \textbf{jump}.\par\medskip}
 \uncover<2->{\[ \ans{\Icol{i_1}(0^+) = \Icol{i_2}(0^+) = 3\A} \]}
-\uncover<3->{\[ \ans{\Vcol{v_C}(0^+) = 0, \quad \Icol{i_C}(0^+) = 6\A} \]}
+\uncover<3->{\[ \ans{\Vcol{v_C}(0^+) = 0} \]}
 \end{column}
 \end{columns}
 \end{frame}
