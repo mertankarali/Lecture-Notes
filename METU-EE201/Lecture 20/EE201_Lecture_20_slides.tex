@@ -432,8 +432,10 @@
     \draw (A.-) -- ++(-0.3,0) -- ++(0,1.1) to[C] ++(2.0,0) -- ++(0,-1.4) -- (A.out);
   \or
     \draw (-1.6,0.6) to[D] (0.2,0.6) -- (1.2,0.6) to[C] (1.2,-1.1);
+  \or
+    \draw (-1.8,0.6) to[ospst] (-0.4,0.6) to[D] (1.2,0.6) to[C] (1.2,-1.1);
   \fi}
-%  Stops 1-5: one stop per station
+%  Stops 1-6: one stop per station
 \newcommand{\rmst}[1]{#1}
 \newcommand{\rmstation}[4]{%
   \ifnum#1<\rmS\relax
@@ -452,11 +454,11 @@
 %  #1 first stop, #2 last stop covered by this item, #3 x, #4 y, #5 text
 \newcommand{\rmsub}[5]{%
   \ifnum#2<\rmcur\relax
-    \node[text width=2.6cm, align=center, font=\scriptsize, text=black!40] at (#3,#4) {#5\ \textcolor{cpow}{\checkmark}};
+    \node[text width=2.3cm, align=center, font=\scriptsize, text=black!40] at (#3,#4) {#5\ \textcolor{cpow}{\checkmark}};
   \else\ifnum#1>\rmcur\relax
-    \node[text width=2.6cm, align=center, font=\scriptsize] at (#3,#4) {#5};
+    \node[text width=2.3cm, align=center, font=\scriptsize] at (#3,#4) {#5};
   \else
-    \node[text width=2.6cm, align=center, font=\scriptsize\bfseries, text=metured,
+    \node[text width=2.3cm, align=center, font=\scriptsize\bfseries, text=metured,
           draw=metured, rounded corners=2pt, inner sep=2pt] at (#3,#4) {#5};
   \fi\fi}
 \newcommand{\roadmapframe}[1]{%
@@ -464,21 +466,24 @@
     \def\rmcur{#1}\edef\rmS{\rmst{#1}}%
     \vfill
     \centering
-    \begin{tikzpicture}
-      \draw[metugray!45, line width=3pt, -{Stealth[length=2.6mm, width=3.2mm]}] (0,0) -- (13.4,0);
-      \rmstation{1}{1.20}{The\\ method}{1}
-      \rmstation{2}{4.00}{RC\\ circuits}{2}
-      \rmstation{3}{6.80}{RL\\ circuits}{3}
-      \rmstation{4}{9.60}{Op-amp\\ circuits}{4}
-      \rmstation{5}{12.40}{Diode\\ circuits}{5}
-      \rmsub{1}{1}{1.20}{-0.8}{$0^-$, $0^+$, $\infty$, $\tau$}
-      \rmsub{2}{2}{4.00}{-0.8}{source switched on}
-      \rmsub{2}{2}{4.00}{-1.6}{resistor switched in}
-      \rmsub{3}{3}{6.80}{-0.8}{source switched on}
-      \rmsub{3}{3}{6.80}{-1.6}{pulse input}
-      \rmsub{4}{4}{9.60}{-0.8}{leaky integrator}
-      \rmsub{5}{5}{12.40}{-0.8}{charge and hold}
-      \rmsub{5}{5}{12.40}{-1.6}{free-wheeling diode}
+    \begin{tikzpicture}[scale=0.88, transform shape]
+      \draw[metugray!45, line width=3pt, -{Stealth[length=2.6mm, width=3.2mm]}] (0,0) -- (14.6,0);
+      \rmstation{1}{1.10}{The\\ method}{1}
+      \rmstation{2}{3.55}{RC\\ circuits}{2}
+      \rmstation{3}{6.00}{RL\\ circuits}{3}
+      \rmstation{4}{8.45}{Op-amp\\ circuits}{4}
+      \rmstation{5}{10.90}{Diode\\ circuits}{5}
+      \rmstation{6}{13.35}{More\\ examples}{6}
+      \rmsub{1}{1}{1.10}{-0.8}{$0^-$, $0^+$, $\infty$, $\tau$}
+      \rmsub{2}{2}{3.55}{-0.8}{source switched on}
+      \rmsub{2}{2}{3.55}{-1.6}{resistor switched in}
+      \rmsub{3}{3}{6.00}{-0.8}{source switched on}
+      \rmsub{3}{3}{6.00}{-1.6}{pulse input}
+      \rmsub{4}{4}{8.45}{-0.8}{leaky integrator}
+      \rmsub{5}{5}{10.90}{-0.8}{charge and hold}
+      \rmsub{5}{5}{10.90}{-1.6}{free-wheeling diode}
+      \rmsub{6}{6}{13.35}{-0.8}{high-pass filter}
+      \rmsub{6}{6}{13.35}{-1.6}{switch and diode}
     \end{tikzpicture}
     \vfill
     \mbox{}
@@ -486,6 +491,54 @@
   \end{frame}}
 \newcommand{\ans}[1]{\colorbox{metulight}{$\displaystyle #1$}}
 \newcommand{\qbox}[1]{\begin{tikzpicture}\node[draw=metured, thick, fill=metured!5, rounded corners=3pt, inner sep=5pt] {#1};\end{tikzpicture}}
+%  op-amp high-pass filter: C and R_1 in series at the input
+\newcommand{\oaHP}{%
+  \node[oa] (A) at (0,0) {};
+  \draw (A.-) -- ++(-0.5,0) coordinate (n) to[R, l_=$R_1$, i<_=$\Icol{i}$] ++(-1.9,0) coordinate (m)
+    to[C, l_=$C$] ++(-1.9,0) coordinate (s);
+  \draw (s) to[american voltage source, l_=$\vin$] ($(s)+(0,-2.0)$) node[ground] {};
+  \draw (n) -- ++(0,1.3) coordinate (f) to[R, l=$R_f$] (f -| A.out) -- (A.out);
+  \node[pol] at ($(s)+(0.45,-0.55)$) {$+$}; \node[pol] at ($(m)+(-0.45,-0.55)$) {$-$};
+  \node[font=\small, text=cvolt] at ($(s)!0.5!(m)+(0,-0.6)$) {$v_C$};
+  \draw (A.+) -- ++(-0.4,0) node[ground] {};
+  \draw (A.out) -- ++(0.8,0) node[ocirc] {} node[right, font=\small, text=cvolt] {$v_o$};
+  \fill (n) circle (1.6pt); \fill (A.out) circle (1.6pt);}
+%  high-pass output: jump to -6 V, decay to 0 (y unit = 3 V)
+\newcommand{\hpPlot}{%
+  \tax{-0.6}{4.6}{-2.4}{0.6}{$t$ (s)}{$\vo$ (V)}
+  \draw[crv] (-0.5,0) -- (0,0) -- (0,-2);
+  \draw[crv, domain=0:4.4, samples=60] plot (\x, {-2*exp(-\x)});
+  \xtu{1}{$1$} \xtu{2}{$2$} \xtu{3}{$3$} \yt{-2}{$-6$}}
+%  switch and diode: #1 = 0 full circuit, 1 S closed + D OFF, 2 S closed + D ON, 3 S open + D OFF
+\newcommand{\swD}[1]{%
+  \ifnum#1<3
+    \draw (0,2.4) to[american voltage source, l_=$12\V$] (0,0);
+    \ifnum#1=0 \draw (0,2.4) to[nos, l=$S$] (1.5,2.4);
+    \else \draw (0,2.4) -- (1.5,2.4); \fi
+    \draw (1.5,2.4) to[R, l=$2\ohm$] (3.3,2.4) -- (4.0,2.4);
+    \draw (0,0) -- (4.0,0);
+  \fi
+  \draw (4.0,2.4) to[C, l_=$1\F$] (4.0,0);
+  \draw (4.0,2.4) -- (6.0,2.4) to[R, l=$2\ohm$] (6.0,0) -- (4.0,0);
+  \ifnum#1=0 \draw (6.0,2.4) -- (6.3,2.4) to[D, l=$D$] (7.6,2.4) to[short, i>^=$\Icol{i_D}$] (8.8,2.4);\fi
+  \ifnum#1=2 \draw (6.0,2.4) -- (7.6,2.4) to[short, i>^=$\Icol{i_D}$] (8.8,2.4);\fi
+  \ifnum#1=0 \draw (8.8,2.4) to[american voltage source, l=$4\V$] (8.8,0) -- (6.0,0);\fi
+  \ifnum#1=2 \draw (8.8,2.4) to[american voltage source, l=$4\V$] (8.8,0) -- (6.0,0);\fi
+  \fill (4.0,2.4) circle (1.6pt); \fill (4.0,0) circle (1.6pt);
+  \ifnum#1=0 \fill (6.0,2.4) circle (1.6pt); \fill (6.0,0) circle (1.6pt);\fi
+  \ifnum#1=2 \fill (6.0,2.4) circle (1.6pt); \fill (6.0,0) circle (1.6pt);\fi
+  \node[pol] at (4.75,1.95) {$+$}; \node[pol] at (4.75,0.45) {$-$};
+  \node[font=\small, text=cvolt] at (5.15,1.2) {$v_C$};}
+%  switch and diode: v_C rises, is held at 4 V, then decays (x unit = 1 s, y unit = 2 V)
+\newcommand{\swDPlot}{%
+  \tax{-0.6}{8.6}{-0.25}{3.6}{$t$ (s)}{$\vC$ (V)}
+  \draw[gdash] (0,3) -- (2.2,3); \draw[gdash] (1.0986,0) -- (1.0986,2);
+  \draw[gdash] (3,0) -- (3,2);
+  \draw[crv] (-0.5,0) -- (0,0);
+  \draw[crv, domain=0:1.0986, samples=40] plot (\x, {3*(1-exp(-\x))});
+  \draw[crv] (1.0986,2) -- (3,2);
+  \draw[crv, domain=3:8.3, samples=60] plot (\x, {2*exp(-(\x-3)/2)});
+  \xt{1.0986}{$t_1$} \xt{3}{$3$} \xt{5}{$5$} \xt{7}{$7$} \yt{2}{$4$} \yt{3}{$6$}}
 \begin{document}
 
 %--------------------------------------------------------------
@@ -671,6 +724,49 @@
   \end{columns}
 \end{frame}
 
+%==============================================================
+\roadmapframe{6}
+
+%--------------------------------------------------------------
+\begin{frame}[t]{Example 20.8: a high-pass filter}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.56\textwidth}
+      \raggedright
+      \begin{tikzpicture}[scale=0.62, baseline=(current bounding box.north)]\oaHP\end{tikzpicture}\\[2pt]
+      \small $R_1 = 10\kohm$, $R_f = 20\kohm$, $C = 100\uF$, supplies $\pm 10\V$\\
+      $\vC(0^-) = 0$, \ $\vin = 3u(t)$ V; \ find $\vo(t)$, $\vC(t)$
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \raggedleft\small
+      \onslide<2->{$\tau = R_1C = 1\,\mathrm{s}$; \ $\vo(0^+) = -6\V$\par\smallskip
+        \ans{\vo(t) = -6\,e^{-t}\V}\par\smallskip
+        \ans{\vC(t) = 3\big(1 - e^{-t}\big)\V}\par\smallskip
+        \begin{tikzpicture}[x=0.5cm,y=0.45cm]\hpPlot\end{tikzpicture}}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%--------------------------------------------------------------
+\begin{frame}[t]{Example 20.9: a switch and a diode}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.56\textwidth}
+      \raggedright
+      \begin{tikzpicture}[scale=0.55, baseline=(current bounding box.north)]\swD{0}\end{tikzpicture}\\[2pt]
+      \small ideal diode; $S$ open for a long time\\
+      \textbf{closes at $t = 0$}, \textbf{opens at $t = 3\,\mathrm{s}$}\\
+      find $\vC(t)$, $\Icol{i_D}(t)$
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \raggedleft\small
+      \onslide<2->{diode ON at $t_1 = \ln 3$, OFF at $t = 3$\par\smallskip
+        \ans{\vC = 6\big(1 - e^{-t}\big)\V, \ 0 < t < t_1}\par\smallskip
+        \ans{\vC = 4\V, \ \Icol{i_D} = 2\A, \ t_1 < t < 3}\par\smallskip
+        \ans{\vC = 4\,e^{-(t - 3)/2}\V, \ t > 3}\par\smallskip
+        \begin{tikzpicture}[x=0.42cm,y=0.42cm]\swDPlot\end{tikzpicture}}
+    \end{column}
+  \end{columns}
+\end{frame}
+
 %--------------------------------------------------------------
 \begin{frame}{Summary}
   \small
@@ -684,6 +780,8 @@
     leaky integrator & $\tau = R_fC$, final value $-\frac{R_f}{R_1}\vin$\\
     diode circuits & one first-order circuit per diode state; check the state\\
     free-wheeling diode & a path for $\iL$: no spark\\
+    high-pass filter & $\tau = R_1C$; jump to $-\frac{R_f}{R_1}\vin$, decay to $0$\\
+    switch and diode & each event restarts the method\\
     \bottomrule
   \end{tabular}
 \end{frame}

@@ -445,6 +445,54 @@
   \draw[crv, domain=1:6.1, samples=60] plot (\x, {1.468*exp(-(\x-1)*2/4)});
   \draw[gdash] (1,0) -- (1,1.468); \xt{1}{$2$} \xt{3}{$6$} \xt{5}{$10$}
   \yt{1.6}{$8$} \node[font=\scriptsize, anchor=south west] at (1.05,1.47) {$7.34$};}
+%  op-amp high-pass filter: C and R_1 in series at the input
+\newcommand{\oaHP}{%
+  \node[oa] (A) at (0,0) {};
+  \draw (A.-) -- ++(-0.5,0) coordinate (n) to[R, l_=$R_1$, i<_=$\Icol{i}$] ++(-1.9,0) coordinate (m)
+    to[C, l_=$C$] ++(-1.9,0) coordinate (s);
+  \draw (s) to[american voltage source, l_=$\vin$] ($(s)+(0,-2.0)$) node[ground] {};
+  \draw (n) -- ++(0,1.3) coordinate (f) to[R, l=$R_f$] (f -| A.out) -- (A.out);
+  \node[pol] at ($(s)+(0.45,-0.55)$) {$+$}; \node[pol] at ($(m)+(-0.45,-0.55)$) {$-$};
+  \node[font=\small, text=cvolt] at ($(s)!0.5!(m)+(0,-0.6)$) {$v_C$};
+  \draw (A.+) -- ++(-0.4,0) node[ground] {};
+  \draw (A.out) -- ++(0.8,0) node[ocirc] {} node[right, font=\small, text=cvolt] {$v_o$};
+  \fill (n) circle (1.6pt); \fill (A.out) circle (1.6pt);}
+%  high-pass output: jump to -6 V, decay to 0 (y unit = 3 V)
+\newcommand{\hpPlot}{%
+  \tax{-0.6}{4.6}{-2.4}{0.6}{$t$ (s)}{$\vo$ (V)}
+  \draw[crv] (-0.5,0) -- (0,0) -- (0,-2);
+  \draw[crv, domain=0:4.4, samples=60] plot (\x, {-2*exp(-\x)});
+  \xtu{1}{$1$} \xtu{2}{$2$} \xtu{3}{$3$} \yt{-2}{$-6$}}
+%  switch and diode: #1 = 0 full circuit, 1 S closed + D OFF, 2 S closed + D ON, 3 S open + D OFF
+\newcommand{\swD}[1]{%
+  \ifnum#1<3
+    \draw (0,2.4) to[american voltage source, l_=$12\V$] (0,0);
+    \ifnum#1=0 \draw (0,2.4) to[nos, l=$S$] (1.5,2.4);
+    \else \draw (0,2.4) -- (1.5,2.4); \fi
+    \draw (1.5,2.4) to[R, l=$2\ohm$] (3.3,2.4) -- (4.0,2.4);
+    \draw (0,0) -- (4.0,0);
+  \fi
+  \draw (4.0,2.4) to[C, l_=$1\F$] (4.0,0);
+  \draw (4.0,2.4) -- (6.0,2.4) to[R, l=$2\ohm$] (6.0,0) -- (4.0,0);
+  \ifnum#1=0 \draw (6.0,2.4) -- (6.3,2.4) to[D, l=$D$] (7.6,2.4) to[short, i>^=$\Icol{i_D}$] (8.8,2.4);\fi
+  \ifnum#1=2 \draw (6.0,2.4) -- (7.6,2.4) to[short, i>^=$\Icol{i_D}$] (8.8,2.4);\fi
+  \ifnum#1=0 \draw (8.8,2.4) to[american voltage source, l=$4\V$] (8.8,0) -- (6.0,0);\fi
+  \ifnum#1=2 \draw (8.8,2.4) to[american voltage source, l=$4\V$] (8.8,0) -- (6.0,0);\fi
+  \fill (4.0,2.4) circle (1.6pt); \fill (4.0,0) circle (1.6pt);
+  \ifnum#1=0 \fill (6.0,2.4) circle (1.6pt); \fill (6.0,0) circle (1.6pt);\fi
+  \ifnum#1=2 \fill (6.0,2.4) circle (1.6pt); \fill (6.0,0) circle (1.6pt);\fi
+  \node[pol] at (4.75,1.95) {$+$}; \node[pol] at (4.75,0.45) {$-$};
+  \node[font=\small, text=cvolt] at (5.15,1.2) {$v_C$};}
+%  switch and diode: v_C rises, is held at 4 V, then decays (x unit = 1 s, y unit = 2 V)
+\newcommand{\swDPlot}{%
+  \tax{-0.6}{8.6}{-0.25}{3.6}{$t$ (s)}{$\vC$ (V)}
+  \draw[gdash] (0,3) -- (2.2,3); \draw[gdash] (1.0986,0) -- (1.0986,2);
+  \draw[gdash] (3,0) -- (3,2);
+  \draw[crv] (-0.5,0) -- (0,0);
+  \draw[crv, domain=0:1.0986, samples=40] plot (\x, {3*(1-exp(-\x))});
+  \draw[crv] (1.0986,2) -- (3,2);
+  \draw[crv, domain=3:8.3, samples=60] plot (\x, {2*exp(-(\x-3)/2)});
+  \xt{1.0986}{$t_1$} \xt{3}{$3$} \xt{5}{$5$} \xt{7}{$7$} \yt{2}{$4$} \yt{3}{$6$}}
 \begin{document}
 
 %-------------------- title block -----------------------------
@@ -770,6 +818,146 @@ the current a path, and the voltage across the open switch is only $12\V$. Such 
 \textbf{free-wheeling} diode is placed across relay coils and motors.
 
 %==============================================================
+\section{Two more examples}
+
+\begin{examplebox}[Example 20.8 --- a high-pass filter]
+\begin{minipage}[c]{0.56\linewidth}
+\centering
+\begin{tikzpicture}[scale=0.8]\oaHP\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.4\linewidth}
+$R_1 = 10\kohm$, $R_f = 20\kohm$, $C = 100\uF$, supplies $\pm 10\V$, $\vC(0^-) = 0$ and
+$\vin = 3u(t)$ V. Find $\vo(t)$ and $\vC(t)$.
+\end{minipage}
+\end{examplebox}
+
+\solution
+
+\solstep{1}{The time constant}
+Linear region: $v_- = v_+ = 0$. The current $\Icol{i}$ through $C$ and $R_1$ cannot enter the
+op-amp, so it flows through $R_f$: $\vo = -R_f\,\Icol{i}$. The inverting input is a virtual
+ground, so the capacitor sees only $R_1$:
+\[
+  \tau = R_1C = 10\kohm \cdot 100\uF = 1\,\mathrm{s}.
+\]
+
+\solstep{2}{$t = 0^+$}
+$\vC(0^+) = \vC(0^-) = 0$, so the capacitor acts as a short:
+\[
+  \Icol{i}(0^+) = \frac{3}{10\kohm} = 0.3\,\mathrm{mA}, \qquad \vo(0^+) = -20\kohm \cdot 0.3\,\mathrm{mA} = -6\V .
+\]
+$|\vo| < 10\V$: the op-amp is linear. \checkmark
+
+\solstep{3}{$t \to \infty$}
+The capacitor is open: $\Icol{i}(\infty) = 0$, $\vo(\infty) = 0$ and $\vC(\infty) = 3\V$.
+
+\solstep{4}{Response}
+
+\begin{minipage}[c]{0.52\linewidth}
+\[
+  \vo(t) = -6\,e^{-t}\V, \qquad \vC(t) = 3\big(1 - e^{-t}\big)\V
+\]
+At the step the capacitor is a short and the circuit is an inverting amplifier with gain
+$-R_f/R_1 = -2$. A constant input is blocked by the capacitor. The output reacts only to
+\emph{changes} of the input: a \textbf{high-pass filter}.
+\end{minipage}\hfill
+\begin{minipage}[c]{0.44\linewidth}
+\centering
+\begin{tikzpicture}[x=0.7cm,y=0.75cm]\hpPlot\end{tikzpicture}
+\end{minipage}
+
+\begin{examplebox}[Example 20.9 --- a switch and a diode]
+\begin{minipage}[c]{0.56\linewidth}
+\centering
+\begin{tikzpicture}[scale=0.56]\swD{0}\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.4\linewidth}
+Ideal diode. The switch $S$ has been open for a long time. It \textbf{closes at $t = 0$} and
+\textbf{opens again at $t = 3\,\mathrm{s}$}. Find $\vC(t)$ and $\Icol{i_D}(t)$.
+\end{minipage}
+\end{examplebox}
+
+\solution
+
+\solstep{1}{$t < 0$}
+The capacitor has discharged through $2\ohm$: $\vC(0^-) = 0$. The diode has its anode at $0\V$
+and its cathode at $4\V$: OFF.
+
+\solstep{2}{$0 < t < t_1$: $S$ closed, diode OFF}
+
+\begin{minipage}[c]{0.52\linewidth}
+$\vC(0^+) = 0$. The capacitor sees $12\V$ with two $2\ohm$ resistors: $\vC(\infty) = 6\V$,
+$R_{eq} = 2 \parallel 2 = 1\ohm$, $\tau_1 = 1\,\mathrm{s}$:
+\[
+  \vC(t) = 6\big(1 - e^{-t}\big)\V .
+\]
+\end{minipage}\hfill
+\begin{minipage}[c]{0.44\linewidth}
+\centering
+\begin{tikzpicture}[scale=0.46]\swD{1}\end{tikzpicture}
+\end{minipage}
+
+Check: $v_D = \vC - 4 < 0$ only while $\vC < 4\V$. The diode turns ON at $t_1$:
+\[
+  6\big(1 - e^{-t_1}\big) = 4 \quad\Rightarrow\quad e^{-t_1} = \tfrac13, \quad
+  t_1 = \ln 3 \approx 1.1\,\mathrm{s}.
+\]
+
+\solstep{3}{$t_1 < t < 3$: $S$ closed, diode ON}
+
+\begin{minipage}[c]{0.48\linewidth}
+The diode is a short: the $4\V$ source is now across the capacitor, so $\vC = 4\V$ is held
+constant and $\Icol{i_C} = 0$. KCL at the top node:
+\[
+  \Icol{i_D} = \frac{12 - 4}{2} - \frac{4}{2} = 2\A .
+\]
+Check: $\Icol{i_D} > 0$. \checkmark{} At $t_1$ the current $\Icol{i_D}$ jumps from $0$ to
+$2\A$, while $\vC$ is continuous.
+\end{minipage}\hfill
+\begin{minipage}[c]{0.5\linewidth}
+\centering
+\begin{tikzpicture}[scale=0.46]\swD{2}\end{tikzpicture}
+\end{minipage}
+
+\solstep{4}{$t > 3$: $S$ open, diode OFF}
+
+\begin{minipage}[c]{0.52\linewidth}
+Assume the diode stays ON: $\vC = 4\V$ and the $2\ohm$ resistor takes $2\A$. That current can
+only come from the $4\V$ source, so $\Icol{i_D} = -2\A < 0$: a contradiction. The diode turns
+OFF. $\vC(3^+) = 4\V$ (continuous), and the capacitor discharges through $2\ohm$:
+$\tau_2 = 2\,\mathrm{s}$,
+\[
+  \vC(t) = 4\,e^{-(t - 3)/2}\V, \qquad \Icol{i_D} = 0 .
+\]
+\end{minipage}\hfill
+\begin{minipage}[c]{0.44\linewidth}
+\centering
+\begin{tikzpicture}[scale=0.46]\swD{3}\end{tikzpicture}
+\end{minipage}
+
+\solstep{5}{Result}
+
+\begin{minipage}[c]{0.44\linewidth}
+\[
+  \vC(t) = \begin{cases}
+    6\big(1 - e^{-t}\big)\V, & 0 < t < t_1\\
+    4\V, & t_1 < t < 3\\
+    4\,e^{-(t - 3)/2}\V, & t > 3
+  \end{cases}
+\]
+$\Icol{i_D} = 2\A$ for $t_1 < t < 3$, and $0$ otherwise.
+\end{minipage}\hfill
+\begin{minipage}[c]{0.52\linewidth}
+\centering
+\begin{tikzpicture}[x=0.62cm,y=0.75cm]\swDPlot\end{tikzpicture}
+\end{minipage}
+
+\medskip
+There are four events. The switch acts at $t = 0$ and $t = 3\,\mathrm{s}$, times we choose. The
+diode turns ON at $t_1$, a time the circuit decides, and OFF at $t = 3\,\mathrm{s}$. The diode
+\textbf{clamps} the capacitor voltage at $4\V$: without it, $\vC$ would continue to $6\V$.
+
+%==============================================================
 \section*{Summary}
 
 \begin{center}
@@ -786,6 +974,8 @@ several switchings & restart at each instant $t_1$ with $t - t_1$\\
 leaky integrator & $\tau = R_fC$, final value $-\frac{R_f}{R_1}\vin$\\
 diode circuits & one first-order circuit per diode state; check $i_D > 0$ or $v_D < 0$\\
 free-wheeling diode & gives the inductor current a path; prevents the spark\\
+high-pass filter & $\tau = R_1C$; $\vo$ jumps to $-\frac{R_f}{R_1}\vin$, then decays to $0$\\
+switch and diode & each event (switch or diode) restarts the method; a diode to a source clamps $\vC$\\
 \bottomrule
 \end{tabular}
 \end{center}
