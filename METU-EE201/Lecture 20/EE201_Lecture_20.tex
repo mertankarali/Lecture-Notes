@@ -376,7 +376,7 @@
 \providecommand{\vin}{\Vcol{v_{\mathrm{in}}}}
 \providecommand{\vo}{\Vcol{v_o}}
 \tikzset{oa/.style={op amp, fill=metulight, thick}}
-%  RC: a source is connected by a switch (Example 19.1)
+%  RC: a source is connected by a switch
 \newcommand{\rcOn}{%
   \draw (0,2.4) to[american voltage source, l_=$12\V$] (0,0);
   \draw (0,2.4) to[cspst, l={$t = 0$}] (1.3,2.4) to[R, l=$6\ohm$, i>^=$\Icol{i}$] (3.3,2.4) -- (5.0,2.4);
@@ -384,7 +384,7 @@
   \draw (5.0,2.4) to[C, l=$\tfrac12\F$] (5.0,0) -- (0,0);
   \fill (3.3,2.4) circle (1.6pt); \fill (3.3,0) circle (1.6pt);
   \node[pol] at (4.45,2.0) {$+$}; \node[pol] at (4.45,0.4) {$-$}; \node[font=\small, text=cvolt] at (4.45,1.2) {$v_C$};}
-%  RC: a resistor is switched in parallel (Example 19.2)
+%  RC: a resistor is switched in parallel
 \newcommand{\rcPlus}{%
   \draw (0,0) to[american current source, l=$3\A$] (0,2.4) -- (5.2,2.4);
   \draw (1.7,2.4) to[R, l_=$2\ohm$] (1.7,0);
@@ -392,7 +392,7 @@
   \draw (5.2,2.4) to[cspst, l={$t = 0$}] (5.2,1.3) to[R, l=$2\ohm$, i>^=$\Icol{i_x}$] (5.2,0) -- (0,0);
   \foreach \x in {1.7,3.4}{\fill (\x,2.4) circle (1.6pt); \fill (\x,0) circle (1.6pt);}
   \node[pol] at (2.85,2.0) {$+$}; \node[pol] at (2.85,0.4) {$-$}; \node[font=\small, text=cvolt] at (2.85,1.2) {$v_C$};}
-%  RL: a source is connected by a switch (Example 19.3)
+%  RL: a source is connected by a switch
 \newcommand{\rlOn}{%
   \draw (0,2.4) to[american voltage source, l_=$12\V$] (0,0);
   \draw (0,2.4) to[cspst, l={$t = 0$}] (1.3,2.4) to[R, l=$6\ohm$] (3.3,2.4) -- (5.0,2.4);
@@ -400,22 +400,20 @@
   \draw (5.0,2.4) to[L, l=$1\Hy$, i>^=$\iL$] (5.0,0) -- (0,0);
   \fill (3.3,2.4) circle (1.6pt); \fill (3.3,0) circle (1.6pt);
   \node[pol] at (4.45,2.0) {$+$}; \node[pol] at (4.45,0.4) {$-$}; \node[font=\small, text=cvolt] at (4.45,1.2) {$v_L$};}
-%  op-amp integrator: #1 = with (1) or without (0) a feedback resistor
-\newcommand{\oaInt}[1]{%
+%  leaky integrator: R_f and C in the feedback
+\newcommand{\oaInt}{%
   \node[oa] (A) at (0,0) {};
   \draw (A.-) -- ++(-0.5,0) coordinate (n) to[R, l_=$R_1$] ++(-2.2,0) coordinate (s);
   \draw (s) to[american voltage source, l_=$\vin$] ($(s)+(0,-2.0)$) node[ground] {};
   \draw (n) -- ++(0,1.2) coordinate (f) to[C, l=$C$] (f -| A.out) -- (A.out);
-  \ifnum#1=1
-    \draw (f) -- ++(0,1.3) coordinate (g) to[R, l=$R_f$] (g -| A.out) -- (f -| A.out);
-    \fill (f) circle (1.6pt); \fill (f -| A.out) circle (1.6pt);
-  \fi
+  \draw (f) -- ++(0,1.3) coordinate (g) to[R, l=$R_f$] (g -| A.out) -- (f -| A.out);
+  \fill (f) circle (1.6pt); \fill (f -| A.out) circle (1.6pt);
   \node[pol] at ($(f)+(0.35,0.35)$) {$+$}; \node[pol] at ($(f -| A.out)+(-0.35,0.35)$) {$-$};
   \node[font=\small, text=cvolt] at ($(f)!0.5!(f -| A.out)+(0,-0.62)$) {$v_C$};
   \draw (A.+) -- ++(-0.4,0) node[ground] {};
   \draw (A.out) -- ++(0.8,0) node[ocirc] {} node[right, font=\small, text=cvolt] {$v_o$};
   \fill (n) circle (1.6pt); \fill (A.out) circle (1.6pt);}
-%  diode charging a capacitor (Example 19.7)
+%  diode charging a capacitor
 \newcommand{\dRC}{%
   \draw (0,2.4) to[american voltage source, l_=$\Vcol{v_s}$] (0,0);
   \draw (0,2.4) to[R, l=$1\ohm$] (1.9,2.4) to[D, l=$D$, i>^=$\Icol{i_D}$] (3.6,2.4) -- (5.2,2.4);
@@ -423,7 +421,7 @@
   \draw (5.2,2.4) to[R, l=$4\ohm$] (5.2,0) -- (0,0);
   \fill (3.6,2.4) circle (1.6pt); \fill (3.6,0) circle (1.6pt);
   \node[pol] at (4.3,2.0) {$+$}; \node[pol] at (4.3,0.4) {$-$}; \node[font=\small, text=cvolt] at (4.35,1.2) {$v_C$};}
-%  free-wheeling diode across a coil (Example 19.8)
+%  free-wheeling diode across a coil
 \newcommand{\flyback}{%
   \draw (0,2.6) to[american voltage source, l_=$12\V$] (0,0);
   \draw (0,2.6) to[ospst, l={$t = 0$}] (1.6,2.6) -- (4.4,2.6);
@@ -431,7 +429,7 @@
   \draw (4.4,2.6) to[R, l=$4\ohm$] (4.4,1.3) to[L, l=$2\Hy$, i>^=$\iL$] (4.4,0) -- (0,0);
   \fill (2.6,2.6) circle (1.6pt); \fill (2.6,0) circle (1.6pt);}
 %  ---------- plots ----------
-%  pulse response of an RL circuit (Example 19.4)
+%  pulse response of an RL circuit
 \newcommand{\pulseRL}{%
   \tax{-0.6}{5.4}{-0.25}{2.5}{$t$}{$\iL$}
   \draw[gdash] (0,2) -- (1.6,2);
@@ -439,13 +437,7 @@
   \draw[crv, domain=1:5.1, samples=60] plot (\x, {1.264*exp(-(\x-1))});
   \draw[gdash] (1,0) -- (1,1.264); \xt{1}{$1$} \xt{2}{$2$} \xt{3}{$3$}
   \yt{2}{$2$} \yt{1.264}{$1.26$}}
-%  integrator output: ramp into saturation (Example 19.5)
-\newcommand{\intPlot}{%
-  \tax{-0.6}{3.2}{-2.6}{0.5}{$t$ (s)}{$\vo$ (V)}
-  \draw[crv] (-0.5,0) -- (0,0) -- (1.0,-2.0) -- (2.9,-2.0);
-  \draw[gdash] (1,0) -- (1,-2); \xtu{1}{$1$} \yt{-2}{$-10$}
-  \node[font=\scriptsize, anchor=north west] at (1.1,-2.05) {$-$sat};}
-%  diode RC: fast charge, slow discharge (Example 19.7)
+%  diode RC: fast charge, slow discharge
 \newcommand{\dRCPlot}{%
   \tax{-0.6}{6.4}{-0.25}{2.3}{$t$}{$\vC$}
   \draw[gdash] (0,1.6) -- (2.2,1.6);
@@ -662,52 +654,13 @@ An op-amp circuit with one capacitor is also first order. With negative feedback
 in its linear region we use the ideal-op-amp rules: $v_+ = v_-$ and no input currents. Then we
 write KCL at the inverting input, as before, now with $i_C = C\,dv_C/dt$.
 
-\begin{examplebox}[Example 20.5 --- the integrator]
+\begin{examplebox}[Example 20.5 --- a leaky integrator]
 \begin{minipage}[c]{0.52\linewidth}
 \centering
-\begin{tikzpicture}[scale=0.8]\oaInt{0}\end{tikzpicture}
+\begin{tikzpicture}[scale=0.8]\oaInt\end{tikzpicture}
 \end{minipage}\hfill
 \begin{minipage}[c]{0.44\linewidth}
-$R_1 = 10\kohm$, $C = 10\uF$, $\vC(0^-) = 0$, supplies $\pm 10\V$. Find $\vo(t)$ for
-$\vin = u(t)$ V.
-\end{minipage}
-\end{examplebox}
-
-\solution
-
-\solstep{1}{The equation}
-$v_- = v_+ = 0$, so the current through $R_1$ is $\vin/R_1$. It cannot enter the op-amp, so it
-flows through the capacitor: $C\,d\vC/dt = \vin/R_1$ with $\vC = v_- - \vo = -\vo$. Hence
-\[
-  \frac{d\vo}{dt} = -\frac{1}{R_1C}\,\vin
-  \quad\Rightarrow\quad
-  \vo(t) = \vo(0) - \frac{1}{R_1C}\int_0^t \vin\,d\lambda .
-\]
-The output is the (scaled, inverted) \textbf{integral} of the input.
-
-\solstep{2}{Step input}
-
-\begin{minipage}[c]{0.52\linewidth}
-$R_1C = 0.1\,\mathrm{s}$ and $\vo(0) = -\vC(0) = 0$:
-\[
-  \vo(t) = -\frac{1}{0.1}\int_0^t 1\,d\lambda = -10\,t\V ,
-\]
-a ramp. It reaches $-10\V$ at $t = 1\,\mathrm{s}$; after that the op-amp is in negative
-saturation and $\vo = -10\V$. There is no resistor in the feedback, so there is no time constant
-and no final value: the ideal integrator always saturates for a constant input.
-\end{minipage}\hfill
-\begin{minipage}[c]{0.44\linewidth}
-\centering
-\begin{tikzpicture}[x=0.9cm,y=0.75cm]\intPlot\end{tikzpicture}
-\end{minipage}
-
-\begin{examplebox}[Example 20.6 --- a leaky integrator]
-\begin{minipage}[c]{0.52\linewidth}
-\centering
-\begin{tikzpicture}[scale=0.8]\oaInt{1}\end{tikzpicture}
-\end{minipage}\hfill
-\begin{minipage}[c]{0.44\linewidth}
-A resistor $R_f$ is added in the feedback. $R_1 = 10\kohm$, $R_f = 20\kohm$, $C = 50\uF$,
+$R_1 = 10\kohm$, $R_f = 20\kohm$, $C = 50\uF$,
 $\vC(0^-) = 0$, $\vin = u(t)$ V. Find $\vo(t)$.
 \end{minipage}
 \end{examplebox}
@@ -731,7 +684,7 @@ $\vo(\infty) = -\frac{R_f}{R_1} \cdot 1 = -2\V$. Hence
   \vo(t) = -2\big(1 - e^{-t}\big)\V \qquad (t > 0).
 \]
 The output stays between $\pm 10\V$, so the linear-region assumption holds. For $t \ll \tau$ the
-output is the integrator ramp $-t/(R_1C) = -2t$; for $t \gg \tau$ it is the amplifier gain $-2$.
+output is close to the ramp $-t/(R_1C) = -2t$ (it integrates the input); for $t \gg \tau$ it is the amplifier gain $-2$.
 Note that the capacitor sees only $R_f$: the inverting input is a virtual ground.
 
 %==============================================================
@@ -742,7 +695,7 @@ diode is either a short (ON, $i_D > 0$) or an open circuit (OFF, $v_D < 0$), so 
 ordinary first-order circuit. We assume a state, solve, and check the condition; when the
 condition is violated, the diode changes state and the method restarts.
 
-\begin{examplebox}[Example 20.7 --- fast charge, slow discharge]
+\begin{examplebox}[Example 20.6 --- fast charge, slow discharge]
 \begin{minipage}[c]{0.5\linewidth}
 \centering
 \begin{tikzpicture}[scale=0.85]\dRC\end{tikzpicture}
@@ -783,7 +736,7 @@ The diode lets the capacitor charge quickly ($\tau_1 = 0.8\,\mathrm{s}$) but dis
 ($\tau_2 = 4\,\mathrm{s}$). This is how a rectifier with a smoothing capacitor, or a peak
 detector, holds a voltage.
 
-\begin{examplebox}[Example 20.8 --- a free-wheeling diode]
+\begin{examplebox}[Example 20.7 --- a free-wheeling diode]
 \begin{minipage}[c]{0.5\linewidth}
 \centering
 \begin{tikzpicture}[scale=0.85]\flyback\end{tikzpicture}
@@ -830,7 +783,6 @@ method & $x(t) = x(\infty) + [x(0^+) - x(\infty)]\,e^{-t/\tau}$ for every variab
 time constant & $\tau = R_{eq}C$ or $L/R_{eq}$, $R_{eq}$ seen by the element with the sources off\\
 other variables & may jump at $t = 0$: find $x(0^+)$ from the $0^+$ circuit, not from $x(0^-)$\\
 several switchings & restart at each instant $t_1$ with $t - t_1$\\
-op-amp integrator & $\vo = -\frac{1}{R_1C}\int \vin$; a step input saturates the op-amp\\
 leaky integrator & $\tau = R_fC$, final value $-\frac{R_f}{R_1}\vin$\\
 diode circuits & one first-order circuit per diode state; check $i_D > 0$ or $v_D < 0$\\
 free-wheeling diode & gives the inductor current a path; prevents the spark\\

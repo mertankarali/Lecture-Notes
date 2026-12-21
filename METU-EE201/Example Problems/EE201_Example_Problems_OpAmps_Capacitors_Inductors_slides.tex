@@ -200,37 +200,38 @@
 \vfill
 \end{frame}
 
-\begin{frame}{1(a). Linear region}
+\begin{frame}[t]{1(a). Linear region}
 \begin{columns}[T]
-\begin{column}{0.56\textwidth}
-\centering
-\begin{tikzpicture}[scale=0.7, transform shape]\qOne\end{tikzpicture}
+\begin{column}{0.5\textwidth}
+\raggedright
+\begin{tikzpicture}[scale=0.58, transform shape, baseline=(current bounding box.north)]\qOne\end{tikzpicture}
 \end{column}
-\begin{column}{0.42\textwidth}
-\uncover<1->{\[ \ans{v_+ = \tfrac{v_2}{2}} \]}
-\uncover<2->{\[ \ans{\vo = \tfrac32\,v_2 - 2\,v_1} \]}
+\begin{column}{0.48\textwidth}
+\raggedleft\small
+\uncover<1->{\ans{v_+ = \tfrac{v_2}{2}}\par\smallskip}
+\uncover<2->{\ans{\vo = \tfrac32\,v_2 - 2\,v_1}\par\smallskip}
 \end{column}
 \end{columns}
 \end{frame}
 
-\begin{frame}{1(b). $v_2 = 4\V$}
+\begin{frame}[t]{1(b). $v_2 = 4\V$}
 \begin{columns}[T]
-\begin{column}{0.44\textwidth}
-\uncover<1->{\[ \ans{\vo = 6 - 2v_1} \]}
-\uncover<2->{\[ \ans{\text{linear: } -3\V \le v_1 \le 9\V} \]}
-\uncover<3->{\[ v_1 > 9: \ \vo = -12\V \] \[ v_1 < -3: \ \vo = +12\V \]}
-\end{column}
-\begin{column}{0.54\textwidth}
-\begin{center}
+\begin{column}{0.5\textwidth}
+\raggedright
 \uncover<3->{%
-\begin{tikzpicture}[x=0.26cm,y=0.13cm]
+\begin{tikzpicture}[x=0.2cm,y=0.1cm, baseline=(current bounding box.north)]
   \tax{-6.6}{13}{-14.5}{14.5}{$v_1$}{$\vo$}
   \draw[gdash] (-3,0) -- (-3,12); \draw[gdash] (9,0) -- (9,-12);
   \draw[crv] (-6,12) -- (-3,12) -- (9,-12) -- (12,-12);
   \xt{-3}{$-3$} \node[font=\scriptsize, above] at (9,0) {$9$};
   \ytr{12}{$12$} \yt{-12}{$-12$} \ytr{6}{$6$}
 \end{tikzpicture}}
-\end{center}
+\end{column}
+\begin{column}{0.48\textwidth}
+\raggedleft\small
+\uncover<1->{\ans{\vo = 6 - 2v_1}\par\smallskip}
+\uncover<2->{\ans{\text{linear: } -3\V \le v_1 \le 9\V}\par\smallskip}
+\uncover<3->{\ans{v_1 > 9: \ \vo = -12\V}\par\smallskip \ans{v_1 < -3: \ \vo = +12\V}\par\smallskip}
 \end{column}
 \end{columns}
 \end{frame}
@@ -267,17 +268,18 @@
 \vfill
 \end{frame}
 
-\begin{frame}{2. Solution}
+\begin{frame}[t]{2. Solution}
 \begin{columns}[T]
-\begin{column}{0.56\textwidth}
-\centering
-\begin{tikzpicture}[scale=0.7, transform shape]\qTwo\end{tikzpicture}
+\begin{column}{0.5\textwidth}
+\raggedright
+\begin{tikzpicture}[scale=0.58, transform shape, baseline=(current bounding box.north)]\qTwo\end{tikzpicture}
 \end{column}
-\begin{column}{0.42\textwidth}
-\uncover<1->{$R_L = \gamma R$\par\medskip}
-\uncover<1->{\[ \ans{\vo = 2v_p} \]}
-\uncover<2->{\[ \ans{v_p = \gamma\V, \quad \vo = 2\gamma\V} \]}
-\uncover<3->{\[ \ans{\gamma \le 5, \quad R_L \le 50\kohm} \]}
+\begin{column}{0.48\textwidth}
+\raggedleft\small
+\uncover<1->{$R_L = \gamma R$\par\smallskip}
+\uncover<1->{\ans{\vo = 2v_p}\par\smallskip}
+\uncover<2->{\ans{v_p = \gamma\V, \quad \vo = 2\gamma\V}\par\smallskip}
+\uncover<3->{\ans{\gamma \le 5, \quad R_L \le 50\kohm}\par\smallskip}
 \end{column}
 \end{columns}
 \end{frame}
@@ -327,43 +329,46 @@ For a long time $S_1$ open, $S_2$ closed. At $t = 0$: \textbf{$S_1$ closes, $S_2
 \vfill
 \end{frame}
 
-\begin{frame}{3(a). $t = 0^-$: $S_1$ open, $S_2$ closed}
+\begin{frame}[t]{3(a). $t = 0^-$: $S_1$ open, $S_2$ closed}
 \begin{columns}[T]
-\begin{column}{0.56\textwidth}
-\centering
-\begin{tikzpicture}[scale=0.72, transform shape]\qThree{1}\end{tikzpicture}
+\begin{column}{0.5\textwidth}
+\raggedright
+\begin{tikzpicture}[scale=0.58, transform shape, baseline=(current bounding box.north)]\qThree{1}\end{tikzpicture}
 \end{column}
-\begin{column}{0.42\textwidth}
-\uncover<1->{\[ \ans{\iL(0^-) = 2\A} \]}
-\uncover<2->{\[ \ans{\Vcol{v_1}(0^-) = 6\V, \quad \Vcol{v_2}(0^-) = 0} \]}
+\begin{column}{0.48\textwidth}
+\raggedleft\small
+\uncover<1->{\ans{\iL(0^-) = 2\A}\par\smallskip}
+\uncover<2->{\ans{\Vcol{v_1}(0^-) = 6\V, \quad \Vcol{v_2}(0^-) = 0}\par\smallskip}
 \end{column}
 \end{columns}
 \end{frame}
 
-\begin{frame}{3(b). $t = 0^+$: $S_1$ closed, $S_2$ open}
+\begin{frame}[t]{3(b). $t = 0^+$: $S_1$ closed, $S_2$ open}
 \begin{columns}[T]
-\begin{column}{0.56\textwidth}
-\centering
-\begin{tikzpicture}[scale=0.72, transform shape]\qThree{2}\end{tikzpicture}
+\begin{column}{0.5\textwidth}
+\raggedright
+\begin{tikzpicture}[scale=0.58, transform shape, baseline=(current bounding box.north)]\qThree{2}\end{tikzpicture}
 \end{column}
-\begin{column}{0.42\textwidth}
-\uncover<1->{Series capacitors across the source: $\Vcol{v_1} + \Vcol{v_2} = 12$ (was $6$) $\Rightarrow$ \textbf{jump}.\par\medskip}
-\uncover<2->{\[ \ans{\Vcol{v_1}(0^+) = 8\V, \quad \Vcol{v_2}(0^+) = 4\V} \]}
-\uncover<3->{\[ \ans{\iL(0^+) = 2\A} \]}
+\begin{column}{0.48\textwidth}
+\raggedleft\small
+\uncover<1->{Series capacitors across the source: $\Vcol{v_1} + \Vcol{v_2} = 12$ (was $6$) $\Rightarrow$ \textbf{jump}.\par\smallskip}
+\uncover<2->{\ans{\Vcol{v_1}(0^+) = 8\V, \quad \Vcol{v_2}(0^+) = 4\V}\par\smallskip}
+\uncover<3->{\ans{\iL(0^+) = 2\A}\par\smallskip}
 \end{column}
 \end{columns}
 \end{frame}
 
-\begin{frame}{3(c), (d). Energy and $t \to \infty$}
+\begin{frame}[t]{3(c), (d). Energy and $t \to \infty$}
 \begin{columns}[T]
-\begin{column}{0.56\textwidth}
-\centering
-\begin{tikzpicture}[scale=0.72, transform shape]\qThree{2}\end{tikzpicture}
+\begin{column}{0.5\textwidth}
+\raggedright
+\begin{tikzpicture}[scale=0.58, transform shape, baseline=(current bounding box.north)]\qThree{2}\end{tikzpicture}
 \end{column}
-\begin{column}{0.42\textwidth}
-\uncover<1->{\[ \ans{\Pcol{w(0^-)} = 20\Jl, \quad \Pcol{w(0^+)} = 38\Jl} \]}
-\uncover<2->{\[ \ans{\iL(\infty) = 4\A} \]}
-\uncover<3->{\[ \ans{\Vcol{v_1}(\infty) = 8\V, \quad \Vcol{v_2}(\infty) = 4\V} \]}
+\begin{column}{0.48\textwidth}
+\raggedleft\small
+\uncover<1->{\ans{\Pcol{w(0^-)} = 20\Jl, \quad \Pcol{w(0^+)} = 38\Jl}\par\smallskip}
+\uncover<2->{\ans{\iL(\infty) = 4\A}\par\smallskip}
+\uncover<3->{\ans{\Vcol{v_1}(\infty) = 8\V, \quad \Vcol{v_2}(\infty) = 4\V}\par\smallskip}
 \end{column}
 \end{columns}
 \end{frame}
@@ -412,43 +417,46 @@ Switch closed for a long time; at $t = 0$ it \textbf{opens} and stays open.
 \vfill
 \end{frame}
 
-\begin{frame}{4(a). $t = 0^-$: switch closed}
+\begin{frame}[t]{4(a). $t = 0^-$: switch closed}
 \begin{columns}[T]
-\begin{column}{0.56\textwidth}
-\centering
-\begin{tikzpicture}[scale=0.62, transform shape]\qFour{1}\end{tikzpicture}
+\begin{column}{0.5\textwidth}
+\raggedright
+\begin{tikzpicture}[scale=0.5, transform shape, baseline=(current bounding box.north)]\qFour{1}\end{tikzpicture}
 \end{column}
-\begin{column}{0.42\textwidth}
-\uncover<1->{\[ \ans{\Icol{i_1}(0^-) = 6\A, \quad \Icol{i_2}(0^-) = -3\A} \]}
-\uncover<2->{\[ \ans{\Vcol{v_C}(0^-) = 0} \]}
+\begin{column}{0.48\textwidth}
+\raggedleft\small
+\uncover<1->{\ans{\Icol{i_1}(0^-) = 6\A, \quad \Icol{i_2}(0^-) = -3\A}\par\smallskip}
+\uncover<2->{\ans{\Vcol{v_C}(0^-) = 0}\par\smallskip}
 \end{column}
 \end{columns}
 \end{frame}
 
-\begin{frame}{4(b). $t = 0^+$: switch open}
+\begin{frame}[t]{4(b). $t = 0^+$: switch open}
 \begin{columns}[T]
-\begin{column}{0.56\textwidth}
-\centering
-\begin{tikzpicture}[scale=0.62, transform shape]\qFour{2}\end{tikzpicture}
+\begin{column}{0.5\textwidth}
+\raggedright
+\begin{tikzpicture}[scale=0.5, transform shape, baseline=(current bounding box.north)]\qFour{2}\end{tikzpicture}
 \end{column}
-\begin{column}{0.42\textwidth}
-\uncover<1->{KCL at b: $\Icol{i_1} = \Icol{i_2}$ (was $6$ and $-3$) $\Rightarrow$ \textbf{jump}.\par\medskip}
-\uncover<2->{\[ \ans{\Icol{i_1}(0^+) = \Icol{i_2}(0^+) = 3\A} \]}
-\uncover<3->{\[ \ans{\Vcol{v_C}(0^+) = 0} \]}
+\begin{column}{0.48\textwidth}
+\raggedleft\small
+\uncover<1->{KCL at b: $\Icol{i_1} = \Icol{i_2}$ (was $6$ and $-3$) $\Rightarrow$ \textbf{jump}.\par\smallskip}
+\uncover<2->{\ans{\Icol{i_1}(0^+) = \Icol{i_2}(0^+) = 3\A}\par\smallskip}
+\uncover<3->{\ans{\Vcol{v_C}(0^+) = 0}\par\smallskip}
 \end{column}
 \end{columns}
 \end{frame}
 
-\begin{frame}{4(c), (d). Energy and $t \to \infty$}
+\begin{frame}[t]{4(c), (d). Energy and $t \to \infty$}
 \begin{columns}[T]
-\begin{column}{0.56\textwidth}
-\centering
-\begin{tikzpicture}[scale=0.62, transform shape]\qFour{2}\end{tikzpicture}
+\begin{column}{0.5\textwidth}
+\raggedright
+\begin{tikzpicture}[scale=0.5, transform shape, baseline=(current bounding box.north)]\qFour{2}\end{tikzpicture}
 \end{column}
-\begin{column}{0.42\textwidth}
-\uncover<1->{\[ \ans{\Pcol{w_L}: 40.5\Jl \to 13.5\Jl} \]}
-\uncover<2->{\[ \ans{27\Jl \text{ lost at the switch}} \]}
-\uncover<3->{\[ \ans{\Icol{i_1} = \Icol{i_2} = 1.5\A, \quad \Vcol{v_C} = 9\V} \]}
+\begin{column}{0.48\textwidth}
+\raggedleft\small
+\uncover<1->{\ans{\Pcol{w_L}: 40.5\Jl \to 13.5\Jl}\par\smallskip}
+\uncover<2->{\ans{27\Jl \text{ lost at the switch}}\par\smallskip}
+\uncover<3->{\ans{\Icol{i_1} = \Icol{i_2} = 1.5\A, \quad \Vcol{v_C} = 9\V}\par\smallskip}
 \end{column}
 \end{columns}
 \end{frame}

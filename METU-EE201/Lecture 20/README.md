@@ -4,8 +4,8 @@ Worked examples for first-order circuits, EE201 (Section 2, Fall 2026/27).
 
 | File | What it is |
 |---|---|
-| `EE201_Lecture_20.tex` | Handout / lecture notes (article, 8 pages): one method for all first-order circuits with constant sources (0⁻, 0⁺, ∞ and τ; x(t) = x(∞) + [x(0⁺) − x(∞)]e^{−t/τ} for every variable); RC and RL examples; op-amp first-order circuits (the integrator with saturation, the leaky integrator); diode first-order circuits (fast charge and slow discharge, the free-wheeling diode). Eight worked examples. |
-| `EE201_Lecture_20_slides.tex` | Beamer deck (18 slides, 55 PDF pages) — one example per slide with question → answer builds, 5-station roadmap. |
+| `EE201_Lecture_20.tex` | Handout / lecture notes (article, 7 pages): one method for all first-order circuits with constant sources (0⁻, 0⁺, ∞ and τ; x(t) = x(∞) + [x(0⁺) − x(∞)]e^{−t/τ} for every variable); RC and RL examples; op-amp first-order circuits (the leaky integrator); diode first-order circuits (fast charge and slow discharge, the free-wheeling diode). Seven worked examples. |
+| `EE201_Lecture_20_slides.tex` | Beamer deck (16 slides, 23 PDF pages) — one example per slide: the circuit and question, then only the key answers in the top-right corner, 5-station roadmap. |
 | `build.sh` | Compiles both, removes auxiliary files, opens the PDFs. |
 
 ## Compiling

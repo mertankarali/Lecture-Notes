@@ -256,19 +256,22 @@
   \tax{-0.3}{5.6}{-0.25}{1.35}{$t$}{$\vC/\Vo$}
   \draw[crv, domain=0:5.3, samples=60] plot (\x, {exp(-\x)});
   \draw[gdash, thick, densely dashed, cvolt] (0,1) -- (1,0);
-  \foreach \k/\v in {1/0.368, 2/0.135, 3/0.050, 5/0.007}{\draw[gdash] (\k,0) -- (\k,{\v});}
-  \xt{1}{$\tau$} \xt{2}{$2\tau$} \xt{3}{$3\tau$} \xt{5}{$5\tau$} \yt{1}{$1$}
+  \foreach \k/\v in {1/0.368, 2/0.135, 3/0.050, 4/0.018, 5/0.007}{\draw[gdash] (\k,0) -- (\k,{\v});}
+  \xt{1}{$\tau$} \xt{2}{$2\tau$} \xt{3}{$3\tau$} \xt{4}{$4\tau$} \xt{5}{$5\tau$} \yt{1}{$1$}
   \node[font=\scriptsize, anchor=south west] at (1.02,0.37) {$0.37$};
   \node[font=\scriptsize, anchor=south west] at (2.02,0.14) {$0.14$};
   \node[font=\scriptsize, anchor=south west] at (3.02,0.05) {$0.05$};
+  \node[font=\scriptsize, anchor=south west] at (4.02,0.02) {$0.02$};
   \node[font=\scriptsize, text=cvolt, anchor=west] at (0.45,0.75) {tangent at $0$};}
 %  zero-state plot: vC/Vs = 1 - e^{-t/tau}
 \newcommand{\zsrPlot}{%
   \tax{-0.3}{5.6}{-0.25}{1.35}{$t$}{$\vC$}
   \draw[gdash] (0,1) -- (5.3,1);
   \draw[crv, domain=0:5.3, samples=60] plot (\x, {1-exp(-\x)});
-  \draw[gdash] (1,0) -- (1,0.632); \xt{1}{$\tau$} \yt{1}{$V_s$}
-  \node[font=\scriptsize, anchor=north west] at (1.02,0.6) {$0.63\,V_s$};}
+  \draw[gdash] (1,0) -- (1,0.632); \draw[gdash] (4,0) -- (4,0.982);
+  \xt{1}{$\tau$} \xt{2}{$2\tau$} \xt{3}{$3\tau$} \xt{4}{$4\tau$} \xt{5}{$5\tau$} \yt{1}{$V_s$}
+  \node[font=\scriptsize, anchor=north west] at (1.02,0.6) {$0.63\,V_s$};
+  \node[font=\scriptsize, anchor=north west] at (4.02,0.95) {$0.98\,V_s$};}
 \newcommand{\twoCap}{%
   \draw (0,0) to[C, l_=$3\F$] (0,2.2) -- (0.8,2.2) to[cspst, l={$t = 0$}] (2.2,2.2) -- (3.0,2.2) to[C, l_=$6\F$] (3.0,0) -- (0,0);
   \node[pol] at (-0.5,1.85) {$+$}; \node[pol] at (-0.5,0.35) {$-$}; \node[font=\small, text=cvolt] at (-0.6,1.1) {$v_1$};
@@ -353,16 +356,21 @@
   \tax{-0.3}{5.6}{-0.25}{1.35}{$t$}{$\iL/\Io$}
   \draw[crv, domain=0:5.3, samples=60] plot (\x, {exp(-\x)});
   \draw[gdash, thick, densely dashed, cvolt] (0,1) -- (1,0);
-  \foreach \k/\v in {1/0.368, 3/0.050}{\draw[gdash] (\k,0) -- (\k,{\v});}
-  \xt{1}{$\tau$} \xt{3}{$3\tau$} \xt{5}{$5\tau$} \yt{1}{$1$}
-  \node[font=\scriptsize, anchor=south west] at (1.02,0.37) {$0.37$};}
+  \foreach \k/\v in {1/0.368, 2/0.135, 3/0.050, 4/0.018, 5/0.007}{\draw[gdash] (\k,0) -- (\k,{\v});}
+  \xt{1}{$\tau$} \xt{2}{$2\tau$} \xt{3}{$3\tau$} \xt{4}{$4\tau$} \xt{5}{$5\tau$} \yt{1}{$1$}
+  \node[font=\scriptsize, anchor=south west] at (1.02,0.37) {$0.37$};
+  \node[font=\scriptsize, anchor=south west] at (2.02,0.14) {$0.14$};
+  \node[font=\scriptsize, anchor=south west] at (3.02,0.05) {$0.05$};
+  \node[font=\scriptsize, anchor=south west] at (4.02,0.02) {$0.02$};}
 %  zero-state: i_L = (V_s/R)(1 - e^{-t/tau})
 \newcommand{\zsrPlotL}{%
   \tax{-0.3}{5.6}{-0.25}{1.35}{$t$}{$\iL$}
   \draw[gdash] (0,1) -- (5.3,1);
   \draw[crv, domain=0:5.3, samples=60] plot (\x, {1-exp(-\x)});
-  \draw[gdash] (1,0) -- (1,0.632); \xt{1}{$\tau$} \yt{1}{$V_s/R$}
-  \node[font=\scriptsize, anchor=north west] at (1.02,0.6) {$0.63\,V_s/R$};}
+  \draw[gdash] (1,0) -- (1,0.632); \draw[gdash] (4,0) -- (4,0.982);
+  \xt{1}{$\tau$} \xt{2}{$2\tau$} \xt{3}{$3\tau$} \xt{4}{$4\tau$} \xt{5}{$5\tau$} \yt{1}{$V_s/R$}
+  \node[font=\scriptsize, anchor=north west] at (1.02,0.6) {$0.63\,V_s/R$};
+  \node[font=\scriptsize, anchor=north west] at (4.02,0.95) {$0.98\,V_s/R$};}
 %  two inductors and a switch that opens at t = 0
 \newcommand{\twoInd}{%
   \draw (0,0) to[L, l=$3\Hy$] (0,2.2) -- (4.4,2.2) to[L, l=$6\Hy$] (4.4,0) -- (0,0);
@@ -463,6 +471,7 @@ $0^+$ is $\Vo$.)
 \begin{minipage}[c]{0.46\linewidth}
 \begin{itemize}
   \item After one $\tau$ the voltage is $e^{-1} \approx 37\%$ of $\Vo$.
+  \item After $4\tau$ it is about $2\%$ of $\Vo$.
   \item After $5\tau$ it is below $1\%$: in practice the transient is over.
   \item The tangent at $t = 0$ reaches zero at $t = \tau$.
   \item Larger $R$ or larger $C$: slower decay.
@@ -543,7 +552,7 @@ So $\vC(t) = V_s + K e^{-t/\tau}$. The initial value $\vC(0^+) = 0$ gives $K = -
 \begin{minipage}[c]{0.46\linewidth}
 At $t = 0^+$ the uncharged capacitor acts as a short: $\Icol{i}(0^+) = V_s/R$. As
 $t \to \infty$ it becomes an open circuit (DC): $\Icol{i} \to 0$ and $\vC \to V_s$. After
-$5\tau$ the capacitor is practically charged.
+$4\tau$ it is at $98\%$ of $V_s$; after $5\tau$ it is practically charged.
 \end{minipage}
 
 \begin{examplebox}[Example 19.1 --- charging a capacitor]
@@ -663,7 +672,7 @@ The same homogeneous equation as for the RC circuit, with time constant $\tau = 
 \end{minipage}\hfill
 \begin{minipage}[c]{0.46\linewidth}
 \begin{itemize}
-  \item After one $\tau$: $37\%$ left; after $5\tau$: below $1\%$.
+  \item After one $\tau$: $37\%$ left; after $4\tau$: about $2\%$; after $5\tau$: below $1\%$.
   \item Larger $L$ or \emph{smaller} $R$: slower decay (for the capacitor: larger $R$).
   \item $\tau$ has the unit of time: $\mathrm{H}/\Omega = \mathrm{s}$.
 \end{itemize}
