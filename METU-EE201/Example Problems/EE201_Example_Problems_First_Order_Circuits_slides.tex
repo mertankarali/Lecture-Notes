@@ -177,14 +177,22 @@
 \newcommand{\qThree}{%
   \node[oa] (A) at (0,0) {};
   \draw (A.-) -- ++(-0.6,0) coordinate (n) -- ++(0,1.3) coordinate (f) to[R, l={$R = 10\kohm$}] (f -| A.out) -- (A.out);
-  \draw (n) -- ++(-1.2,0) coordinate (c) to[C, l_={$C = 100\uF$}] ++(0,-3.2) node[ground] {};
-  \draw (A.+) -- ++(-0.4,0) coordinate (p) -- ++(0,-1.5) coordinate (q) to[R, l={$R_1 = 10\kohm$}] (q -| A.out) -- (A.out);
+  \draw (n) -- ++(-1.6,0) coordinate (c) to[C, l_={$C = 100\uF$}] ++(0,-3.2) node[ground] {};
+  \draw (A.+) -- ++(-0.8,0) coordinate (p) -- ++(0,-1.5) coordinate (q) to[R, l={$R_1 = 10\kohm$}] (q -| A.out) -- (A.out);
   \draw (q) to[R, l={$R_2 = 10\kohm$}] ++(0,-1.7) node[ground] {};
   \draw (A.out) -- ++(0.9,0) node[ocirc] {} node[right, font=\small, text=cvolt] {$v_o$};
   \foreach \c in {n,c,q} \fill (\c) circle (1.6pt); \fill (A.out) circle (1.6pt); \fill (q -| A.out) circle (1.6pt);
   \node[pol] at ($(c)+(0.45,-1.05)$) {$+$}; \node[pol] at ($(c)+(0.45,-2.15)$) {$-$};
   \node[font=\small, text=cvolt] at ($(c)+(0.6,-1.6)$) {$v_C$};
-  \node[font=\small, text=cvolt, above left] at (p) {$v_+$};}
+  \node[font=\small, text=cvolt, below left] at (q) {$v_+$};}
+%  v_o versus v_C: two saturated pieces (solid), unstable linear piece (dashed); x unit = 1 V, y unit = 1 V
+\newcommand{\qThreeChar}{%
+  \tax{-9}{9.5}{-13}{13}{$v_C$}{$v_o$}
+  \draw[gdash] (5,0) -- (5,10); \draw[gdash] (-5,0) -- (-5,-10);
+  \draw[crv] (-8.5,10) -- (5,10); \draw[crv] (-5,-10) -- (8.5,-10);
+  \draw[crb] (-5,-10) -- (5,10);
+  \node[font=\scriptsize, below] at (5,0) {$5$}; \node[font=\scriptsize, above] at (-5,0) {$-5$};
+  \node[font=\scriptsize, above left] at (0,10) {$10$}; \node[font=\scriptsize, below right] at (0,-10) {$-10$};}
 %  v_C (solid) and v_o (dashed): x unit = 0.5 s, y unit = 2.5 V
 \newcommand{\qThreePlot}{%
   \tax{-0.4}{8.8}{-4.6}{4.6}{$t$}{}
@@ -381,7 +389,7 @@ Supplies $\pm 10\V$, \ $\vC(0^-) = 0$, \ $\Vcol{v_{\mathrm{in}}} = 20\,u(t)$ V.
 \begin{tikzpicture}[scale=0.72, transform shape]\qThree\end{tikzpicture}
 \end{center}
 \vspace{-0.6em}
-Supplies $\pm 10\V$; $R_1$, $R_2$: \textbf{positive feedback}. \ $\vC(0) = 0$, \ $\vo(0^+) = +10\V$.
+Supplies $\pm 10\V$. \ $\vC(0) = 0$, \ $\vo(0^+) = +10\V$.
 \begin{columns}[T]
 \begin{column}{0.48\textwidth}
 \begin{itemize}
@@ -426,8 +434,10 @@ Supplies $\pm 10\V$; $R_1$, $R_2$: \textbf{positive feedback}. \ $\vC(0) = 0$, \
 \end{column}
 \begin{column}{0.46\textwidth}
 \raggedleft\small
-\uncover<1->{\ans{v_+ = \vo/2 = \pm 5\V}\par\smallskip
-  output always at $\pm 10\V$; changes when $\vC = v_+$\par\smallskip}
+\uncover<1->{\ans{v_+ = \vo/2}\par\smallskip
+  \begin{tikzpicture}[x=0.17cm, y=0.09cm]\qThreeChar\end{tikzpicture}\par
+  linear $\vo = 2\vC$ (dashed): unstable\par\smallskip
+  \ans{\text{changes at } \vC = \pm 5\V}\par\smallskip}
 \uncover<2->{\ans{\vC(t) = 10\big(1 - e^{-t}\big)\V}\par\smallskip}
 \uncover<3->{\ans{t_1 = \ln 2 \approx 0.69\,\mathrm{s}}\par\smallskip}
 \end{column}
