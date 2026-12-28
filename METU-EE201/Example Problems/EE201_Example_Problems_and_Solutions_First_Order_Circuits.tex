@@ -1,0 +1,520 @@
+\newif\ifsol
+\soltrue
+%==============================================================
+%  EE201 -- Circuit Theory I
+%  Example problems and solutions: first-order circuits
+%  M. Mert Ankaralı, METU EEE
+%
+%  Compile:  ./build.sh      (or: pdflatex, twice)
+%==============================================================
+\documentclass[11pt,a4paper]{article}
+
+%-------------------- packages --------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2.3cm,top=2.0cm,bottom=1.9cm,headheight=14pt,headsep=9pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{array,booktabs}
+\usepackage{enumitem}
+\usepackage[table]{xcolor}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usepackage[american,siunitx]{circuitikz}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage[colorlinks=true,allcolors=metured,breaklinks=true]{hyperref}
+
+%-------------------- colour system ---------------------------
+% One colour per physical quantity, used identically in the slides.
+\definecolor{metured}{RGB}{155,27,48}    % headings, structure
+\definecolor{metugray}{RGB}{88,89,91}
+\definecolor{ccur}{RGB}{0,102,170}       % CURRENT  -- blue
+\definecolor{cvolt}{RGB}{214,120,0}      % VOLTAGE  -- orange
+\definecolor{cpow}{RGB}{23,128,74}       % POWER / ENERGY -- green
+
+\newcommand{\Icol}[1]{\textcolor{ccur}{#1}}
+\newcommand{\Vcol}[1]{\textcolor{cvolt}{#1}}
+\newcommand{\Pcol}[1]{\textcolor{cpow}{#1}}
+
+%-------------------- units (no siunitx dependency) -----------
+\newcommand{\uni}[1]{\,\mathrm{#1}}
+\newcommand{\A}{\uni{A}}   \newcommand{\V}{\uni{V}}
+
+%-------------------- layout ----------------------------------
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small\textcolor{metugray}{EE201 -- Circuit Theory I}}
+\rhead{\small\textcolor{metugray}{Example problems and solutions}}
+\cfoot{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\titleformat{\section}{\large\bfseries\color{metured}}{\thesection.}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{metugray}}{\thesubsection.}{0.6em}{}
+\titlespacing*{\section}{0pt}{1.4ex plus .3ex}{0.7ex}
+\titlespacing*{\subsection}{0pt}{1.1ex plus .2ex}{0.5ex}
+
+\setlist[itemize]{itemsep=2pt,topsep=3pt,parsep=0pt,leftmargin=1.5em}
+\setlist[enumerate]{itemsep=2pt,topsep=3pt,parsep=0pt,leftmargin=1.7em}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.7ex plus .1ex}
+\raggedbottom
+\widowpenalty=10000
+\clubpenalty=10000
+\brokenpenalty=10000
+
+%  Solutions: more line spacing, more room between steps, and a wide right margin for notes
+\newif\ifsolfirst
+\newenvironment{solenv}{\list{}{\leftmargin=0pt\rightmargin=3cm\itemindent=0pt
+    \listparindent=0pt\parsep=1.8ex plus .2ex\topsep=0pt}\item\relax
+  \linespread{1.3}\selectfont
+  \setlength{\abovedisplayskip}{14pt plus 3pt}\setlength{\belowdisplayskip}{14pt plus 3pt}
+  \setlength{\abovedisplayshortskip}{10pt plus 3pt}\setlength{\belowdisplayshortskip}{12pt plus 3pt}}
+  {\endlist}
+\newcommand{\solution}{\par\medskip\noindent{\color{cpow}\bfseries Solution}\par\nobreak\medskip
+  \global\solfirsttrue\begin{solenv}}
+\newcommand{\solend}{\end{solenv}}
+\newcommand{\solstep}[2]{\par\ifsolfirst\global\solfirstfalse\else\vspace{5ex}\fi
+  \noindent{\color{cpow}\bfseries Step #1.}\ {\bfseries #2}\par\nobreak\medskip}
+
+%-------------------- circuitikz defaults ---------------------
+%  voltage sources: smaller + and - inside the circle, further apart
+\ctikzset{bipoles/vsourceam/inner plus={\tiny$+$},
+          bipoles/vsourceam/inner minus={\tiny$\vphantom{+}-$},
+          bipoles/vsourceam/margin=0.85,
+          bipoles/cvsourceam/inner plus={\tiny$+$},
+          bipoles/cvsourceam/inner minus={\tiny$\vphantom{+}-$},
+          bipoles/cvsourceam/margin=0.85}
+\ctikzset{bipoles/length=0.9cm, color=black,
+          label/align=straight,
+          bipoles/generic/height=0.28, bipoles/generic/width=0.62}
+\tikzset{
+  iar/.style={-{Stealth[length=2.2mm]}, ccur, thick},
+  pol/.style={font=\small, text=cvolt},
+}
+\definecolor{metulight}{RGB}{243,240,241}
+
+%-------------------- small macros ----------------------------
+\newcommand{\ohm}{\,\Omega}
+\newcommand{\yes}{\textcolor{cpow}{\checkmark}}
+%-------------------- units and symbols ----------------------
+\newcommand{\kohm}{\,\mathrm{k}\Omega}
+\newcommand{\uF}{\,\mu\mathrm{F}}
+\newcommand{\F}{\,\mathrm{F}}
+\newcommand{\vC}{\Vcol{v_C}}
+\newcommand{\vo}{\Vcol{v_o}}
+\newcommand{\vm}{\Vcol{v_-}}
+\newcommand{\vp}{\Vcol{v_+}}
+\tikzset{oa/.style={op amp, fill=metulight, thick},
+         vax/.style={-{Stealth[length=2mm]}, gray!70},
+         crv/.style={metured, very thick, line join=round},
+         crb/.style={black!75, thick, densely dashed, line join=round},
+         gdash/.style={black!45, densely dashed, thin}}
+\newcommand{\tax}[6]{\draw[vax] (#1,0) -- (#2,0) node[right, font=\small] {#5};
+  \draw[vax] (0,#3) -- (0,#4) node[above, font=\small] {#6};}
+\newcommand{\xt}[2]{\draw ([yshift=2pt]#1,0) -- ([yshift=-2pt]#1,0) node[below, font=\scriptsize] {#2};}
+\newcommand{\xtu}[2]{\draw ([yshift=2pt]#1,0) -- ([yshift=-2pt]#1,0); \node[above, font=\scriptsize] at (#1,0) {#2};}
+\newcommand{\yt}[2]{\draw ([xshift=2pt]0,#1) -- ([xshift=-2pt]0,#1) node[left, font=\scriptsize] {#2};}
+
+%-------------------- Question 1: RC circuit with two clamping diodes --
+%  diode branch: #1 x, #2 state (0 diode, 1 OFF = open, 2 ON = short), #3 name, #4 current label,
+%  #5 direction (0: anode at the top, 1: anode at the bottom)
+\newcommand{\dbr}[5]{%
+  \ifcase#2
+    \ifnum#5=0 \draw (#1,3.6) to[D, l=$#3$, i>_=$\Icol{#4}$] (#1,2.2);
+    \else \draw (#1,2.2) to[D, l_=$#3$, i>^=$\Icol{#4}$] (#1,3.6); \fi
+  \or
+    \draw (#1,3.6) -- (#1,3.15) node[ocirc] {}; \draw (#1,2.2) -- (#1,2.65) node[ocirc] {};
+    \node[font=\scriptsize, right] at (#1,2.9) {$#3$ OFF};
+  \or
+    \ifnum#5=0 \draw (#1,3.6) to[short, i>_=$\Icol{#4}$] (#1,2.2);
+    \else \draw (#1,2.2) to[short, i>^=$\Icol{#4}$] (#1,3.6); \fi
+    \node[font=\scriptsize, right] at (#1,2.9) {$#3$ ON};
+  \fi}
+%  #1 = 0: the problem; 1: S open, D2 ON; 2: S closed, both OFF; 3: S closed, D1 ON;
+%  4: S open, both OFF
+\newcommand{\qOne}[1]{%
+  \draw (0,3.6) to[american voltage source, l_=$12\V$] (0,0);
+  \ifcase#1 \draw (0,3.6) to[nos, l=$S$] (1.5,3.6);
+  \or \draw (0,3.6) -- (0.5,3.6) node[ocirc] {}; \draw (1.0,3.6) node[ocirc] {} -- (1.5,3.6);
+  \or \draw (0,3.6) -- (1.5,3.6);
+  \or \draw (0,3.6) -- (1.5,3.6);
+  \or \draw (0,3.6) -- (0.5,3.6) node[ocirc] {}; \draw (1.0,3.6) node[ocirc] {} -- (1.5,3.6);
+  \fi
+  \draw (1.5,3.6) to[R, l=$1\ohm$] (3.1,3.6) -- (9.8,3.6);
+  \draw (3.8,3.6) to[C, l_=$1\F$] (3.8,0);
+  \draw (5.4,3.6) to[R, l=$3\ohm$] (5.4,0);
+  \ifcase#1 \dbr{7.0}{0}{D_1}{i_{D1}}{0} \dbr{9.8}{0}{D_2}{i_{D2}}{1}
+  \or \dbr{7.0}{1}{D_1}{i_{D1}}{0} \dbr{9.8}{2}{D_2}{i_{D2}}{1}
+  \or \dbr{7.0}{1}{D_1}{i_{D1}}{0} \dbr{9.8}{1}{D_2}{i_{D2}}{1}
+  \or \dbr{7.0}{2}{D_1}{i_{D1}}{0} \dbr{9.8}{1}{D_2}{i_{D2}}{1}
+  \or \dbr{7.0}{1}{D_1}{i_{D1}}{0} \dbr{9.8}{1}{D_2}{i_{D2}}{1}
+  \fi
+  \draw (7.0,2.2) to[american voltage source, l=$6\V$] (7.0,0);
+  \draw (9.8,2.2) to[american voltage source, l=$3\V$] (9.8,0) -- (0,0);
+  \foreach \x in {3.8,5.4,7.0} {\fill (\x,3.6) circle (1.6pt); \fill (\x,0) circle (1.6pt);}
+  \node[pol] at (4.3,3.1) {$+$}; \node[pol] at (4.3,0.5) {$-$};
+  \node[font=\small, text=cvolt] at (4.45,1.8) {$v_C$};}
+%  v_C(t): x unit = 1 s, y unit = 1 V
+\newcommand{\qOnePlot}{%
+  \tax{-1.2}{6.4}{-0.4}{7.6}{$t$ (s)}{$\vC$ (V)}
+  \draw[gdash] (0,6) -- (0.52,6); \draw[gdash] (0.52,6) -- (0.52,0);
+  \draw[gdash] (2,6) -- (2,0); \draw[gdash] (4.079,3) -- (4.079,0);
+  \draw[crv] (-1,3) -- (0,3);
+  \draw[crv, domain=0:0.52, samples=30] plot (\x, {9-6*exp(-\x/0.75)});
+  \draw[crv] (0.52,6) -- (2,6);
+  \draw[crv, domain=2:4.079, samples=40] plot (\x, {6*exp(-(\x-2)/3)});
+  \draw[crv] (4.079,3) -- (6.1,3);
+  \xt{0.52}{$t_1$} \xt{2}{$2$} \xt{4.079}{$t_2$} \yt{6}{$6$} \node[font=\scriptsize, left] at (-1,3) {$3$};}
+
+%-------------------- Question 2: leaky integrator that saturates --
+%  #1 = 0: the problem (linear); 1: negative saturation (output = -10 V)
+\newcommand{\qTwo}[1]{%
+  \ifnum#1=0 \node[oa] (A) at (0,0) {};
+  \else \node[oa, opacity=0.3] (A) at (0,0) {}; \fi
+  \draw (A.-) -- ++(-0.6,0) coordinate (n) to[R, l_=$10\kohm$] ++(-2.4,0) coordinate (s);
+  \draw (s) to[american voltage source, l_=$\Vcol{v_{\mathrm{in}}}$] ($(s)+(0,-2.2)$) node[ground] {};
+  \draw (n) -- ++(0,1.3) coordinate (f) to[C, l=$100\uF$] (f -| A.out) -- (A.out);
+  \draw (f) -- ++(0,1.3) coordinate (g) to[R, l=$10\kohm$] (g -| A.out) -- (f -| A.out);
+  \node[pol] at ($(f)+(0.4,-0.35)$) {$+$}; \node[pol] at ($(f -| A.out)+(-0.4,-0.35)$) {$-$};
+  \node[font=\small, text=cvolt] at ($(f)!0.5!(f -| A.out)+(0,-0.45)$) {$v_C$};
+  \ifnum#1=0
+    \draw (A.+) -- ++(-0.4,0) node[ground] {};
+  \else
+    \draw[opacity=0.3] (A.+) -- ++(-0.4,0) node[ground] {};
+    \draw (A.out) -- ++(0.9,0) coordinate (o) to[american voltage source, l=$-10\V$] ++(0,-2.0) node[ground] {};
+    \fill (o) circle (1.6pt);
+  \fi
+  \ifnum#1=0 \draw (A.out) -- ++(0.9,0) node[ocirc] {}; \fi
+  \node[font=\small, text=cvolt, above right] at ($(A.out)+(0.9,0)$) {$v_o$};
+  \node[font=\small, text=cvolt, below left] at (n) {$v_-$};
+  \foreach \c in {n,f} \fill (\c) circle (1.6pt);
+  \fill (A.out) circle (1.6pt); \fill (f -| A.out) circle (1.6pt);}
+%  v_o (solid) and v_- (dashed): x unit = 0.5 s, y unit = 2.5 V
+\newcommand{\qTwoPlot}{%
+  \tax{-0.4}{6.6}{-4.6}{2.8}{$t$}{}
+  \draw[gdash] (1.386,-4) -- (1.386,2); \draw[gdash] (0,2) -- (6.3,2);
+  \draw[crv] (-0.3,0) -- (0,0);
+  \draw[crv, domain=0:1.386, samples=40] plot (\x, {-8*(1-exp(-\x/2))});
+  \draw[crv] (1.386,-4) -- (6.3,-4);
+  \draw[crb] (-0.3,0) -- (1.386,0);
+  \draw[crb, domain=1.386:6.3, samples=50] plot (\x, {2*(1-exp(-(\x-1.386)))});
+  \xt{1.386}{$t_s$} \yt{-4}{$-10$} \yt{2}{$5$}
+  \node[font=\scriptsize, text=metured, right] at (6.3,-4) {$v_o$};
+  \node[font=\scriptsize, right] at (6.3,2) {$v_-$};}
+
+%-------------------- Question 3: op-amp with positive feedback (relaxation oscillator) --
+\newcommand{\qThree}{%
+  \node[oa] (A) at (0,0) {};
+  \draw (A.-) -- ++(-0.6,0) coordinate (n) -- ++(0,1.3) coordinate (f) to[R, l={$R = 10\kohm$}] (f -| A.out) -- (A.out);
+  \draw (n) -- ++(-1.2,0) coordinate (c) to[C, l_={$C = 100\uF$}] ++(0,-3.2) node[ground] {};
+  \draw (A.+) -- ++(-0.4,0) coordinate (p) -- ++(0,-1.5) coordinate (q) to[R, l={$R_1 = 10\kohm$}] (q -| A.out) -- (A.out);
+  \draw (q) to[R, l={$R_2 = 10\kohm$}] ++(0,-1.7) node[ground] {};
+  \draw (A.out) -- ++(0.9,0) node[ocirc] {} node[right, font=\small, text=cvolt] {$v_o$};
+  \foreach \c in {n,c,q} \fill (\c) circle (1.6pt); \fill (A.out) circle (1.6pt); \fill (q -| A.out) circle (1.6pt);
+  \node[pol] at ($(c)+(0.45,-1.05)$) {$+$}; \node[pol] at ($(c)+(0.45,-2.15)$) {$-$};
+  \node[font=\small, text=cvolt] at ($(c)+(0.6,-1.6)$) {$v_C$};
+  \node[font=\small, text=cvolt, above left] at (p) {$v_+$};}
+%  v_C (solid) and v_o (dashed): x unit = 0.5 s, y unit = 2.5 V
+\newcommand{\qThreePlot}{%
+  \tax{-0.4}{8.8}{-4.6}{4.6}{$t$}{}
+  \draw[gdash] (0,2) -- (8.4,2); \draw[gdash] (0,-2) -- (8.4,-2);
+  \draw[crb] (0,4) -- (1.386,4) -- (1.386,-4) -- (3.584,-4) -- (3.584,4) -- (5.781,4) -- (5.781,-4) -- (7.978,-4) -- (7.978,4) -- (8.4,4);
+  \draw[crv, domain=0:1.386, samples=30] plot (\x, {4*(1-exp(-\x/2))});
+  \draw[crv, domain=1.386:3.584, samples=40] plot (\x, {-4+6*exp(-(\x-1.386)/2)});
+  \draw[crv, domain=3.584:5.781, samples=40] plot (\x, {4-6*exp(-(\x-3.584)/2)});
+  \draw[crv, domain=5.781:7.978, samples=40] plot (\x, {-4+6*exp(-(\x-5.781)/2)});
+  \draw[crv, domain=7.978:8.4, samples=10] plot (\x, {4-6*exp(-(\x-7.978)/2)});
+  \foreach \x/\l in {1.386/t_1, 3.584/t_2, 5.781/t_3} {\draw[gdash] (\x,-4) -- (\x,-4.5); \node[font=\scriptsize, below] at (\x,-4.5) {$\l$};}
+  \yt{4}{$10$} \yt{2}{$5$} \yt{-2}{$-5$} \yt{-4}{$-10$}
+  \node[font=\scriptsize, right] at (8.4,4) {$v_o$};
+  \node[font=\scriptsize, text=metured, right] at (8.4,-1.4) {$v_C$};}
+\begin{document}
+
+%-------------------- title block -----------------------------
+\begin{center}
+\begin{tcolorbox}[enhanced, colback=metured!5, colframe=metured, boxrule=1pt,
+                  arc=3pt, left=10pt,right=10pt,top=7pt,bottom=7pt, width=\textwidth]
+\begin{center}
+  {\small\scshape Middle East Technical University}\\[2pt]
+  {\small\scshape Department of Electrical and Electronics Engineering}\\[7pt]
+  {\Large\bfseries\color{metured} EE201 -- Circuit Theory I}\\[4pt]
+  {\large\bfseries Example problems and solutions}\\[4pt]
+  {\small First-order circuits \quad$\cdot$\quad diodes \quad$\cdot$\quad op-amp saturation \quad$\cdot$\quad positive feedback}
+\end{center}
+\end{tcolorbox}
+\end{center}
+
+All three problems use one method. In each interval the circuit is a first-order circuit, so
+every variable has the form $x(t) = x(\infty) + [x(t_0^+) - x(\infty)]\,e^{-(t - t_0)/\tau}$.
+A switch, a diode or a saturating op-amp changes the circuit; then the method restarts with the
+capacitor voltage, which is continuous. Diodes are ideal. Op-amps are ideal and saturate at the
+supply voltages.
+
+%==============================================================
+\section*{Question 1}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.85]
+  \qOne{0}
+\end{tikzpicture}
+\end{center}
+
+The switch $S$ has been open for a long time. It \textbf{closes at $t = 0$} and \textbf{opens again
+at $t = 2\,\mathrm{s}$}.
+\begin{enumerate}[label=(\alph*)]
+  \item Find $\vC(0^-)$ and the states of the diodes for $t < 0$.
+  \item Find the diode states and $\vC(t)$ for $0 < t < 2\,\mathrm{s}$. Find the time $t_1$ when a
+        diode changes its state.
+  \item Find $\vC(t)$ for $t > 2\,\mathrm{s}$, and the time $t_2$ when a diode changes its state.
+  \item Find $\Icol{i_{D1}}$ and $\Icol{i_{D2}}$ in each interval. Sketch $\vC(t)$.
+\end{enumerate}
+
+\ifsol
+\solution
+
+\solstep{a}{$t < 0$: $S$ open}
+
+\begin{minipage}[c]{0.46\linewidth}
+Assume both diodes OFF. The capacitor discharges through $3\ohm$ to $0$, but then
+$v_{D2} = 3 - \vC = 3\V > 0$: a contradiction. So $D_2$ is ON and the $3\V$ source is across
+the capacitor:
+\[
+  \vC(0^-) = 3\V, \qquad \Icol{i_{D2}} = \frac{3}{3} = 1\A .
+\]
+$D_1$: $v_{D1} = 3 - 6 < 0$, OFF. \yes
+\end{minipage}\hfill
+\begin{minipage}[c]{0.5\linewidth}
+\centering
+\begin{tikzpicture}[scale=0.53, transform shape]\qOne{1}\end{tikzpicture}
+\end{minipage}
+
+\solstep{b}{$0 < t < 2$: $S$ closed}
+\emph{Just after $t = 0$.} $\vC(0^+) = 3\V$. If $D_2$ stayed ON, KCL at the top node would give
+$\Icol{i_{D2}} = \frac{3}{3} - \frac{12 - 3}{1} = -8\A < 0$. So $D_2$ turns OFF; $D_1$ stays OFF.
+
+\begin{minipage}[c]{0.46\linewidth}
+\emph{Both OFF.} The capacitor sees $12\V$ with $1\ohm$ and $3\ohm$:
+$\vC(\infty) = 12 \cdot \frac34 = 9\V$, $R_{eq} = 1 \parallel 3 = 0.75\ohm$,
+$\tau_1 = 0.75\,\mathrm{s}$:
+\[
+  \vC(t) = 9 - 6\,e^{-t/0.75}\V .
+\]
+\end{minipage}\hfill
+\begin{minipage}[c]{0.5\linewidth}
+\centering
+\begin{tikzpicture}[scale=0.53, transform shape]\qOne{2}\end{tikzpicture}
+\end{minipage}
+
+$D_1$ turns ON when $\vC$ reaches $6\V$:
+\[
+  9 - 6\,e^{-t_1/0.75} = 6 \quad\Rightarrow\quad e^{-t_1/0.75} = \tfrac12, \quad
+  t_1 = 0.75\ln 2 \approx 0.52\,\mathrm{s}.
+\]
+
+\begin{minipage}[c]{0.46\linewidth}
+\emph{$D_1$ ON ($t_1 < t < 2$).} The $6\V$ source is across the capacitor: $\vC = 6\V$,
+$\Icol{i_C} = 0$. KCL at the top node:
+\[
+  \Icol{i_{D1}} = \frac{12 - 6}{1} - \frac{6}{3} = 4\A > 0 . \ \yes
+\]
+\end{minipage}\hfill
+\begin{minipage}[c]{0.5\linewidth}
+\centering
+\begin{tikzpicture}[scale=0.53, transform shape]\qOne{3}\end{tikzpicture}
+\end{minipage}
+
+\solstep{c}{$t > 2$: $S$ open}
+\emph{Just after $t = 2$.} $\vC(2^+) = 6\V$. If $D_1$ stayed ON, the $3\ohm$ resistor would take
+$2\A$ and only the $6\V$ source could supply it: $\Icol{i_{D1}} = -2\A < 0$. So $D_1$ turns OFF.
+
+\begin{minipage}[c]{0.46\linewidth}
+\emph{Both OFF.} The capacitor discharges through $3\ohm$ only: $\vC(\infty) = 0$,
+$\tau_2 = 3\,\mathrm{s}$:
+\[
+  \vC(t) = 6\,e^{-(t - 2)/3}\V .
+\]
+\end{minipage}\hfill
+\begin{minipage}[c]{0.5\linewidth}
+\centering
+\begin{tikzpicture}[scale=0.53, transform shape]\qOne{4}\end{tikzpicture}
+\end{minipage}
+
+$D_2$ turns ON when $\vC$ falls to $3\V$:
+\[
+  6\,e^{-(t_2 - 2)/3} = 3 \quad\Rightarrow\quad t_2 = 2 + 3\ln 2 \approx 4.08\,\mathrm{s}.
+\]
+For $t > t_2$ the circuit is the one for $t < 0$ again: $\vC = 3\V$, $\Icol{i_{D2}} = 1\A$.
+
+\solstep{d}{Diode currents and sketch}
+
+\begin{minipage}[c]{0.46\linewidth}
+\begin{tabular}{@{}ll@{}}
+$t < 0$: & $\Icol{i_{D2}} = 1\A$\\
+$0 < t < t_1$: & both $0$\\
+$t_1 < t < 2$: & $\Icol{i_{D1}} = 4\A$\\
+$2 < t < t_2$: & both $0$\\
+$t > t_2$: & $\Icol{i_{D2}} = 1\A$
+\end{tabular}
+
+\medskip
+$D_1$ holds $\vC$ at $6\V$, $D_2$ holds it at $3\V$. Between the two levels the capacitor
+charges and discharges with two different time constants.
+\end{minipage}\hfill
+\begin{minipage}[c]{0.5\linewidth}
+\centering
+\begin{tikzpicture}[x=0.72cm,y=0.42cm]\qOnePlot\end{tikzpicture}
+\end{minipage}
+\solend
+\fi
+
+%==============================================================
+\clearpage
+\section*{Question 2}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.85]
+  \qTwo{0}
+\end{tikzpicture}
+\end{center}
+
+The op-amp is supplied with $\pm 10\V$. $\vC(0^-) = 0$ and $\Vcol{v_{\mathrm{in}}} = 20\,u(t)$ V.
+\begin{enumerate}[label=(\alph*)]
+  \item Assume the linear region. Find $\vo(t)$.
+  \item Find the time $t_s$ when the op-amp saturates.
+  \item Find $\vo(t)$ and $\vm(t)$ for $t > t_s$. Does the op-amp return to the linear region?
+  \item Sketch $\vo(t)$ and $\vm(t)$.
+\end{enumerate}
+
+\ifsol
+\solution
+
+\solstep{a}{Linear region}
+$\vm = v_+ = 0$, so $\vC = \vm - \vo = -\vo$. KCL at the inverting input (currents leaving):
+\[
+  \frac{0 - 20}{10\kohm} + \frac{\vC}{10\kohm} + 100\uF\,\frac{d\vC}{dt} = 0 .
+\]
+A first-order circuit with $\tau = 10\kohm \cdot 100\uF = 1\,\mathrm{s}$, $\vC(0^+) = 0$ and
+$\vC(\infty) = 20\V$. Hence
+\[
+  \vo(t) = -\vC(t) = -20\big(1 - e^{-t}\big)\V .
+\]
+
+\solstep{b}{Saturation}
+The final value $-20\V$ is beyond the supply. The output reaches $-10\V$ at
+\[
+  20\big(1 - e^{-t_s}\big) = 10 \quad\Rightarrow\quad e^{-t_s} = \tfrac12, \quad
+  t_s = \ln 2 \approx 0.69\,\mathrm{s}.
+\]
+
+\solstep{c}{$t > t_s$: negative saturation}
+
+\begin{minipage}[c]{0.46\linewidth}
+Now $\vo = -10\V$: the output acts as a $-10\V$ source, and $\vm$ is \textbf{no longer}
+zero. $\vC(t_s) = 10\V$ (continuous) and $\vm = \vC + \vo = \vC - 10$. KCL at the inverting input:
+\end{minipage}\hfill
+\begin{minipage}[c]{0.5\linewidth}
+\centering
+\begin{tikzpicture}[scale=0.62, transform shape]\qTwo{1}\end{tikzpicture}
+\end{minipage}
+\[
+  \frac{(\vC - 10) - 20}{10\kohm} + \frac{\vC}{10\kohm} + 100\uF\,\frac{d\vC}{dt} = 0 .
+\]
+DC: $\vC(\infty) = 15\V$. The capacitor sees $10 \parallel 10 = 5\kohm$:
+$\tau_s = 5\kohm \cdot 100\uF = 0.5\,\mathrm{s}$. So
+\[
+  \begin{gathered}
+  \vC(t) = 15 - 5\,e^{-2(t - t_s)}\V, \qquad \vo = -10\V,\\
+  \vm(t) = \vC - 10 = 5\big(1 - e^{-2(t - t_s)}\big)\V .
+  \end{gathered}
+\]
+Check: $v_+ - \vm = -\vm < 0$ for all $t > t_s$, so the output stays at $-10\V$. \yes{} The
+op-amp does not return to the linear region while the input stays at $20\V$.
+
+\solstep{d}{Sketch}
+
+\begin{minipage}[c]{0.46\linewidth}
+$\vo$ (solid) follows the linear response until $t_s$ and then stays at $-10\V$. $\vm$ (dashed)
+is $0$ in the linear region and rises to $5\V$ in saturation, with a new time constant
+$\tau_s = 0.5\,\mathrm{s}$.
+\end{minipage}\hfill
+\begin{minipage}[c]{0.5\linewidth}
+\centering
+\begin{tikzpicture}[x=0.75cm,y=0.5cm]\qTwoPlot\end{tikzpicture}
+\end{minipage}
+\solend
+\fi
+
+%==============================================================
+\clearpage
+\section*{Question 3}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.85]
+  \qThree
+\end{tikzpicture}
+\end{center}
+
+The op-amp is supplied with $\pm 10\V$. $R_1$ and $R_2$ give \textbf{positive feedback}.
+$\vC(0) = 0$ and $\vo(0^+) = +10\V$.
+\begin{enumerate}[label=(\alph*)]
+  \item Find $v_+$ in terms of $\vo$. Show that the output is always at $+10\V$ or $-10\V$,
+        and find when it changes.
+  \item Find $\vC(t)$ for $0 < t < t_1$, where $t_1$ is the first time the output changes.
+  \item Find $\vC(t)$ after $t_1$, and the time $t_2$ of the next change.
+  \item Find the period of $\vo$. Sketch $\vo(t)$ and $\vC(t)$.
+\end{enumerate}
+
+\ifsol
+\solution
+
+\solstep{a}{Positive feedback}
+No current enters the op-amp, so $R_1$ and $R_2$ form a divider:
+$v_+ = \dfrac{R_2}{R_1 + R_2}\,\vo = \dfrac{\vo}{2}$. Suppose $v_+ - \vm$ becomes slightly positive:
+$\vo$ rises, so $v_+$ rises further. The output runs to $+10\V$; in the same way a negative
+difference drives it to $-10\V$. So the output is always saturated:
+\[
+  \begin{aligned}
+  \vo &= +10\V,\ v_+ = 5\V && \text{while } \vC < 5\V,\\
+  \vo &= -10\V,\ v_+ = -5\V && \text{while } \vC > -5\V .
+  \end{aligned}
+\]
+$\vm = \vC$. The output changes when $\vC$ reaches $v_+$.
+
+\solstep{b}{$0 < t < t_1$: $\vo = +10\V$}
+The capacitor charges from $10\V$ through $R$: $\vC(\infty) = 10\V$,
+$\tau = RC = 1\,\mathrm{s}$:
+\[
+  \vC(t) = 10\big(1 - e^{-t}\big)\V .
+\]
+The output changes when $\vC = 5\V$: $e^{-t_1} = \tfrac12$, $t_1 = \ln 2 \approx 0.69\,\mathrm{s}$.
+
+\solstep{c}{$t_1 < t < t_2$: $\vo = -10\V$}
+$\vC(t_1) = 5\V$ (continuous), even though $\vo$ jumps. Now $\vC(\infty) = -10\V$, same $\tau$:
+\[
+  \vC(t) = -10 + 15\,e^{-(t - t_1)}\V .
+\]
+The output changes back when $\vC = -5\V$: $e^{-(t_2 - t_1)} = \tfrac13$, so
+$t_2 = t_1 + \ln 3 \approx 1.79\,\mathrm{s}$.
+
+\solstep{d}{Period}
+
+\begin{minipage}[c]{0.46\linewidth}
+From $t_2$ on, $\vC$ swings between $-5\V$ and $5\V$. Each half period is the same
+calculation ($15\V$ away from the target, stop $5\V$ away), so each takes $\ln 3$:
+\[
+  T = 2\ln 3 \approx 2.2\,\mathrm{s}.
+\]
+$\vo$ (dashed) is a square wave of $\pm 10\V$; $\vC$ (solid) is made of exponential pieces. The
+circuit is an \textbf{oscillator}: it needs no input.
+\end{minipage}\hfill
+\begin{minipage}[c]{0.5\linewidth}
+\centering
+\begin{tikzpicture}[x=0.5cm,y=0.42cm]\qThreePlot\end{tikzpicture}
+\end{minipage}
+\solend
+\fi
+
+\end{document}

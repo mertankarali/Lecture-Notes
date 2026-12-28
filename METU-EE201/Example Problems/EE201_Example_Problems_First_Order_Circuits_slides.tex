@@ -1,0 +1,453 @@
+%==============================================================
+%  EE201 -- Circuit Theory I
+%  Example problems and solutions: first-order circuits -- slides
+%  M. Mert Ankaralı, METU EEE
+%
+%  Compile:  pdflatex, twice
+%  Colour code: current = blue, voltage = orange, power/energy = green
+%==============================================================
+\documentclass[11pt,aspectratio=169]{beamer}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage[american,siunitx]{circuitikz}
+\usetikzlibrary{arrows.meta,calc}
+
+%-------------------- plain METU-flavoured theme --------------
+\usetheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize items}[square]
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+
+\definecolor{metured}{RGB}{155,27,48}
+\definecolor{metugray}{RGB}{88,89,91}
+\definecolor{metulight}{RGB}{243,240,241}
+\definecolor{ccur}{RGB}{0,102,170}
+\definecolor{cvolt}{RGB}{214,120,0}
+\definecolor{cpow}{RGB}{23,128,74}
+
+\setbeamercolor{structure}{fg=metured}
+\setbeamercolor{frametitle}{fg=metured,bg=}
+\setbeamercolor{normal text}{fg=black!88}
+\setbeamercolor{block title}{fg=white,bg=metured}
+\setbeamercolor{block body}{bg=metulight}
+
+\setbeamertemplate{frametitle}{%
+  \vspace{0.55em}%
+  \usebeamerfont{frametitle}\usebeamercolor[fg]{frametitle}\insertframetitle\par
+  \vspace{-0.2em}{\color{metured}\rule{\textwidth}{1pt}}\par\vspace{-0.2em}}
+
+\setbeamertemplate{footline}{%
+  \hbox{\begin{beamercolorbox}[wd=\paperwidth,ht=2.4ex,dp=1.4ex,leftskip=1.2em,rightskip=1.2em]{}%
+  \tiny\color{metugray}EE201\ \textbar\ Example Problems: First-Order Circuits
+  \hfill \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}}}
+
+%-------------------- macros ----------------------------------
+\newcommand{\Icol}[1]{\textcolor{ccur}{#1}}
+\newcommand{\Vcol}[1]{\textcolor{cvolt}{#1}}
+\newcommand{\Pcol}[1]{\textcolor{cpow}{#1}}
+\newcommand{\uni}[1]{\,\mathrm{#1}}
+\newcommand{\A}{\uni{A}} \newcommand{\V}{\uni{V}}
+\newcommand{\ohm}{\,\Omega}
+\newcommand{\yes}{\textcolor{cpow}{\checkmark}}
+
+%  voltage sources: smaller + and - inside the circle, further apart
+\ctikzset{bipoles/vsourceam/inner plus={\tiny$+$},
+          bipoles/vsourceam/inner minus={\tiny$\vphantom{+}-$},
+          bipoles/vsourceam/margin=0.85}
+\ctikzset{bipoles/length=0.9cm, label/align=straight,
+          bipoles/generic/height=0.28, bipoles/generic/width=0.62}
+\tikzset{iar/.style={-{Stealth[length=2.2mm]}, ccur, thick},
+         pol/.style={font=\small, text=cvolt}}
+\newcommand{\ans}[1]{\colorbox{metulight}{$\displaystyle #1$}}
+
+%-------------------- units and symbols ----------------------
+\newcommand{\kohm}{\,\mathrm{k}\Omega}
+\newcommand{\uF}{\,\mu\mathrm{F}}
+\newcommand{\F}{\,\mathrm{F}}
+\newcommand{\vC}{\Vcol{v_C}}
+\newcommand{\vo}{\Vcol{v_o}}
+\newcommand{\vm}{\Vcol{v_-}}
+\newcommand{\vp}{\Vcol{v_+}}
+\tikzset{oa/.style={op amp, fill=metulight, thick},
+         vax/.style={-{Stealth[length=2mm]}, gray!70},
+         crv/.style={metured, very thick, line join=round},
+         crb/.style={black!75, thick, densely dashed, line join=round},
+         gdash/.style={black!45, densely dashed, thin}}
+\newcommand{\tax}[6]{\draw[vax] (#1,0) -- (#2,0) node[right, font=\small] {#5};
+  \draw[vax] (0,#3) -- (0,#4) node[above, font=\small] {#6};}
+\newcommand{\xt}[2]{\draw ([yshift=2pt]#1,0) -- ([yshift=-2pt]#1,0) node[below, font=\scriptsize] {#2};}
+\newcommand{\xtu}[2]{\draw ([yshift=2pt]#1,0) -- ([yshift=-2pt]#1,0); \node[above, font=\scriptsize] at (#1,0) {#2};}
+\newcommand{\yt}[2]{\draw ([xshift=2pt]0,#1) -- ([xshift=-2pt]0,#1) node[left, font=\scriptsize] {#2};}
+
+%-------------------- Question 1: RC circuit with two clamping diodes --
+%  diode branch: #1 x, #2 state (0 diode, 1 OFF = open, 2 ON = short), #3 name, #4 current label,
+%  #5 direction (0: anode at the top, 1: anode at the bottom)
+\newcommand{\dbr}[5]{%
+  \ifcase#2
+    \ifnum#5=0 \draw (#1,3.6) to[D, l=$#3$, i>_=$\Icol{#4}$] (#1,2.2);
+    \else \draw (#1,2.2) to[D, l_=$#3$, i>^=$\Icol{#4}$] (#1,3.6); \fi
+  \or
+    \draw (#1,3.6) -- (#1,3.15) node[ocirc] {}; \draw (#1,2.2) -- (#1,2.65) node[ocirc] {};
+    \node[font=\scriptsize, right] at (#1,2.9) {$#3$ OFF};
+  \or
+    \ifnum#5=0 \draw (#1,3.6) to[short, i>_=$\Icol{#4}$] (#1,2.2);
+    \else \draw (#1,2.2) to[short, i>^=$\Icol{#4}$] (#1,3.6); \fi
+    \node[font=\scriptsize, right] at (#1,2.9) {$#3$ ON};
+  \fi}
+%  #1 = 0: the problem; 1: S open, D2 ON; 2: S closed, both OFF; 3: S closed, D1 ON;
+%  4: S open, both OFF
+\newcommand{\qOne}[1]{%
+  \draw (0,3.6) to[american voltage source, l_=$12\V$] (0,0);
+  \ifcase#1 \draw (0,3.6) to[nos, l=$S$] (1.5,3.6);
+  \or \draw (0,3.6) -- (0.5,3.6) node[ocirc] {}; \draw (1.0,3.6) node[ocirc] {} -- (1.5,3.6);
+  \or \draw (0,3.6) -- (1.5,3.6);
+  \or \draw (0,3.6) -- (1.5,3.6);
+  \or \draw (0,3.6) -- (0.5,3.6) node[ocirc] {}; \draw (1.0,3.6) node[ocirc] {} -- (1.5,3.6);
+  \fi
+  \draw (1.5,3.6) to[R, l=$1\ohm$] (3.1,3.6) -- (9.8,3.6);
+  \draw (3.8,3.6) to[C, l_=$1\F$] (3.8,0);
+  \draw (5.4,3.6) to[R, l=$3\ohm$] (5.4,0);
+  \ifcase#1 \dbr{7.0}{0}{D_1}{i_{D1}}{0} \dbr{9.8}{0}{D_2}{i_{D2}}{1}
+  \or \dbr{7.0}{1}{D_1}{i_{D1}}{0} \dbr{9.8}{2}{D_2}{i_{D2}}{1}
+  \or \dbr{7.0}{1}{D_1}{i_{D1}}{0} \dbr{9.8}{1}{D_2}{i_{D2}}{1}
+  \or \dbr{7.0}{2}{D_1}{i_{D1}}{0} \dbr{9.8}{1}{D_2}{i_{D2}}{1}
+  \or \dbr{7.0}{1}{D_1}{i_{D1}}{0} \dbr{9.8}{1}{D_2}{i_{D2}}{1}
+  \fi
+  \draw (7.0,2.2) to[american voltage source, l=$6\V$] (7.0,0);
+  \draw (9.8,2.2) to[american voltage source, l=$3\V$] (9.8,0) -- (0,0);
+  \foreach \x in {3.8,5.4,7.0} {\fill (\x,3.6) circle (1.6pt); \fill (\x,0) circle (1.6pt);}
+  \node[pol] at (4.3,3.1) {$+$}; \node[pol] at (4.3,0.5) {$-$};
+  \node[font=\small, text=cvolt] at (4.45,1.8) {$v_C$};}
+%  v_C(t): x unit = 1 s, y unit = 1 V
+\newcommand{\qOnePlot}{%
+  \tax{-1.2}{6.4}{-0.4}{7.6}{$t$ (s)}{$\vC$ (V)}
+  \draw[gdash] (0,6) -- (0.52,6); \draw[gdash] (0.52,6) -- (0.52,0);
+  \draw[gdash] (2,6) -- (2,0); \draw[gdash] (4.079,3) -- (4.079,0);
+  \draw[crv] (-1,3) -- (0,3);
+  \draw[crv, domain=0:0.52, samples=30] plot (\x, {9-6*exp(-\x/0.75)});
+  \draw[crv] (0.52,6) -- (2,6);
+  \draw[crv, domain=2:4.079, samples=40] plot (\x, {6*exp(-(\x-2)/3)});
+  \draw[crv] (4.079,3) -- (6.1,3);
+  \xt{0.52}{$t_1$} \xt{2}{$2$} \xt{4.079}{$t_2$} \yt{6}{$6$} \node[font=\scriptsize, left] at (-1,3) {$3$};}
+
+%-------------------- Question 2: leaky integrator that saturates --
+%  #1 = 0: the problem (linear); 1: negative saturation (output = -10 V)
+\newcommand{\qTwo}[1]{%
+  \ifnum#1=0 \node[oa] (A) at (0,0) {};
+  \else \node[oa, opacity=0.3] (A) at (0,0) {}; \fi
+  \draw (A.-) -- ++(-0.6,0) coordinate (n) to[R, l_=$10\kohm$] ++(-2.4,0) coordinate (s);
+  \draw (s) to[american voltage source, l_=$\Vcol{v_{\mathrm{in}}}$] ($(s)+(0,-2.2)$) node[ground] {};
+  \draw (n) -- ++(0,1.3) coordinate (f) to[C, l=$100\uF$] (f -| A.out) -- (A.out);
+  \draw (f) -- ++(0,1.3) coordinate (g) to[R, l=$10\kohm$] (g -| A.out) -- (f -| A.out);
+  \node[pol] at ($(f)+(0.4,-0.35)$) {$+$}; \node[pol] at ($(f -| A.out)+(-0.4,-0.35)$) {$-$};
+  \node[font=\small, text=cvolt] at ($(f)!0.5!(f -| A.out)+(0,-0.45)$) {$v_C$};
+  \ifnum#1=0
+    \draw (A.+) -- ++(-0.4,0) node[ground] {};
+  \else
+    \draw[opacity=0.3] (A.+) -- ++(-0.4,0) node[ground] {};
+    \draw (A.out) -- ++(0.9,0) coordinate (o) to[american voltage source, l=$-10\V$] ++(0,-2.0) node[ground] {};
+    \fill (o) circle (1.6pt);
+  \fi
+  \ifnum#1=0 \draw (A.out) -- ++(0.9,0) node[ocirc] {}; \fi
+  \node[font=\small, text=cvolt, above right] at ($(A.out)+(0.9,0)$) {$v_o$};
+  \node[font=\small, text=cvolt, below left] at (n) {$v_-$};
+  \foreach \c in {n,f} \fill (\c) circle (1.6pt);
+  \fill (A.out) circle (1.6pt); \fill (f -| A.out) circle (1.6pt);}
+%  v_o (solid) and v_- (dashed): x unit = 0.5 s, y unit = 2.5 V
+\newcommand{\qTwoPlot}{%
+  \tax{-0.4}{6.6}{-4.6}{2.8}{$t$}{}
+  \draw[gdash] (1.386,-4) -- (1.386,2); \draw[gdash] (0,2) -- (6.3,2);
+  \draw[crv] (-0.3,0) -- (0,0);
+  \draw[crv, domain=0:1.386, samples=40] plot (\x, {-8*(1-exp(-\x/2))});
+  \draw[crv] (1.386,-4) -- (6.3,-4);
+  \draw[crb] (-0.3,0) -- (1.386,0);
+  \draw[crb, domain=1.386:6.3, samples=50] plot (\x, {2*(1-exp(-(\x-1.386)))});
+  \xt{1.386}{$t_s$} \yt{-4}{$-10$} \yt{2}{$5$}
+  \node[font=\scriptsize, text=metured, right] at (6.3,-4) {$v_o$};
+  \node[font=\scriptsize, right] at (6.3,2) {$v_-$};}
+
+%-------------------- Question 3: op-amp with positive feedback (relaxation oscillator) --
+\newcommand{\qThree}{%
+  \node[oa] (A) at (0,0) {};
+  \draw (A.-) -- ++(-0.6,0) coordinate (n) -- ++(0,1.3) coordinate (f) to[R, l={$R = 10\kohm$}] (f -| A.out) -- (A.out);
+  \draw (n) -- ++(-1.2,0) coordinate (c) to[C, l_={$C = 100\uF$}] ++(0,-3.2) node[ground] {};
+  \draw (A.+) -- ++(-0.4,0) coordinate (p) -- ++(0,-1.5) coordinate (q) to[R, l={$R_1 = 10\kohm$}] (q -| A.out) -- (A.out);
+  \draw (q) to[R, l={$R_2 = 10\kohm$}] ++(0,-1.7) node[ground] {};
+  \draw (A.out) -- ++(0.9,0) node[ocirc] {} node[right, font=\small, text=cvolt] {$v_o$};
+  \foreach \c in {n,c,q} \fill (\c) circle (1.6pt); \fill (A.out) circle (1.6pt); \fill (q -| A.out) circle (1.6pt);
+  \node[pol] at ($(c)+(0.45,-1.05)$) {$+$}; \node[pol] at ($(c)+(0.45,-2.15)$) {$-$};
+  \node[font=\small, text=cvolt] at ($(c)+(0.6,-1.6)$) {$v_C$};
+  \node[font=\small, text=cvolt, above left] at (p) {$v_+$};}
+%  v_C (solid) and v_o (dashed): x unit = 0.5 s, y unit = 2.5 V
+\newcommand{\qThreePlot}{%
+  \tax{-0.4}{8.8}{-4.6}{4.6}{$t$}{}
+  \draw[gdash] (0,2) -- (8.4,2); \draw[gdash] (0,-2) -- (8.4,-2);
+  \draw[crb] (0,4) -- (1.386,4) -- (1.386,-4) -- (3.584,-4) -- (3.584,4) -- (5.781,4) -- (5.781,-4) -- (7.978,-4) -- (7.978,4) -- (8.4,4);
+  \draw[crv, domain=0:1.386, samples=30] plot (\x, {4*(1-exp(-\x/2))});
+  \draw[crv, domain=1.386:3.584, samples=40] plot (\x, {-4+6*exp(-(\x-1.386)/2)});
+  \draw[crv, domain=3.584:5.781, samples=40] plot (\x, {4-6*exp(-(\x-3.584)/2)});
+  \draw[crv, domain=5.781:7.978, samples=40] plot (\x, {-4+6*exp(-(\x-5.781)/2)});
+  \draw[crv, domain=7.978:8.4, samples=10] plot (\x, {4-6*exp(-(\x-7.978)/2)});
+  \foreach \x/\l in {1.386/t_1, 3.584/t_2, 5.781/t_3} {\draw[gdash] (\x,-4) -- (\x,-4.5); \node[font=\scriptsize, below] at (\x,-4.5) {$\l$};}
+  \yt{4}{$10$} \yt{2}{$5$} \yt{-2}{$-5$} \yt{-4}{$-10$}
+  \node[font=\scriptsize, right] at (8.4,4) {$v_o$};
+  \node[font=\scriptsize, text=metured, right] at (8.4,-1.4) {$v_C$};}
+\begin{document}
+
+%==============================================================
+%  Question 1
+%==============================================================
+\begin{frame}{Question 1}
+\begin{center}
+\begin{tikzpicture}[scale=0.82, transform shape]\qOne{0}\end{tikzpicture}
+\end{center}
+\vspace{-0.6em}
+$S$ open for a long time; \textbf{closes at $t = 0$}, \textbf{opens at $t = 2\,\mathrm{s}$}. Ideal diodes.
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{itemize}
+  \item[(a)] $\vC(0^-)$ and diode states for $t < 0$.
+  \item[(b)] $0 < t < 2$: diode states, $\vC(t)$, $t_1$.
+\end{itemize}
+\end{column}
+\begin{column}{0.5\textwidth}
+\begin{itemize}
+  \item[(c)] $t > 2$: $\vC(t)$, $t_2$.
+  \item[(d)] $\Icol{i_{D1}}$, $\Icol{i_{D2}}$ in each interval; sketch $\vC$.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Question 1 --- work space}
+\begin{columns}[T]
+\begin{column}{0.36\textwidth}
+\begin{tikzpicture}[scale=0.38, transform shape]\qOne{0}\end{tikzpicture}
+\par\smallskip
+{\scriptsize
+\begin{itemize}\setlength{\itemsep}{0pt}
+  \item[] $S$ closes at $t = 0$, opens at $t = 2\,\mathrm{s}$.
+  \item[(a)] $\vC(0^-)$, diode states.
+  \item[(b)] $0 < t < 2$: $\vC(t)$, $t_1$.
+  \item[(c)] $t > 2$: $\vC(t)$, $t_2$.
+  \item[(d)] $i_{D1}$, $i_{D2}$; sketch.
+\end{itemize}}
+\end{column}
+\begin{column}{0.62\textwidth}
+\end{column}
+\end{columns}
+\vfill
+\end{frame}
+
+\begin{frame}[t]{1(a). $t < 0$: $S$ open}
+\begin{columns}[T]
+\begin{column}{0.52\textwidth}
+\raggedright
+\begin{tikzpicture}[scale=0.57, transform shape, baseline=(current bounding box.north)]\qOne{1}\end{tikzpicture}
+\end{column}
+\begin{column}{0.46\textwidth}
+\raggedleft\small
+\uncover<1->{both OFF $\Rightarrow v_{D2} = 3\V > 0$: $D_2$ ON\par\smallskip}
+\uncover<2->{\ans{\vC(0^-) = 3\V, \quad \Icol{i_{D2}} = 1\A}\par\smallskip}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}[t]{1(b). $0 < t < 2$: $S$ closed}
+\begin{columns}[T]
+\begin{column}{0.52\textwidth}
+\raggedright
+\begin{tikzpicture}[scale=0.57, transform shape, baseline=(current bounding box.north)]\qOne{2}\end{tikzpicture}\\[6pt]
+\uncover<3->{\begin{tikzpicture}[scale=0.57, transform shape, baseline=(current bounding box.north)]\qOne{3}\end{tikzpicture}}
+\end{column}
+\begin{column}{0.46\textwidth}
+\raggedleft\small
+\uncover<1->{$D_2$ would carry $-8\A$: OFF\par\smallskip}
+\uncover<2->{$\tau_1 = 0.75\,\mathrm{s}$\par\smallskip
+  \ans{\vC(t) = 9 - 6\,e^{-t/0.75}\V}\par\smallskip
+  \ans{t_1 = 0.75\ln 2 \approx 0.52\,\mathrm{s}}\par\smallskip}
+\uncover<3->{\ans{t_1 < t < 2: \ \vC = 6\V, \ \Icol{i_{D1}} = 4\A}\par\smallskip}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}[t]{1(c), (d). $t > 2$: $S$ open}
+\begin{columns}[T]
+\begin{column}{0.52\textwidth}
+\raggedright
+\begin{tikzpicture}[scale=0.57, transform shape, baseline=(current bounding box.north)]\qOne{4}\end{tikzpicture}
+\end{column}
+\begin{column}{0.46\textwidth}
+\raggedleft\small
+\uncover<1->{$D_1$ would carry $-2\A$: OFF; \ $\tau_2 = 3\,\mathrm{s}$\par\smallskip
+  \ans{\vC(t) = 6\,e^{-(t - 2)/3}\V}\par\smallskip
+  \ans{t_2 = 2 + 3\ln 2 \approx 4.08\,\mathrm{s}}\par\smallskip}
+\uncover<2->{$t > t_2$: $D_2$ ON, \ $\vC = 3\V$, \ $\Icol{i_{D2}} = 1\A$\par\smallskip}
+\uncover<3->{\begin{tikzpicture}[x=0.55cm,y=0.3cm]\qOnePlot\end{tikzpicture}}
+\end{column}
+\end{columns}
+\end{frame}
+
+%==============================================================
+%  Question 2
+%==============================================================
+\begin{frame}{Question 2}
+\begin{center}
+\begin{tikzpicture}[scale=0.8, transform shape]\qTwo{0}\end{tikzpicture}
+\end{center}
+\vspace{-0.6em}
+Supplies $\pm 10\V$, \ $\vC(0^-) = 0$, \ $\Vcol{v_{\mathrm{in}}} = 20\,u(t)$ V.
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{itemize}
+  \item[(a)] Linear region: $\vo(t)$.
+  \item[(b)] When does the op-amp saturate?
+\end{itemize}
+\end{column}
+\begin{column}{0.5\textwidth}
+\begin{itemize}
+  \item[(c)] $\vo(t)$, $\vm(t)$ after saturation. Linear again?
+  \item[(d)] Sketch $\vo(t)$ and $\vm(t)$.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Question 2 --- work space}
+\begin{columns}[T]
+\begin{column}{0.36\textwidth}
+\begin{tikzpicture}[scale=0.42, transform shape]\qTwo{0}\end{tikzpicture}
+\par\smallskip
+{\scriptsize
+\begin{itemize}\setlength{\itemsep}{0pt}
+  \item[] $\pm 10\V$; $\vC(0^-) = 0$; $v_{\mathrm{in}} = 20\,u(t)$ V.
+  \item[(a)] Linear: $\vo(t)$.
+  \item[(b)] Saturation time $t_s$.
+  \item[(c)] $\vo$, $\vm$ for $t > t_s$.
+  \item[(d)] Sketch.
+\end{itemize}}
+\end{column}
+\begin{column}{0.62\textwidth}
+\end{column}
+\end{columns}
+\vfill
+\end{frame}
+
+\begin{frame}[t]{2(a), (b). Linear region}
+\begin{columns}[T]
+\begin{column}{0.52\textwidth}
+\raggedright
+\begin{tikzpicture}[scale=0.7, transform shape, baseline=(current bounding box.north)]\qTwo{0}\end{tikzpicture}
+\end{column}
+\begin{column}{0.46\textwidth}
+\raggedleft\small
+\uncover<1->{$\tau = 1\,\mathrm{s}$, \ target $-20\V$\par\smallskip
+  \ans{\vo(t) = -20\big(1 - e^{-t}\big)\V}\par\smallskip}
+\uncover<2->{$\vo = -10\V$ reached at\par\smallskip
+  \ans{t_s = \ln 2 \approx 0.69\,\mathrm{s}}\par\smallskip}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}[t]{2(c), (d). Negative saturation}
+\begin{columns}[T]
+\begin{column}{0.52\textwidth}
+\raggedright
+\begin{tikzpicture}[scale=0.7, transform shape, baseline=(current bounding box.north)]\qTwo{1}\end{tikzpicture}
+\end{column}
+\begin{column}{0.46\textwidth}
+\raggedleft\small
+\uncover<1->{output $= -10\V$ source; \ $\vm \ne 0$\par\smallskip
+  $\tau_s = 0.5\,\mathrm{s}$\par\smallskip
+  \ans{\vm(t) = 5\big(1 - e^{-2(t - t_s)}\big)\V}\par\smallskip}
+\uncover<2->{$\vm > 0 = v_+$: stays at $-10\V$\par\smallskip}
+\uncover<3->{\begin{tikzpicture}[x=0.5cm,y=0.36cm]\qTwoPlot\end{tikzpicture}}
+\end{column}
+\end{columns}
+\end{frame}
+
+%==============================================================
+%  Question 3
+%==============================================================
+\begin{frame}{Question 3}
+\begin{center}
+\begin{tikzpicture}[scale=0.72, transform shape]\qThree\end{tikzpicture}
+\end{center}
+\vspace{-0.6em}
+Supplies $\pm 10\V$; $R_1$, $R_2$: \textbf{positive feedback}. \ $\vC(0) = 0$, \ $\vo(0^+) = +10\V$.
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{itemize}
+  \item[(a)] $v_+(\vo)$; when does the output change?
+  \item[(b)] $\vC(t)$ for $0 < t < t_1$.
+\end{itemize}
+\end{column}
+\begin{column}{0.5\textwidth}
+\begin{itemize}
+  \item[(c)] $\vC(t)$ after $t_1$; $t_2$.
+  \item[(d)] Period; sketch $\vo$ and $\vC$.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Question 3 --- work space}
+\begin{columns}[T]
+\begin{column}{0.36\textwidth}
+\begin{tikzpicture}[scale=0.42, transform shape]\qThree\end{tikzpicture}
+\par\smallskip
+{\scriptsize
+\begin{itemize}\setlength{\itemsep}{0pt}
+  \item[] $\pm 10\V$; $\vC(0) = 0$; $\vo(0^+) = +10\V$.
+  \item[(a)] $v_+(\vo)$; switching condition.
+  \item[(b)] $\vC(t)$ and $t_1$.
+  \item[(c)] $\vC(t)$ and $t_2$.
+  \item[(d)] Period; sketch.
+\end{itemize}}
+\end{column}
+\begin{column}{0.62\textwidth}
+\end{column}
+\end{columns}
+\vfill
+\end{frame}
+
+\begin{frame}[t]{3(a), (b). Output at $+10\V$}
+\begin{columns}[T]
+\begin{column}{0.52\textwidth}
+\raggedright
+\begin{tikzpicture}[scale=0.66, transform shape, baseline=(current bounding box.north)]\qThree\end{tikzpicture}
+\end{column}
+\begin{column}{0.46\textwidth}
+\raggedleft\small
+\uncover<1->{\ans{v_+ = \vo/2 = \pm 5\V}\par\smallskip
+  output always at $\pm 10\V$; changes when $\vC = v_+$\par\smallskip}
+\uncover<2->{\ans{\vC(t) = 10\big(1 - e^{-t}\big)\V}\par\smallskip}
+\uncover<3->{\ans{t_1 = \ln 2 \approx 0.69\,\mathrm{s}}\par\smallskip}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}[t]{3(c), (d). Oscillation}
+\begin{columns}[T]
+\begin{column}{0.52\textwidth}
+\raggedright
+\begin{tikzpicture}[scale=0.66, transform shape, baseline=(current bounding box.north)]\qThree\end{tikzpicture}
+\end{column}
+\begin{column}{0.46\textwidth}
+\raggedleft\small
+\uncover<1->{\ans{\vC(t) = -10 + 15\,e^{-(t - t_1)}\V}\par\smallskip
+  \ans{t_2 = t_1 + \ln 3 \approx 1.79\,\mathrm{s}}\par\smallskip}
+\uncover<2->{\ans{T = 2\ln 3 \approx 2.2\,\mathrm{s}}\par\smallskip}
+\uncover<3->{\begin{tikzpicture}[x=0.36cm,y=0.3cm]\qThreePlot\end{tikzpicture}}
+\end{column}
+\end{columns}
+\end{frame}
+
+\end{document}
